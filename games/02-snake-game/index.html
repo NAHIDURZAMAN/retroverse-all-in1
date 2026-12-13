@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A pocket-LCD Snake game. Eat, grow, don't bite yourself. Game 02 of My Game Collection.">
+  <title>Snake · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+
+    <header class="title">
+      <h1>SNAKE</h1>
+      <p class="subtitle">Game 02 · My Game Collection</p>
+    </header>
+
+    <!-- ===== The handheld "device" ===== -->
+    <section class="device" aria-label="Snake game">
+      <div class="screen-frame">
+        <p class="screen-label">DOT-MATRIX · LCD</p>
+
+        <!-- Score bar, shown on the LCD above the playfield -->
+        <div class="hud">
+          <span>SCORE <b id="score">0000</b></span>
+          <span>LEN <b id="length">3</b></span>
+          <span>HI <b id="best">0000</b></span>
+        </div>
+
+        <div class="screen">
+          <canvas id="game" width="400" height="400" tabindex="0"
+                  aria-label="Snake playfield. Arrow keys or WASD to steer, P or Space to pause."></canvas>
+
+          <!-- Start menu -->
+          <div class="overlay" id="menu">
+            <h2>Snake</h2>
+            <fieldset class="choice-group">
+              <legend>Speed</legend>
+              <label class="choice"><input type="radio" name="speed" value="slow"><span>Slow</span></label>
+              <label class="choice"><input type="radio" name="speed" value="normal" checked><span>Normal</span></label>
+              <label class="choice"><input type="radio" name="speed" value="fast"><span>Fast</span></label>
+            </fieldset>
+            <fieldset class="choice-group">
+              <legend>Walls</legend>
+              <label class="choice"><input type="radio" name="walls" value="solid" checked><span>Solid</span></label>
+              <label class="choice"><input type="radio" name="walls" value="wrap"><span>Wrap</span></label>
+            </fieldset>
+            <button class="btn btn-primary" id="start-btn" type="button">Start</button>
+            <p class="hint">Enter to start</p>
+          </div>
+
+          <!-- Pause screen -->
+          <div class="overlay" id="pause" hidden>
+            <h2>Paused</h2>
+            <button class="btn btn-primary" id="resume-btn" type="button">Resume</button>
+            <p class="hint">P / Space to resume</p>
+          </div>
+
+          <!-- Game over screen -->
+          <div class="overlay" id="gameover" hidden>
+            <h2 id="over-title">Game Over</h2>
+            <p class="final">Score <b id="final-score">0</b></p>
+            <p class="new-best" id="new-best" hidden>★ New best! ★</p>
+            <div class="overlay-buttons">
+              <button class="btn btn-primary" id="again-btn" type="button">Play Again</button>
+              <button class="btn" id="menu-btn" type="button">Menu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- On-screen controls: D-pad on touch screens, plus pause / restart / sound -->
+      <div class="pad">
+        <div class="dpad" aria-label="Direction pad">
+          <button class="dpad-btn up" data-dir="up" type="button" aria-label="Up"></button>
+          <button class="dpad-btn left" data-dir="left" type="button" aria-label="Left"></button>
+          <button class="dpad-btn right" data-dir="right" type="button" aria-label="Right"></button>
+          <button class="dpad-btn down" data-dir="down" type="button" aria-label="Down"></button>
+        </div>
+        <div class="side-buttons">
+          <button class="round-btn" id="pause-btn" type="button"><span>II</span>Pause</button>
+          <button class="round-btn" id="restart-btn" type="button"><span>↻</span>Restart</button>
+          <button class="round-btn" id="sound-btn" type="button" aria-pressed="true"><span>♪</span>Sound</button>
+        </div>
+      </div>
+    </section>
+
+    <details class="help">
+      <summary>How to play</summary>
+      <p>Steer the snake to eat the food. Each bite makes you longer and a little faster.
+        Every 5th bite a <strong>bonus star</strong> appears: grab it before it blinks away for 50 points.
+        Don't hit the walls (in <em>Solid</em> mode) or your own tail!</p>
+      <ul class="keys">
+        <li><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Steer</li>
+        <li><kbd>Swipe</kbd> or the D-pad on touch screens</li>
+        <li><kbd>P</kbd> / <kbd>Space</kbd> Pause and resume</li>
+        <li><kbd>Enter</kbd> Start / play again · <kbd>R</kbd> Restart</li>
+        <li><kbd>Esc</kbd> Menu · <kbd>M</kbd> Sound on/off</li>
+      </ul>
+    </details>
+
+    <footer class="footer">Made with HTML5 Canvas &amp; vanilla JavaScript</footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,369 @@
+/* =========================================================
+   PONG: "Midnight Table" theme
+   A deep-blue table under arena lights, coral vs mint paddles,
+   a warm yellow ball. Bold condensed "sports broadcast" type.
+   ========================================================= */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  --night: #070d1a;
+  --table: #12355b;
+  --table-edge: #0b2340;
+  --line: #e9f1ff;
+  --left: #ff6b57;     /* coral paddle */
+  --right: #3ddc97;    /* mint paddle */
+  --ball: #ffd84d;
+  --text: #e9f1ff;
+  --muted: #8ea5c4;
+  --shadow: #02060e;
+
+  /* Condensed, sporty fonts that exist on Windows and Linux */
+  --display: Impact, "Haettenschweiler", "Arial Narrow Bold", "Liberation Sans Narrow",
+             "DejaVu Sans Condensed", sans-serif;
+  --body: "Segoe UI", Ubuntu, Cantarell, "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+}
+
+/* ---------- 2. Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  font-family: var(--body);
+  color: var(--text);
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(120, 170, 255, 0.22), transparent 70%),
+    linear-gradient(var(--night), #0b1426);
+  min-height: 100vh;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 2vh, 18px);
+  max-width: 1000px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: clamp(10px, 2.5vh, 26px) 12px;
+}
+
+/* ---------- 3. Title ---------- */
+.title {
+  text-align: center;
+}
+
+.title h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+  font-style: italic;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: var(--line);
+  text-shadow: -3px 0 0 var(--left), 3px 0 0 var(--right), 0 6px 20px rgba(0, 0, 0, 0.6);
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* ---------- 4. The table ---------- */
+.arena {
+  position: relative;
+  /* 16:10 table that fits both the width and the height of the window */
+  width: min(100%, calc((100vh - 230px) * 1.6), 960px);
+  min-width: min(100%, 300px);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 6px var(--table-edge),
+    0 0 0 9px #1d4a78,
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    0 0 120px rgba(80, 140, 255, 0.18);
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  cursor: none;          /* the paddle is your cursor */
+  touch-action: none;    /* dragging moves paddles, not the page */
+  outline: none;
+}
+
+#game:focus-visible {
+  outline: 3px solid var(--ball);
+  outline-offset: 12px;
+}
+
+/* ---------- 5. Overlays ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vh, 16px);
+  padding: 12px;
+  overflow: auto;
+  text-align: center;
+  border-radius: 14px;
+  background: rgba(7, 13, 26, 0.82);
+  backdrop-filter: blur(3px);
+  animation: fade-in 0.2s ease-out;
+}
+
+.overlay h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-style: italic;
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: -2px 0 0 var(--left), 2px 0 0 var(--right);
+}
+
+.final {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  letter-spacing: 0.08em;
+  color: var(--ball);
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.menu-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 26px;
+}
+
+.overlay-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.choice-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice-group legend {
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.choice {
+  position: relative;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.choice span {
+  display: block;
+  padding: 7px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  border: 2px solid rgba(233, 241, 255, 0.35);
+  border-radius: 999px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.choice:hover span {
+  border-color: var(--line);
+}
+
+.choice input:checked + span {
+  background: var(--line);
+  border-color: var(--line);
+  color: var(--table);
+}
+
+.choice input:focus-visible + span {
+  outline: 3px solid var(--ball);
+  outline-offset: 2px;
+}
+
+/* ---------- 6. Buttons ---------- */
+.btn {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text);
+  padding: 9px 18px;
+  background: rgba(18, 53, 91, 0.7);
+  border: 2px solid rgba(233, 241, 255, 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.08s;
+}
+
+.btn:hover {
+  border-color: var(--line);
+  background: var(--table);
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--ball);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  color: #1b1405;
+  background: var(--ball);
+  border-color: var(--ball);
+  font-size: 1rem;
+  padding: 11px 26px;
+}
+
+.btn-primary:hover {
+  background: #ffe47e;
+  border-color: #ffe47e;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ---------- 7. Help + footer ---------- */
+.help {
+  width: min(100%, 640px);
+  padding: 10px 16px;
+  background: rgba(18, 53, 91, 0.45);
+  border: 1px solid rgba(233, 241, 255, 0.15);
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.help summary {
+  cursor: pointer;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ball);
+}
+
+.keys {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.7em;
+  padding: 0 5px;
+  font-family: inherit;
+  font-size: 0.8em;
+  font-weight: 700;
+  text-align: center;
+  background: var(--table-edge);
+  border: 1px solid #2c5a8a;
+  border-bottom-width: 3px;
+  border-radius: 5px;
+}
+
+.footer {
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- 8. Phones ---------- */
+.rotate-hint {
+  display: none;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  /* The table is too short for the menus: show them full screen instead */
+  .overlay {
+    position: fixed;
+    z-index: 10;
+    border-radius: 0;
+    background: rgba(7, 13, 26, 0.95);
+  }
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .rotate-hint {
+    display: block;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

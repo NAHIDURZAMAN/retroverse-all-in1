@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Neon retro Tic Tac Toe: play a friend or the computer. Game 01 of My Game Collection.">
+  <title>Tic Tac Toe · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+
+    <!-- ===== Title ===== -->
+    <header class="title">
+      <h1>
+        <span class="word-x">TIC</span>
+        <span class="word-o">TAC</span>
+        <span class="word-gold">TOE</span>
+      </h1>
+      <p class="subtitle">Game 01 · My Game Collection</p>
+    </header>
+
+    <!-- ===== Scoreboard ===== -->
+    <section class="scoreboard" aria-label="Scoreboard">
+      <div class="score-card card-x" id="card-x">
+        <span class="score-label" id="label-x">Player X</span>
+        <span class="score-value" id="score-x">0</span>
+      </div>
+      <div class="score-card card-draw" id="card-draw">
+        <span class="score-label">Draws</span>
+        <span class="score-value" id="score-draw">0</span>
+      </div>
+      <div class="score-card card-o" id="card-o">
+        <span class="score-label" id="label-o">Player O</span>
+        <span class="score-value" id="score-o">0</span>
+      </div>
+    </section>
+
+    <!-- Status line. aria-live makes screen readers announce changes. -->
+    <p class="status" id="status" aria-live="polite">Choose a mode to start</p>
+
+    <!-- ===== Game board (canvas) + overlays ===== -->
+    <div class="board-wrap">
+      <canvas id="board" width="480" height="480" tabindex="0"
+              aria-label="Tic Tac Toe board. Use arrow keys and Enter, number keys 1 to 9, or click a square.">
+      </canvas>
+
+      <!-- Start menu -->
+      <div class="overlay" id="menu">
+        <h2 class="overlay-title">New Game</h2>
+
+        <fieldset class="choice-group">
+          <legend>Mode</legend>
+          <label class="choice"><input type="radio" name="mode" value="cpu" checked><span>vs CPU</span></label>
+          <label class="choice"><input type="radio" name="mode" value="pvp"><span>2 Players</span></label>
+        </fieldset>
+
+        <fieldset class="choice-group" id="difficulty-group">
+          <legend>Difficulty</legend>
+          <label class="choice"><input type="radio" name="difficulty" value="easy"><span>Easy</span></label>
+          <label class="choice"><input type="radio" name="difficulty" value="medium" checked><span>Medium</span></label>
+          <label class="choice"><input type="radio" name="difficulty" value="hard"><span>Hard</span></label>
+        </fieldset>
+
+        <button class="btn btn-primary" id="start-btn" type="button">Start</button>
+      </div>
+
+      <!-- Round result (shown after a win or a draw) -->
+      <div class="overlay overlay-result" id="result" hidden>
+        <h2 class="overlay-title" id="result-title">X Wins!</h2>
+        <p class="overlay-text" id="result-text">Next round: O starts</p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="again-btn" type="button">Play Again</button>
+          <button class="btn" id="result-menu-btn" type="button">Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Buttons under the board ===== -->
+    <nav class="controls" aria-label="Game controls">
+      <button class="btn" id="restart-btn" type="button">Restart</button>
+      <button class="btn" id="menu-btn" type="button">Menu</button>
+      <button class="btn" id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
+      <button class="btn" id="reset-btn" type="button">Reset Score</button>
+    </nav>
+
+    <!-- ===== Help ===== -->
+    <details class="help">
+      <summary>How to play</summary>
+      <p>Take turns placing your mark. Get <strong>three in a row</strong> across, down or diagonally to win.
+        If all nine squares fill up with no winner, it's a draw. The starting player switches every round.</p>
+      <ul class="keys">
+        <li><kbd>Click</kbd> / <kbd>Tap</kbd> Place a mark</li>
+        <li><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move the cursor</li>
+        <li><kbd>Enter</kbd> / <kbd>Space</kbd> Place a mark at the cursor</li>
+        <li><kbd>1</kbd>–<kbd>9</kbd> Place in a square (1 = top-left, 9 = bottom-right)</li>
+        <li><kbd>R</kbd> Restart the round</li>
+        <li><kbd>M</kbd> Sound on/off</li>
+        <li><kbd>Esc</kbd> Open the menu</li>
+      </ul>
+    </details>
+
+    <footer class="footer">Made with HTML5 Canvas &amp; vanilla JavaScript</footer>
+  </main>
+
+  <!-- A plain (non-module) script, so the game also works when opened straight from disk (file://). -->
+  <script src="game.js"></script>
+</body>
+</html>

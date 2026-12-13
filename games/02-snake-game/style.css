@@ -1,0 +1,477 @@
+/* =========================================================
+   SNAKE: "Pocket LCD" theme
+   A chunky teal handheld with a four-shade green dot-matrix screen.
+   ========================================================= */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  --page: #0f1a16;
+  --body: #1f5e5b;          /* handheld plastic */
+  --body-dark: #164543;
+  --body-light: #2b7a76;
+  --frame: #2a2d34;         /* dark frame around the LCD */
+  --lcd-0: #c4d86a;         /* lightest  (screen) */
+  --lcd-1: #9fb44c;         /* light */
+  --lcd-2: #4b5d23;         /* dark */
+  --lcd-3: #1e2d0d;         /* darkest (snake) */
+  --accent: #ff7a59;        /* the coral buttons */
+  --text: #e6f2dc;
+  --muted: #8fb5a6;
+  --shadow: #060c0a;
+
+  --font: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono",
+          "Liberation Mono", "Ubuntu Mono", "Courier New", monospace;
+}
+
+/* ---------- 2. Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  font-family: var(--font);
+  font-weight: 700;
+  color: var(--text);
+  background-color: var(--page);
+  background-image:
+    radial-gradient(circle at 50% 30%, rgba(43, 122, 118, 0.35), transparent 60%),
+    radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: auto, 14px 14px;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 2vh, 18px);
+  max-width: 560px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: clamp(10px, 2.5vh, 28px) 14px;
+}
+
+/* ---------- 3. Title ---------- */
+.title {
+  text-align: center;
+}
+
+.title h1 {
+  margin: 0;
+  font-size: clamp(2.2rem, 9vw, 3.4rem);
+  letter-spacing: 0.3em;
+  padding-left: 0.3em; /* balances the letter-spacing */
+  line-height: 1;
+  color: var(--lcd-0);
+  text-shadow: 4px 4px 0 var(--lcd-2), 8px 8px 0 var(--shadow);
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* ---------- 4. The handheld device ---------- */
+.device {
+  min-width: min(100%, 300px);
+  /* Never taller than the window: the width also depends on the window height */
+  width: min(100%, 470px, calc(50vh + 80px));
+  padding: 18px 18px 22px;
+  background: linear-gradient(160deg, var(--body-light), var(--body) 40%, var(--body-dark));
+  border-radius: 22px 22px 60px 22px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -6px 0 rgba(0, 0, 0, 0.25),
+    0 14px 0 var(--shadow),
+    0 24px 50px rgba(0, 0, 0, 0.5);
+}
+
+.screen-frame {
+  padding: 10px 14px 16px;
+  background: var(--frame);
+  border-radius: 10px 10px 34px 10px;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+.screen-label {
+  margin: 0 0 8px;
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  color: #8a8f9c;
+  text-align: center;
+}
+
+.hud {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--lcd-0);
+  color: var(--lcd-3);
+  font-size: clamp(0.7rem, 3.2vw, 0.85rem);
+  letter-spacing: 0.06em;
+  border-bottom: 3px solid var(--lcd-1);
+}
+
+.hud b {
+  font-size: 1.1em;
+}
+
+.screen {
+  position: relative;
+  /* Square screen that fits narrow phones and short laptop screens */
+  width: 100%;
+  background: var(--lcd-0);
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  outline: none;
+  touch-action: none; /* swipes steer the snake instead of scrolling */
+}
+
+#game:focus-visible {
+  outline: 3px dashed var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- 5. Overlays on the LCD ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px;
+  overflow: auto;
+  text-align: center;
+  color: var(--lcd-3);
+  background: rgba(196, 216, 106, 0.9);
+  animation: lcd-in 0.3s steps(4);
+}
+
+.overlay h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 7vw, 2.2rem);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 var(--lcd-1);
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--lcd-2);
+  animation: blink 1.2s steps(2) infinite;
+}
+
+.final {
+  margin: 0;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+}
+
+.final b {
+  font-size: 1.6em;
+}
+
+.new-best {
+  margin: 0;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  animation: blink 0.6s steps(2) infinite;
+}
+
+.overlay-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Radio buttons as LCD "segments" */
+.choice-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice-group legend {
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lcd-2);
+}
+
+.choice {
+  position: relative;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.choice span {
+  display: block;
+  padding: 5px 10px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  border: 3px solid var(--lcd-3);
+}
+
+.choice input:checked + span {
+  background: var(--lcd-3);
+  color: var(--lcd-0);
+}
+
+.choice input:focus-visible + span {
+  outline: 3px dashed var(--lcd-2);
+  outline-offset: 2px;
+}
+
+.btn {
+  font: inherit;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lcd-3);
+  padding: 7px 14px;
+  background: transparent;
+  border: 3px solid var(--lcd-3);
+  box-shadow: 3px 3px 0 var(--lcd-2);
+  cursor: pointer;
+}
+
+.btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.btn:focus-visible {
+  outline: 3px dashed var(--lcd-2);
+  outline-offset: 3px;
+}
+
+.btn-primary {
+  background: var(--lcd-3);
+  color: var(--lcd-0);
+}
+
+/* ---------- 6. Physical controls ---------- */
+.pad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 0 4px;
+}
+
+/* The D-pad is a 3×3 grid; the four buttons sit in the cross */
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  filter: drop-shadow(0 5px 0 var(--shadow));
+}
+
+.dpad-btn {
+  position: relative;
+  border: 0;
+  background: #24272d;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.dpad-btn::after {
+  /* small triangle arrow */
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+}
+
+.dpad-btn.up    { grid-column: 2; grid-row: 1; border-radius: 6px 6px 0 0; }
+.dpad-btn.left  { grid-column: 1; grid-row: 2; border-radius: 6px 0 0 6px; }
+.dpad-btn.right { grid-column: 3; grid-row: 2; border-radius: 0 6px 6px 0; }
+.dpad-btn.down  { grid-column: 2; grid-row: 3; border-radius: 0 0 6px 6px; }
+
+.dpad-btn.up::after    { border-bottom-color: #6b707c; transform: translateY(-4px); }
+.dpad-btn.down::after  { border-top-color: #6b707c;    transform: translateY(4px); }
+.dpad-btn.left::after  { border-right-color: #6b707c;  transform: translateX(-4px); }
+.dpad-btn.right::after { border-left-color: #6b707c;   transform: translateX(4px); }
+
+/* fills the centre square of the cross */
+.dpad::before {
+  content: "";
+  grid-column: 2;
+  grid-row: 2;
+  background: #24272d;
+}
+
+.dpad-btn:active,
+.dpad-btn.pressed {
+  background: #3a3e47;
+}
+
+.side-buttons {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.round-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  font: inherit;
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.round-btn span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  font-size: 1rem;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25), 0 4px 0 var(--shadow);
+}
+
+.round-btn:active span {
+  transform: translateY(3px);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 1px 0 var(--shadow);
+}
+
+.round-btn:focus-visible span {
+  outline: 3px solid var(--lcd-0);
+  outline-offset: 3px;
+}
+
+#sound-btn[aria-pressed="false"] span {
+  background: #6b707c;
+  text-decoration: line-through;
+}
+
+/* With a mouse + keyboard, the D-pad isn't needed: hide it */
+@media (hover: hover) and (pointer: fine) {
+  .dpad {
+    display: none;
+  }
+
+  .side-buttons {
+    margin: 0 auto;
+    gap: 28px;
+  }
+}
+
+/* ---------- 7. Help + footer ---------- */
+.help {
+  width: min(100%, 470px);
+  padding: 10px 14px;
+  background: rgba(31, 94, 91, 0.35);
+  border: 2px solid var(--body);
+  border-radius: 10px;
+  font-weight: 400;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.help summary {
+  cursor: pointer;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lcd-0);
+}
+
+.keys {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-right: 3px;
+  padding: 0 5px;
+  font-family: inherit;
+  font-size: 0.8em;
+  text-align: center;
+  background: var(--frame);
+  border: 2px solid #4a4f5a;
+  border-bottom-width: 4px;
+  border-radius: 4px;
+}
+
+.footer {
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- 8. Animations ---------- */
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* LCDs fade in "chunkily", like old screens */
+@keyframes lcd-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

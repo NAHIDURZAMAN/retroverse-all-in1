@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Deep-sea Minesweeper: clear the ocean floor without touching a sea mine. Game 05 of My Game Collection.">
+  <title>Minesweeper · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Decorative rising bubbles (pure CSS) -->
+  <div class="bubbles" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <main class="app">
+
+    <header class="title">
+      <h1>Minesweeper</h1>
+      <p class="subtitle">Game 05 · My Game Collection · Deep Sea</p>
+    </header>
+
+    <!-- ===== Counters ===== -->
+    <section class="hud" aria-label="Game status">
+      <div class="counter">
+        <span class="counter-label">Mines</span>
+        <b id="mines-left">010</b>
+      </div>
+      <button class="new-btn" id="new-btn" type="button" aria-label="New game">
+        <span class="new-icon" id="status-icon" aria-hidden="true"></span>
+        <span id="status-text">New game</span>
+      </button>
+      <div class="counter">
+        <span class="counter-label">Time</span>
+        <b id="timer">000</b>
+      </div>
+    </section>
+
+    <!-- ===== Board ===== -->
+    <div class="board-scroll">
+      <div class="board-wrap" id="board-wrap">
+        <canvas id="board" width="360" height="360" tabindex="0"
+                aria-label="Minefield. Arrow keys move, Space reveals, F flags."></canvas>
+
+        <!-- Menu -->
+        <div class="overlay" id="menu">
+          <h2>Dive in</h2>
+          <fieldset class="choice-group">
+            <legend>Difficulty</legend>
+            <label class="choice"><input type="radio" name="difficulty" value="beginner" checked>
+              <span><b>Beginner</b><small>9 × 9 · 10 mines</small><small class="best" data-best="beginner">Best: —</small></span></label>
+            <label class="choice"><input type="radio" name="difficulty" value="intermediate">
+              <span><b>Intermediate</b><small>16 × 16 · 40 mines</small><small class="best" data-best="intermediate">Best: —</small></span></label>
+            <label class="choice"><input type="radio" name="difficulty" value="expert">
+              <span><b>Expert</b><small>30 × 16 · 99 mines</small><small class="best" data-best="expert">Best: —</small></span></label>
+          </fieldset>
+          <button class="btn btn-primary" id="start-btn" type="button">Start</button>
+        </div>
+
+        <!-- Pause (hides the board so you can't think for free!) -->
+        <div class="overlay overlay-solid" id="pause" hidden>
+          <h2>Paused</h2>
+          <button class="btn btn-primary" id="resume-btn" type="button">Resume</button>
+          <p class="hint">P to resume</p>
+        </div>
+
+        <!-- Result -->
+        <div class="overlay" id="result" hidden>
+          <h2 id="result-title">Cleared!</h2>
+          <p class="result-text" id="result-text">Time: 42 s</p>
+          <p class="new-best" id="new-best" hidden>New best time!</p>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="again-btn" type="button">Play Again</button>
+            <button class="btn" id="menu-btn" type="button">Menu</button>
+            <button class="btn" id="view-btn" type="button">View Board</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Buttons ===== -->
+    <nav class="controls" aria-label="Game controls">
+      <button class="btn mode-btn" id="mode-btn" type="button" aria-pressed="false">
+        Tap mode: <b id="mode-text">Dig</b>
+      </button>
+      <button class="btn" id="pause-btn" type="button">Pause</button>
+      <button class="btn" id="menu-btn-2" type="button">Menu</button>
+      <button class="btn" id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
+    </nav>
+
+    <details class="help">
+      <summary>How to play</summary>
+      <p>Clear every square that isn't hiding a mine. A number tells you how many mines touch that square
+        (including diagonals). Mark mines you've found with a <b>buoy</b> (flag). Your first click is always safe.
+        Click a number whose buoys are all placed to clear the rest of its neighbours in one go ("chording").</p>
+      <ul class="keys">
+        <li><kbd>Left click</kbd> / <kbd>Tap</kbd> Reveal · <kbd>Right click</kbd> / <kbd>Long press</kbd> Flag</li>
+        <li><kbd>Click a number</kbd> or <kbd>Middle click</kbd> Chord · <b>Tap mode</b> button: make taps place flags</li>
+        <li><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> / <kbd>WASD</kbd> Move · <kbd>Space</kbd> / <kbd>Enter</kbd> Reveal or chord · <kbd>F</kbd> Flag</li>
+        <li><kbd>P</kbd> Pause · <kbd>R</kbd> New game · <kbd>Esc</kbd> Menu · <kbd>M</kbd> Sound</li>
+      </ul>
+    </details>
+
+    <footer class="footer">Made with HTML5 Canvas &amp; vanilla JavaScript</footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

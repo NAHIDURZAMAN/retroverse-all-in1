@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A bright cartoon brick breaker with 5 levels and power-ups. Game 04 of My Game Collection.">
+  <title>Brick Breaker · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+
+    <header class="title">
+      <h1>Brick<span>Breaker</span></h1>
+      <p class="subtitle">Game 04 · My Game Collection</p>
+    </header>
+
+    <div class="playfield">
+      <canvas id="game" width="480" height="640" tabindex="0"
+              aria-label="Brick Breaker. Move the paddle with the mouse, a finger, or the arrow keys. Space launches the ball."></canvas>
+
+      <!-- Start menu -->
+      <div class="overlay" id="menu">
+        <h2>Brick Breaker</h2>
+        <p class="overlay-text">Smash every brick across <b>5 levels</b>.<br>Catch the falling power-ups!</p>
+        <ul class="legend">
+          <li><span class="pill pill-w">W</span> Wide paddle</li>
+          <li><span class="pill pill-m">M</span> Multi-ball</li>
+          <li><span class="pill pill-s">S</span> Slow ball</li>
+          <li><span class="pill pill-l">♥</span> Extra life</li>
+        </ul>
+        <p class="overlay-text">Best score: <b id="menu-best">0</b></p>
+        <button class="btn btn-primary" id="start-btn" type="button">Start Game</button>
+      </div>
+
+      <!-- Pause -->
+      <div class="overlay" id="pause" hidden>
+        <h2>Paused</h2>
+        <button class="btn btn-primary" id="resume-btn" type="button">Resume</button>
+        <p class="overlay-text small">P or Space to resume</p>
+      </div>
+
+      <!-- Level complete (shown briefly) -->
+      <div class="overlay overlay-clear" id="level-clear" hidden>
+        <h2 id="level-clear-title">Level 1 Clear!</h2>
+        <p class="overlay-text" id="level-clear-text">Get ready for level 2</p>
+      </div>
+
+      <!-- Game over / victory -->
+      <div class="overlay" id="gameover" hidden>
+        <h2 id="over-title">Game Over</h2>
+        <p class="overlay-text">Score <b id="final-score">0</b></p>
+        <p class="new-best" id="new-best" hidden>New best score!</p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="again-btn" type="button">Play Again</button>
+          <button class="btn" id="menu-btn" type="button">Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="controls" aria-label="Game controls">
+      <button class="btn" id="pause-btn" type="button">Pause</button>
+      <button class="btn" id="restart-btn" type="button">Restart</button>
+      <button class="btn" id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
+    </nav>
+
+    <details class="help">
+      <summary>How to play</summary>
+      <p>Bounce the ball off your paddle to break the bricks. Where the ball lands on the paddle sets its angle.
+        Grey <b>tough</b> bricks need 2 hits and metal <b>steel</b> bricks need 3. Hitting several bricks before the ball
+        comes back to your paddle builds a <b>combo</b> that multiplies your points.</p>
+      <ul class="keys">
+        <li><kbd>Mouse</kbd> / <kbd>Drag</kbd> or <kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> Move the paddle</li>
+        <li><kbd>Space</kbd> / <kbd>Click</kbd> / <kbd>Tap</kbd> Launch the ball</li>
+        <li><kbd>P</kbd> Pause · <kbd>R</kbd> Restart · <kbd>Enter</kbd> Start · <kbd>Esc</kbd> Menu · <kbd>M</kbd> Sound</li>
+      </ul>
+    </details>
+
+    <footer class="footer">Made with HTML5 Canvas &amp; vanilla JavaScript</footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A midnight table-tennis Pong duel against the CPU or a friend. Game 03 of My Game Collection.">
+  <title>Pong · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+
+    <header class="title">
+      <h1>PONG</h1>
+      <p class="subtitle">Game 03 · My Game Collection</p>
+    </header>
+
+    <div class="arena">
+      <canvas id="game" width="800" height="500" tabindex="0"
+              aria-label="Pong table. W and S move the left paddle; arrow keys move the right paddle in 2-player mode."></canvas>
+
+      <!-- Start menu -->
+      <div class="overlay" id="menu">
+        <h2>Pong</h2>
+        <div class="menu-grid">
+          <fieldset class="choice-group">
+            <legend>Players</legend>
+            <label class="choice"><input type="radio" name="mode" value="cpu" checked><span>1P vs CPU</span></label>
+            <label class="choice"><input type="radio" name="mode" value="pvp"><span>2 Players</span></label>
+          </fieldset>
+          <fieldset class="choice-group" id="difficulty-group">
+            <legend>CPU</legend>
+            <label class="choice"><input type="radio" name="difficulty" value="easy"><span>Easy</span></label>
+            <label class="choice"><input type="radio" name="difficulty" value="normal" checked><span>Normal</span></label>
+            <label class="choice"><input type="radio" name="difficulty" value="hard"><span>Hard</span></label>
+          </fieldset>
+          <fieldset class="choice-group">
+            <legend>Points to win</legend>
+            <label class="choice"><input type="radio" name="target" value="5"><span>5</span></label>
+            <label class="choice"><input type="radio" name="target" value="7" checked><span>7</span></label>
+            <label class="choice"><input type="radio" name="target" value="11"><span>11</span></label>
+          </fieldset>
+        </div>
+        <button class="btn btn-primary" id="start-btn" type="button">Start Match</button>
+      </div>
+
+      <!-- Pause -->
+      <div class="overlay" id="pause" hidden>
+        <h2>Paused</h2>
+        <button class="btn btn-primary" id="resume-btn" type="button">Resume</button>
+        <p class="hint">P or Space to resume</p>
+      </div>
+
+      <!-- Match over -->
+      <div class="overlay" id="gameover" hidden>
+        <h2 id="winner-text">You Win!</h2>
+        <p class="final" id="final-score">7 – 3</p>
+        <p class="hint" id="rally-text">Longest rally: 0</p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="again-btn" type="button">Rematch</button>
+          <button class="btn" id="menu-btn" type="button">Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="rotate-hint">Tip: turn your phone sideways for a bigger table.</p>
+
+    <nav class="controls" aria-label="Game controls">
+      <button class="btn" id="pause-btn" type="button">Pause</button>
+      <button class="btn" id="restart-btn" type="button">Restart</button>
+      <button class="btn" id="menu-btn-2" type="button">Menu</button>
+      <button class="btn" id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
+    </nav>
+
+    <details class="help">
+      <summary>How to play</summary>
+      <p>Hit the ball past your opponent's paddle to score. Where the ball hits your paddle decides the angle:
+        the edges send it off steeply, the middle sends it straight. Every hit makes the ball a little faster.</p>
+      <ul class="keys">
+        <li><strong>Left player:</strong> <kbd>W</kbd> <kbd>S</kbd> (1P mode also <kbd>↑</kbd> <kbd>↓</kbd>), or move the mouse / drag over the table</li>
+        <li><strong>Right player (2P):</strong> <kbd>↑</kbd> <kbd>↓</kbd>, or drag on the right half of the table</li>
+        <li><kbd>P</kbd> / <kbd>Space</kbd> Pause · <kbd>R</kbd> Restart · <kbd>Enter</kbd> Start · <kbd>Esc</kbd> Menu · <kbd>M</kbd> Sound</li>
+      </ul>
+    </details>
+
+    <footer class="footer">Made with HTML5 Canvas &amp; vanilla JavaScript</footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
