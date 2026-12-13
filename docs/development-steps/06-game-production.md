@@ -20,11 +20,13 @@ The master list keeps its **numbers as IDs** (the hub shows them), but the **bui
 
 Some list items are near-copies of each other (part 1 / part 2). They can become **one game with more levels or a second mode**, instead of two almost-identical games. We decide this game by game.
 
-### ✅ Done (5)
-#34 Minesweeper · #41 Snake · #101 Tic Tac Toe · #103 Pong · #104 Brick Breaker
+### ✅ Done (10)
+#34 Minesweeper · #41 Snake · #101 Tic Tac Toe · #103 Pong · #104 Brick Breaker · #102 Rock Paper Scissors · #105 Memory Match · #117 Hangman · #119 Tower of Hanoi · #116 Whack-a-Mole
 
-### Tier 1: Easy (turns, grids, simple logic): 12 games
-#102 Rock Paper Scissors · #105 Memory Match · #117 Hangman · #119 Tower of Hanoi · #116 Whack-a-Mole · #112 Connect Four · #106 2048 · #66 Sudoku · #118 Word Search · #115 Snakes and Ladders · #53 Mancala (Bantumi-style) · #96 Tap-the-tiles rhythm (Piano Tiles-style)
+Games 06–10 (#102, #105, #117, #119, #116) were built with levels, stars and the `retroverse:<game-id>` save format from day one.
+
+### Tier 1: Easy (turns, grids, simple logic): 12 games, 5 done
+~~#102 Rock Paper Scissors · #105 Memory Match · #117 Hangman · #119 Tower of Hanoi · #116 Whack-a-Mole~~ ✅ · #112 Connect Four · #106 2048 · #66 Sudoku · #118 Word Search · #115 Snakes and Ladders · #53 Mancala (Bantumi-style) · #96 Tap-the-tiles rhythm (Piano Tiles-style)
 
 ### Tier 2: Arcade (real-time action, simple physics): 24 games
 #107 Tap-to-fly · #42 Snake with maze levels (Snake II-style) · #52 Falling-ball platforms (Rapid Roll-style) · #95 Vertical jumper (Doodle Jump-style) · #108 Fixed alien shooter · #109 Wave shooter · #43 Side-scrolling space shooter (Space Impact-style) · #7, #8 Space-poultry wave shooters (Chicken Invaders-style) · #68 Vertical plane shooter (Siberian Strike-style) · #9, #10, #55 Brick-breaker variants (DX-Ball / Block Breaker-style) · #120 Road-and-river crosser · #88 Lane traffic racer · #54 Falling blocks · #50, #51 Tower stacker (Bloxx-style) · #67 Match-3 gems · #26 Circus acrobat runner · #4, #5 Eat-the-smaller-fish (Feeding Frenzy-style) · #3 Kids mini-games (Purble Place-style) · #39 Kids builder game

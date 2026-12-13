@@ -17,7 +17,9 @@ RetroVerse.showShare({ … });       // opens the share panel (Step 4)
 
 **Key rule:** a game must still work on its own. If the connector file is missing, for example when the game is opened alone, the calls simply do nothing. That way games stay independent, as the original plan asked.
 
-## 3.2 Upgrade the 5 finished games, one at a time
+## 3.2 Upgrade the first 5 games, one at a time
+
+Games 06–10 already have levels, stars and saved progress (localStorage key `retroverse:<game-id>`, format `{ version: 1, unlocked, levels: { "1": { stars, best } } }`). They only need the connector calls. Games 01–05 need the full upgrade:
 
 Each game gets a level select screen, unlockable levels, stars, and connector calls. One game per sub-step, each tested and approved:
 

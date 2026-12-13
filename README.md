@@ -11,7 +11,9 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | | | |
 |:---:|:---:|:---:|
 | [![Tic Tac Toe](assets/screenshots/01-tic-tac-toe.png)](games/01-tic-tac-toe/) **01 · Tic Tac Toe** | [![Snake](assets/screenshots/02-snake-game.png)](games/02-snake-game/) **02 · Snake** | [![Pong](assets/screenshots/03-pong.png)](games/03-pong/) **03 · Pong** |
-| [![Brick Breaker](assets/screenshots/04-brick-breaker.png)](games/04-brick-breaker/) **04 · Brick Breaker** | [![Minesweeper](assets/screenshots/05-minesweeper.png)](games/05-minesweeper/) **05 · Minesweeper** | *More coming…* |
+| [![Brick Breaker](assets/screenshots/04-brick-breaker.png)](games/04-brick-breaker/) **04 · Brick Breaker** | [![Minesweeper](assets/screenshots/05-minesweeper.png)](games/05-minesweeper/) **05 · Minesweeper** | [![Rock Paper Scissors](assets/screenshots/06-rock-paper-scissors.png)](games/06-rock-paper-scissors/) **06 · Rock Paper Scissors** |
+| [![Memory Match](assets/screenshots/07-memory-match.png)](games/07-memory-match/) **07 · Memory Match** | [![Hangman](assets/screenshots/08-hangman.png)](games/08-hangman/) **08 · Hangman** | [![Tower of Hanoi](assets/screenshots/09-tower-of-hanoi.png)](games/09-tower-of-hanoi/) **09 · Tower of Hanoi** |
+| [![Whack-a-Mole](assets/screenshots/10-whack-a-mole.png)](games/10-whack-a-mole/) **10 · Whack-a-Mole** | *More coming…* | |
 
 ---
 
@@ -24,6 +26,11 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 03 | [**Pong**](games/03-pong/) | ⭐⭐ | Midnight table | Velocity & `dt`, circle-vs-rectangle collision, sub-steps, bounce angles, predictive AI | ✅ |
 | 04 | [**Brick Breaker**](games/04-brick-breaker/) | ⭐⭐ | Daylight cartoon | Side-of-rectangle bounces, text-map levels, many objects, power-ups, lives, combos | ✅ |
 | 05 | [**Minesweeper**](games/05-minesweeper/) | ⭐⭐ | Deep sea | Flood fill (BFS), neighbours, Fisher–Yates shuffle, pausable timer, touch gestures | ✅ |
+| 06 | [**Rock Paper Scissors**](games/06-rock-paper-scissors/) | ⭐ | Comic book showdown | Modular win check, strategy pattern, frequency tables, Markov-chain prediction, levels & stars | ✅ |
+| 07 | [**Memory Match**](games/07-memory-match/) | ⭐ | Enchanted library | CSS 3D card flips, DOM from data, two-card state machine with a lock, grids that fit the screen | ✅ |
+| 08 | [**Hangman**](games/08-hangman/) | ⭐ | Chalkboard classroom | Strings, `Set`, regex key filtering, on-screen keyboard from code, shuffled word bag, easing | ✅ |
+| 09 | [**Tower of Hanoi**](games/09-tower-of-hanoi/) | ⭐⭐ | Jade temple | Recursion, 2ⁿ − 1, stacks, undo history, drag and drop with Pointer Events | ✅ |
+| 10 | [**Whack-a-Mole**](games/10-whack-a-mole/) | ⭐⭐ | 8-bit pixel farm | Delta-time loop, spawn schedules, weighted random, per-hole state machines, crisp pixel art | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -45,6 +52,26 @@ A bright cartoon brick breaker with 5 levels, tough and steel bricks, combos, an
 Sweep the ocean floor for sea mines. Three difficulties, first click always safe, chording, buoys for flags, best times. Full mouse, touch (long-press / tap mode) and keyboard support.
 **Controls:** left click dig · right click / long press flag · arrows + `Space`/`F` · `P` pause. [Guide →](games/05-minesweeper/README.md)
 
+### 06 · Rock Paper Scissors
+A comic-book showdown against ten original rivals, each with a secret strategy, from a random coin-flipper to a final boss that learns your habits as you play. Read the clue on each rival's card, spot the pattern and counter it, with POW! bursts, speech bubbles and halftone panels.
+**Controls:** click/tap a move or `1`/`2`/`3` · `←`/`→` + `Enter` · `P` pause · `R` restart · `Esc` back · `M` sound. [Guide →](games/06-rock-paper-scissors/README.md)
+
+### 07 · Memory Match
+Midnight in a magical library: every spell card has a twin. Flip two at a time and clear 12 chapters of growing shelves (6 to 36 cards) with peeks, move limits, a burning candle clock and restless cards that swap places. Cards turn over in real 3D, and matches in a row build combos.
+**Controls:** click/tap a card · arrows/WASD + `Enter`/`Space` · `P` pause · `R` restart · `Esc` back · `M` sound. [Guide →](games/07-memory-match/README.md)
+
+### 08 · Hangman
+A friendly chalkboard Hangman with no gallows: Pip the explorer floats under a bunch of balloons, and every wrong letter pops one. Solve 3 words to clear each of 10 categories, from Fruits to Bangladesh to Tricky Words, with hints and an on-screen keyboard. Pop every balloon and Pip parachutes gently to the grass.
+**Controls:** type `A`–`Z` or tap the keys · `1`/`?` hint · `Space` pause · `Enter` play/next · `Esc` menu · `0` sound. [Guide →](games/08-hangman/README.md)
+
+### 09 · Tower of Hanoi
+Move the sacred stone tower of a misty jade temple to the Goal peg, one disc at a time, never a big disc on a small one. Ten levels go from 3 discs to the 255-move Grand Tower, with scrambled towers, a middle goal and a strict move limit. Undo, a "Show me" hint, and a replay that shows the recursive solution at work.
+**Controls:** click/tap pegs or drag a disc · `1` `2` `3` or `←`/`→` + `Space` · `U` undo · `H` show me · `P` pause · `R` restart · `M` sound. [Guide →](games/09-tower-of-hanoi/README.md)
+
+### 10 · Whack-a-Mole
+An 8-bit farm at sunset where moles pop up faster and faster. Bonk moles and rare golden moles, spare the bunnies, dodge the bombs, and build combos up to ×4 to beat each level's target before the clock runs out. Ten levels go from a 3 × 3 field at sunset to a 4 × 4 field at night with fireflies.
+**Controls:** click/tap a critter · hole keys `QWE`/`ASD`/`ZXC` (or number pad) · arrows + `Space` · `P` pause · `R` restart · `M` sound. [Guide →](games/10-whack-a-mole/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -62,14 +89,18 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 04 Brick Breaker: collision detection in depth, levels, many objects
 - [x] 05 Minesweeper: grid algorithms (flood fill) and puzzle logic
 
-**Stage 2: Arcade classics** *(next; ideas to be confirmed one game at a time)*
-- [ ] 06 Memory Match: card flipping, CSS 3D transforms, timers
-- [ ] 07 Whack-a-Mole style reflex game: spawning, difficulty curves
-- [ ] 08 Falling-blocks puzzle: rotation, line clearing, 2D arrays
-- [ ] 09 Space shooter: sprites, enemy waves, bullet pools
-- [ ] 10 Endless runner: scrolling backgrounds, procedural obstacles, jumping physics
+**Stage 2: Puzzles, words and reflexes, now with levels and stars** ✅
+- [x] 06 Rock Paper Scissors: pattern-learning AI opponents
+- [x] 07 Memory Match: CSS 3D transforms and a two-card state machine
+- [x] 08 Hangman: strings, sets and an on-screen keyboard
+- [x] 09 Tower of Hanoi: recursion and stacks
+- [x] 10 Whack-a-Mole: spawn schedules, difficulty curves and pixel art
 
-**Stage 3: Bigger projects**
+**Stage 3: More easy classics** *(next; confirmed one game at a time)*
+- [ ] Connect Four, 2048, Sudoku, Word Search, Snakes and Ladders, Mancala, Tap-the-tiles rhythm
+- Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
+
+**Later: bigger projects**
 - Sprite-sheet animation, tile maps, a small platformer, scenes and entities, a level editor, saving progress
 
 ## 🛠️ Technologies
@@ -116,7 +147,8 @@ my-game-collection/
 │   ├── 02-snake-game/      index.html · style.css · game.js · README.md
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
-│   └── 05-minesweeper/     index.html · style.css · game.js · README.md
+│   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
+│   ├── 06-rock-paper-scissors/ … 10-whack-a-mole/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -151,9 +183,14 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 03 Pong
 - [x] 04 Brick Breaker
 - [x] 05 Minesweeper
-- [ ] Stage 2
+- [x] 06 Rock Paper Scissors
+- [x] 07 Memory Match
+- [x] 08 Hangman
+- [x] 09 Tower of Hanoi
+- [x] 10 Whack-a-Mole
+- [ ] Stage 3
 
-**5 / 5** foundation games complete. Every game is tested with an automated script in real Chrome and Firefox (233 checks per browser, run with `npm test`).
+**10 games complete.** Games 06–10 have 10–12 levels each, with stars and saved progress. Every game is tested with an automated script in real Chrome and Firefox (576 checks per browser, run with `npm test`).
 
 ## 📄 License
 
