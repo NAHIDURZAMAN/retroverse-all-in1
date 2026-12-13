@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chalkboard Hangman with balloons: guess the word letter by letter and keep Pip the explorer flying. Game 08 of My Game Collection.">
+  <title>Hangman · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+
+    <!-- Title on a string of paper pennants, like a classroom banner -->
+    <header class="title">
+      <h1 class="bunting" aria-label="Hangman">
+        <span>H</span><span>A</span><span>N</span><span>G</span><span>M</span><span>A</span><span>N</span>
+      </h1>
+      <p class="subtitle">Game 08 · My Game Collection · Chalkboard</p>
+    </header>
+
+    <!-- ===== The chalkboard ===== -->
+    <section class="board" id="board" aria-label="Hangman game">
+
+      <!-- Status line, written in chalk -->
+      <div class="hud">
+        <span class="hud-level"><b id="hud-level">Level 1</b> <span id="hud-category">Fruits</span></span>
+        <span>Word <b id="hud-word">1/3</b></span>
+        <span>Score <b id="hud-score">0</b></span>
+      </div>
+
+      <!-- Pip the explorer and the balloons (drawn on the canvas) -->
+      <div class="scene-wrap">
+        <canvas id="scene" width="600" height="240"
+                aria-label="Pip the explorer floating in a basket under balloons. Each wrong guess pops a balloon."></canvas>
+        <p class="banner" id="banner" hidden></p>
+      </div>
+
+      <!-- The hidden word: one chalk line per letter -->
+      <div class="word" id="word" aria-label="The word to guess"></div>
+      <p class="message" id="message" aria-live="polite">Guess a letter!</p>
+
+      <div class="tools-row">
+        <span class="balloon-count">Balloons <b id="balloons-left">8</b> / <b id="balloons-max">8</b></span>
+        <button class="btn btn-hint" id="hint-btn" type="button">Hint (<span id="hints-left">2</span>) · −30</button>
+      </div>
+
+      <!-- On-screen keyboard: buttons are created by game.js -->
+      <div class="keyboard" id="keyboard" aria-label="Letters"></div>
+
+      <!-- ===== Overlays ===== -->
+
+      <!-- Menu -->
+      <div class="overlay" id="menu">
+        <h2>Keep Pip Flying!</h2>
+        <p class="lead">Guess the hidden word one letter at a time. Every wrong letter pops one of Pip's balloons.
+          Solve 3 words to clear a level.</p>
+        <p class="total-stars"><span class="star on" aria-hidden="true"></span> <b id="total-stars">0</b> / 30 stars</p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="play-btn" type="button">Play</button>
+          <button class="btn" id="continue-btn" type="button">Continue: Level 1</button>
+        </div>
+        <p class="hint-text">Enter to play</p>
+      </div>
+
+      <!-- Level select -->
+      <div class="overlay overlay-solid" id="levels" hidden>
+        <h2>Choose a Level</h2>
+        <div class="level-grid" id="level-grid"></div>
+        <button class="btn" id="levels-back-btn" type="button">Back</button>
+      </div>
+
+      <!-- Pause -->
+      <div class="overlay overlay-solid" id="pause" hidden>
+        <h2>Paused</h2>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="resume-btn" type="button">Resume</button>
+          <button class="btn" id="pause-restart-btn" type="button">Restart Level</button>
+          <button class="btn" id="pause-levels-btn" type="button">Levels</button>
+        </div>
+        <p class="hint-text">Space resume · R restart · L levels · Esc menu</p>
+      </div>
+
+      <!-- Result -->
+      <div class="overlay overlay-solid" id="result" hidden>
+        <h2 id="result-title">Level Complete!</h2>
+        <p class="result-category" id="result-category">Level 1 · Fruits</p>
+        <div class="result-stars" id="result-stars" aria-label="0 stars">
+          <span class="star big"></span><span class="star big"></span><span class="star big"></span>
+        </div>
+        <p class="result-score">Score <b id="result-score">0</b></p>
+        <p class="new-best" id="new-best" hidden>New best!</p>
+        <p class="result-text" id="result-text">Wrong guesses: 0 · Hints: 0</p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="next-btn" type="button">Next Level</button>
+          <button class="btn" id="retry-btn" type="button">Retry</button>
+          <button class="btn" id="result-levels-btn" type="button">Levels</button>
+          <button class="btn" id="result-menu-btn" type="button">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Buttons ===== -->
+    <nav class="controls" aria-label="Game controls">
+      <button class="btn" id="pause-btn" type="button">Pause</button>
+      <button class="btn" id="restart-btn" type="button">Restart</button>
+      <button class="btn" id="levels-btn" type="button">Levels</button>
+      <button class="btn" id="menu-btn" type="button">Menu</button>
+      <button class="btn" id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
+    </nav>
+
+    <details class="help">
+      <summary>How to play</summary>
+      <p>A word is hidden on the board, one chalk line per letter. Guess letters by typing them or tapping the
+        keyboard. A right letter is written in every place it appears. A wrong letter pops one of Pip's balloons.
+        Pop them all and Pip parachutes down: the level is over. Solve all 3 words of a level to clear it and unlock
+        the next one. Fewer wrong guesses earn more stars.</p>
+      <ul class="keys">
+        <li><kbd>A</kbd>–<kbd>Z</kbd> Guess a letter · <kbd>Click</kbd> / <kbd>Tap</kbd> the on-screen keys</li>
+        <li><kbd>1</kbd> or <kbd>?</kbd> Hint (reveals a letter, costs 30 points)</li>
+        <li><kbd>Space</kbd> Pause · <kbd>Enter</kbd> Play / next level · <kbd>Esc</kbd> Menu · <kbd>0</kbd> Sound</li>
+        <li>While paused or on the result screen: <kbd>R</kbd> Restart / retry · <kbd>L</kbd> Levels</li>
+      </ul>
+    </details>
+
+    <footer class="footer">Made with HTML5 Canvas &amp; vanilla JavaScript</footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

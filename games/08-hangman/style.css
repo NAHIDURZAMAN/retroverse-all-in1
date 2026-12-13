@@ -1,0 +1,749 @@
+/* =========================================================
+   HANGMAN: "Chalkboard Classroom" theme
+   A green chalkboard in a wooden frame on a classroom wall,
+   chalk lettering, paper pennant bunting for the title,
+   a chalk tray with chalk sticks and a felt eraser.
+   ========================================================= */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  --wall: #f3e6c8;
+  --wall-dark: #e4d1a6;
+  --wood: #9a6232;
+  --wood-dark: #6b3f1d;
+  --wood-light: #c58a4f;
+  --board: #2f5e47;
+  --board-dark: #234836;
+  --chalk: #f4f1e6;
+  --chalk-dim: rgba(244, 241, 230, 0.55);
+  --chalk-yellow: #ffe58a;
+  --chalk-pink: #ff9fc2;
+  --chalk-blue: #9fd8ff;
+  --chalk-green: #b6f2a2;
+  --chalk-red: #ff8f86;
+  --ink: #4a2e17;
+
+  --chalk-font: Chalkduster, "Chalkboard SE", "Segoe Print", "Comic Sans MS", "Comic Neue", "Noto Sans", "DejaVu Sans", sans-serif;
+  --body: "Segoe UI", Ubuntu, Cantarell, "Noto Sans", "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+}
+
+/* ---------- 2. Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--body);
+  color: var(--ink);
+  /* A painted classroom wall with a wooden skirting board at the bottom */
+  background:
+    linear-gradient(to bottom, transparent calc(100% - 46px), var(--wood) calc(100% - 46px), var(--wood-dark)),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.018) 0 2px, transparent 2px 7px),
+    linear-gradient(var(--wall), var(--wall-dark));
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.4vh, 14px);
+  max-width: 960px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: clamp(6px, 1.6vh, 18px) 10px 56px;
+}
+
+/* ---------- 3. Title bunting ---------- */
+.title {
+  text-align: center;
+}
+
+.bunting {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding-top: 6px;
+  font-family: var(--body);
+  font-size: clamp(1.1rem, 4.6vw, 1.6rem);
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* The string the pennants hang from */
+.bunting::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: -14px;
+  right: -14px;
+  height: 14px;
+  border-top: 2px solid var(--ink);
+  border-radius: 50% / 100% 100% 0 0;
+  opacity: 0.6;
+}
+
+.bunting span {
+  display: flex;
+  justify-content: center;
+  width: clamp(30px, 9vw, 42px);
+  height: clamp(38px, 11vw, 52px);
+  padding-top: 7px;
+  color: #fff;
+  background: var(--chalk-red);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+  transform-origin: 50% 0;
+  animation: flutter 3.2s ease-in-out infinite;
+}
+
+.bunting span:nth-child(2) { background: #f5b335; animation-delay: -0.4s; }
+.bunting span:nth-child(3) { background: #4fb8e8; animation-delay: -0.8s; }
+.bunting span:nth-child(4) { background: #6fc66a; animation-delay: -1.2s; }
+.bunting span:nth-child(5) { background: #b08ae0; animation-delay: -1.6s; }
+.bunting span:nth-child(6) { background: #f08a4b; animation-delay: -2s; }
+.bunting span:nth-child(7) { background: #e86a9a; animation-delay: -2.4s; }
+
+.subtitle {
+  margin: 6px 0 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8a6a45;
+}
+
+/* ---------- 4. The chalkboard ---------- */
+.board {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 1vh, 10px);
+  width: min(100%, 820px);
+  min-height: 420px;
+  padding: clamp(8px, 1.6vh, 16px) clamp(8px, 2vw, 22px) clamp(14px, 2.4vh, 24px);
+  color: var(--chalk);
+  font-family: var(--chalk-font);
+  /* Eraser smudges on a green board */
+  background:
+    radial-gradient(ellipse 30% 18% at 22% 28%, rgba(255, 255, 255, 0.06), transparent 70%),
+    radial-gradient(ellipse 26% 14% at 76% 62%, rgba(255, 255, 255, 0.05), transparent 70%),
+    radial-gradient(ellipse 40% 10% at 50% 92%, rgba(255, 255, 255, 0.05), transparent 70%),
+    radial-gradient(ellipse at 50% 40%, var(--board), var(--board-dark));
+  border: clamp(9px, 1.6vw, 14px) solid var(--wood);
+  border-image: linear-gradient(135deg, var(--wood-light), var(--wood) 40%, var(--wood-dark)) 1;
+  box-shadow:
+    inset 0 0 40px rgba(0, 0, 0, 0.45),
+    0 6px 0 var(--wood-dark),
+    0 14px 30px rgba(74, 46, 23, 0.4);
+  margin-bottom: 18px;
+}
+
+/* The chalk tray under the board, with two chalk sticks and an eraser */
+.board::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -27px;
+  height: 12px;
+  background:
+    linear-gradient(90deg, transparent 12%, var(--chalk) 12% 17%, transparent 17% 20%, var(--chalk-pink) 20% 24%, transparent 24%) 0 0 / 100% 5px no-repeat,
+    linear-gradient(90deg, transparent 72%, #3a3a46 72% 86%, transparent 86%) 0 0 / 100% 7px no-repeat,
+    linear-gradient(var(--wood-light), var(--wood-dark));
+  background-position: 0 -1px, 0 -3px, 0 0;
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 4px 6px rgba(74, 46, 23, 0.35);
+}
+
+/* Chalk text looks a little soft and dusty */
+.board,
+.board .btn {
+  text-shadow: 0 0 1px rgba(255, 255, 255, 0.6), 0 0 6px rgba(255, 255, 255, 0.15);
+}
+
+/* ---------- 5. HUD ---------- */
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 14px;
+  width: 100%;
+  font-size: clamp(0.85rem, 2.6vw, 1rem);
+  color: var(--chalk-dim);
+}
+
+.hud b {
+  color: var(--chalk);
+}
+
+.hud-level b {
+  color: var(--chalk-yellow);
+}
+
+/* ---------- 6. Scene ---------- */
+.scene-wrap {
+  position: relative;
+  width: 100%;
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: clamp(150px, 30vh, 240px);
+}
+
+.banner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  padding: 6px 18px;
+  font-size: clamp(1.1rem, 4vw, 1.6rem);
+  color: var(--chalk-yellow);
+  white-space: nowrap;
+  background: rgba(35, 72, 54, 0.85);
+  border: 2px dashed var(--chalk-dim);
+  border-radius: 12px;
+  transform: translate(-50%, -50%);
+  animation: pop-in 0.35s ease-out;
+  pointer-events: none;
+}
+
+/* ---------- 7. The word ---------- */
+.word {
+  --slot: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px calc(var(--slot) * 0.7);
+  min-height: calc(var(--slot) * 1.4);
+  width: 100%;
+}
+
+/* Letters of one word never split across lines */
+.word-part {
+  display: flex;
+  gap: calc(var(--slot) * 0.16);
+}
+
+.slot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: var(--slot);
+  height: calc(var(--slot) * 1.3);
+  padding-bottom: 4px;
+  font-size: calc(var(--slot) * 0.82);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--chalk);
+  /* the chalk line under each letter */
+  background: linear-gradient(var(--chalk-dim), var(--chalk-dim)) bottom / 100% 3px no-repeat;
+}
+
+.slot.revealed span {
+  animation: write 0.35s ease-out;
+}
+
+.slot.hinted {
+  color: var(--chalk-blue);
+}
+
+.slot.missed {
+  color: var(--chalk-red);
+}
+
+.message {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: clamp(0.9rem, 2.8vw, 1.05rem);
+  color: var(--chalk-dim);
+  text-align: center;
+}
+
+.message.good { color: var(--chalk-green); }
+.message.bad  { color: var(--chalk-red); }
+
+.tools-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 18px;
+  font-size: 0.95rem;
+  color: var(--chalk-dim);
+}
+
+.balloon-count b {
+  color: var(--chalk-pink);
+}
+
+/* ---------- 8. On-screen keyboard ---------- */
+.keyboard {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap: 6px;
+  width: min(100%, 680px);
+}
+
+.key {
+  min-height: 42px;
+  padding: 0;
+  font-family: var(--chalk-font);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--chalk);
+  background: rgba(255, 255, 255, 0.07);
+  border: 2px solid var(--chalk-dim);
+  border-radius: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: background 0.15s, transform 0.06s, opacity 0.2s;
+}
+
+.key:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.key:active:not(:disabled) {
+  transform: scale(0.93);
+}
+
+.key:disabled {
+  cursor: default;
+}
+
+.key.right {
+  color: var(--board-dark);
+  background: var(--chalk-green);
+  border-color: var(--chalk-green);
+  text-shadow: none;
+}
+
+.key.wrong {
+  color: var(--chalk-red);
+  border-color: rgba(255, 143, 134, 0.4);
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+/* ---------- 9. Overlays ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px;
+  overflow: auto;
+  text-align: center;
+  background: rgba(35, 72, 54, 0.94);
+  animation: fade-in 0.25s ease-out;
+}
+
+.overlay-solid {
+  background: var(--board-dark);
+}
+
+.overlay h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 5vw, 2.2rem);
+  color: var(--chalk-yellow);
+}
+
+.lead {
+  max-width: 30rem;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.hint-text {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--chalk-dim);
+}
+
+.total-stars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.overlay-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Level cards */
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 640px);
+}
+
+.level-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  font-family: var(--chalk-font);
+  color: var(--chalk);
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px dashed var(--chalk-dim);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.08s;
+}
+
+.level-card:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.level-card:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.level-card:focus-visible {
+  outline: 3px solid var(--chalk-yellow);
+  outline-offset: 2px;
+}
+
+.level-num {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--chalk-yellow);
+}
+
+.level-name {
+  font-size: 0.78rem;
+  line-height: 1.15;
+  min-height: 2.3em;
+  display: flex;
+  align-items: center;
+}
+
+.level-stars {
+  display: flex;
+  gap: 2px;
+}
+
+.level-card.locked {
+  cursor: not-allowed;
+  opacity: 0.5;
+  border-style: solid;
+}
+
+.level-card.locked .level-num {
+  color: var(--chalk-dim);
+}
+
+/* A padlock drawn with CSS: a box plus a rounded shackle */
+.lock {
+  position: relative;
+  width: 16px;
+  height: 12px;
+  margin-top: 8px;
+  background: var(--chalk-dim);
+  border-radius: 2px;
+}
+
+.lock::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: -8px;
+  width: 6px;
+  height: 7px;
+  border: 2px solid var(--chalk-dim);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+}
+
+/* Stars drawn with clip-path (no emoji needed) */
+.star {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  background: rgba(244, 241, 230, 0.25);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+.star.on {
+  background: var(--chalk-yellow);
+}
+
+.star.big {
+  width: clamp(40px, 10vw, 56px);
+  height: clamp(40px, 10vw, 56px);
+}
+
+.result-stars {
+  display: flex;
+  gap: 8px;
+}
+
+.result-stars .star.on {
+  animation: star-pop 0.45s ease-out backwards;
+}
+
+.result-stars .star:nth-child(2).on { animation-delay: 0.25s; }
+.result-stars .star:nth-child(3).on { animation-delay: 0.5s; }
+
+.result-category,
+.result-text {
+  margin: 0;
+  color: var(--chalk-dim);
+}
+
+.result-score {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.result-score b {
+  color: var(--chalk-yellow);
+}
+
+.new-best {
+  margin: 0;
+  padding: 3px 14px;
+  color: var(--board-dark);
+  background: var(--chalk-yellow);
+  border-radius: 999px;
+  text-shadow: none;
+  animation: pop-in 0.4s ease-out 0.7s backwards;
+}
+
+/* ---------- 10. Buttons ---------- */
+.btn {
+  font: inherit;
+  font-family: var(--body);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 9px 16px;
+  background: #fff8e6;
+  border: 2px solid var(--wood-light);
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--wood-light);
+  cursor: pointer;
+  transition: background 0.15s, transform 0.06s, box-shadow 0.06s;
+}
+
+.btn:hover {
+  background: #ffffff;
+}
+
+.btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--wood-light);
+}
+
+.btn:focus-visible {
+  outline: 3px solid #4fb8e8;
+  outline-offset: 2px;
+}
+
+/* Buttons on the board are drawn in chalk */
+.board .btn {
+  font-family: var(--chalk-font);
+  font-size: 0.95rem;
+  color: var(--chalk);
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid var(--chalk-dim);
+  box-shadow: none;
+}
+
+.board .btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.board .btn:active {
+  transform: scale(0.96);
+}
+
+.board .btn-primary {
+  color: var(--board-dark);
+  background: var(--chalk-yellow);
+  border-color: var(--chalk-yellow);
+  font-size: 1.1rem;
+  padding: 10px 28px;
+  text-shadow: none;
+}
+
+.board .btn-primary:hover {
+  background: #fff1b8;
+}
+
+.board .btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.btn-hint {
+  padding: 6px 14px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ---------- 11. Help + footer ---------- */
+.help {
+  width: min(100%, 600px);
+  padding: 10px 16px;
+  background: #fffaf0;
+  border: 2px solid var(--wall-dark);
+  border-radius: 12px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.help summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--wood-dark);
+}
+
+.keys {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0 5px;
+  font-family: inherit;
+  font-size: 0.78em;
+  font-weight: 700;
+  background: #fff;
+  border: 1px solid #c8b48e;
+  border-bottom-width: 3px;
+  border-radius: 5px;
+}
+
+.footer {
+  margin-top: auto;
+  font-size: 0.72rem;
+  color: #f3e6c8;
+}
+
+/* ---------- 12. Small screens ---------- */
+@media (max-width: 600px) {
+  .keyboard {
+    grid-template-columns: repeat(9, 1fr);
+    gap: 5px;
+  }
+
+  .key {
+    min-height: 44px;
+  }
+
+  .level-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .level-card {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 8px 10px;
+    text-align: left;
+  }
+
+  .level-name {
+    flex: 1;
+    min-height: 0;
+    padding: 0 6px;
+  }
+
+  .lock {
+    margin: 6px 4px 0 0;
+  }
+
+  .star.big {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ---------- 13. Animations ---------- */
+@keyframes flutter {
+  0%, 100% { transform: rotate(-4deg); }
+  50%      { transform: rotate(4deg); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.new-best {
+  animation-name: badge-in;
+}
+
+@keyframes badge-in {
+  from { opacity: 0; transform: scale(0.5); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* A letter being "written" onto the board */
+@keyframes write {
+  from { opacity: 0; transform: translateY(-6px) scale(1.3); filter: blur(2px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes star-pop {
+  0%   { transform: scale(0) rotate(-40deg); }
+  70%  { transform: scale(1.25) rotate(8deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
