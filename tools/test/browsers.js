@@ -187,6 +187,54 @@ async function runFirefox(binary, urls, { width = 1200, height = 900 } = {}) {
   }
 }
 
+/* ---------- Screenshots (Chrome, real time) ---------- */
+/**
+ * Opens `url` in headless Chrome, optionally runs `script` in the page
+ * (it may be async), waits `waitMs`, and saves a PNG to `outFile`.
+ * `mobile: true` emulates a phone (touch, device pixel ratio 2).
+ */
+async function screenshotChromium(binary, url, outFile, { width = 1000, height = 760, mobile = false, script = '', waitMs = 600 } = {}) {
+  const port = await freePort();
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'retroverse-shot-'));
+  const proc = spawn(binary, [
+    '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--hide-scrollbars',
+    ...(isWindows ? [] : ['--no-sandbox']),
+    `--remote-debugging-port=${port}`, `--window-size=${width},${height}`, `--user-data-dir=${profile}`, 'about:blank',
+  ], { stdio: 'ignore' });
+  try {
+    let page;
+    for (let i = 0; i < 100 && !page; i++) {
+      try { page = (await getJson(port, '/json/list')).find((t) => t.type === 'page'); } catch { /* not ready */ }
+      if (!page) await sleep(200);
+    }
+    if (!page) throw new Error('Chrome did not start');
+    const ws = new URL(page.webSocketDebuggerUrl);
+    const cdp = await connect(ws.hostname, ws.port, ws.pathname);
+    await cdp.send('Page.enable');
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile });
+    if (mobile) await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await cdp.send('Page.navigate', { url });
+    await sleep(1200);
+    const reply = await cdp.send('Runtime.evaluate', {
+      expression: `(async () => { ${script}\n; await new Promise(r => setTimeout(r, ${Number(waitMs)})); return 'ok'; })()`,
+      awaitPromise: true, returnByValue: true,
+    });
+    if (reply.result && reply.result.exceptionDetails) {
+      throw new Error('script failed: ' + JSON.stringify(reply.result.exceptionDetails).slice(0, 500));
+    }
+    const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
+    fs.writeFileSync(outFile, Buffer.from(shot.result.data, 'base64'));
+    try { await cdp.send('Browser.close'); } catch { /* closing */ }
+    cdp.close();
+  } finally {
+    await sleep(500);
+    try { proc.kill(); } catch { /* gone */ }
+    await sleep(300);
+    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+  }
+}
+
 const RUNNERS = { chrome: runChromium, edge: runChromium, firefox: runFirefox };
 
-module.exports = { findBrowser, RUNNERS };
+module.exports = { findBrowser, RUNNERS, screenshotChromium };
