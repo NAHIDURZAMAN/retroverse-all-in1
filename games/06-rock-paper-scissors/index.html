@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Comic-book Rock Paper Scissors against ten rivals, each with a secret strategy to crack. Game 06 of My Game Collection.">
+  <title>Rock Paper Scissors · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+
+    <header class="title">
+      <h1><span class="w1">Rock</span> <span class="w2">Paper</span> <span class="w3">Scissors</span></h1>
+      <p class="subtitle">Game 06 · My Game Collection · Comic Book Showdown</p>
+    </header>
+
+    <section class="stage" id="stage" aria-label="Rock Paper Scissors game">
+
+      <!-- ===== Score bar: round wins as pips, level, points ===== -->
+      <div class="hud">
+        <div class="hud-side hud-you">
+          <span class="hud-name">You</span>
+          <span class="pips" id="pips-you" role="img" aria-label="Your round wins"></span>
+        </div>
+        <div class="hud-mid">
+          <span class="hud-level">Level <b id="hud-level">1</b>/10</span>
+          <span class="hud-points"><b id="hud-points">0</b> pts</span>
+          <span class="hud-streak" id="hud-streak" hidden>Streak ×<b id="hud-streak-n">2</b></span>
+        </div>
+        <div class="hud-side hud-rival">
+          <span class="hud-name" id="hud-rival">Rookie Rocco</span>
+          <span class="pips" id="pips-rival" role="img" aria-label="Rival round wins"></span>
+        </div>
+      </div>
+
+      <!-- ===== The comic panel (drawn on the canvas) ===== -->
+      <div class="arena-wrap">
+        <canvas id="arena" width="800" height="450" role="img"
+                aria-label="Comic panel: your hand on the left, your rival's hand on the right"></canvas>
+      </div>
+
+      <p class="verdict" id="verdict" aria-live="polite">Choose a rival to begin!</p>
+
+      <!-- ===== Your three moves ===== -->
+      <div class="choices" role="group" aria-label="Choose your move">
+        <button class="choice" type="button" data-move="0" aria-label="Rock (key 1)">
+          <canvas class="choice-art" width="64" height="64" aria-hidden="true"></canvas>
+          <span class="choice-name">Rock</span><kbd>1</kbd>
+        </button>
+        <button class="choice" type="button" data-move="1" aria-label="Paper (key 2)">
+          <canvas class="choice-art" width="64" height="64" aria-hidden="true"></canvas>
+          <span class="choice-name">Paper</span><kbd>2</kbd>
+        </button>
+        <button class="choice" type="button" data-move="2" aria-label="Scissors (key 3)">
+          <canvas class="choice-art" width="64" height="64" aria-hidden="true"></canvas>
+          <span class="choice-name">Scissors</span><kbd>3</kbd>
+        </button>
+      </div>
+
+      <!-- ===== Menu ===== -->
+      <div class="overlay" id="menu">
+        <p class="tag">Ten rivals · Ten tricks</p>
+        <h2>Comic Book Showdown</h2>
+        <p class="overlay-text">Every rival has a secret strategy. Read their mind, beat their trick, and become the champion!</p>
+        <p class="total-stars"><span class="star on">★</span> <b id="total-stars">0</b> / 30 stars</p>
+        <button class="btn btn-primary" id="play-btn" type="button">Play</button>
+      </div>
+
+      <!-- ===== Level select ===== -->
+      <div class="overlay" id="levels" hidden>
+        <h2>Choose your rival</h2>
+        <div class="level-grid" id="level-grid"></div>
+        <button class="btn" id="levels-back-btn" type="button">Back</button>
+      </div>
+
+      <!-- ===== Rival introduction ===== -->
+      <div class="overlay" id="intro" hidden>
+        <div class="intro">
+          <canvas id="intro-face" width="112" height="112" aria-hidden="true"></canvas>
+          <div class="intro-info">
+            <p class="intro-level" id="intro-level">Level 1</p>
+            <h2 id="intro-name">Rookie Rocco</h2>
+            <p class="intro-title" id="intro-title">The Coin Flipper</p>
+          </div>
+        </div>
+        <p class="speech" id="intro-quote">Strategy? Nah.</p>
+        <p class="intro-hint"><b>Style:</b> <span id="intro-hint">Picks at random.</span></p>
+        <p class="intro-target" id="intro-target">First to 3 wins</p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="fight-btn" type="button">Fight!</button>
+          <button class="btn" id="intro-back-btn" type="button">Back</button>
+        </div>
+      </div>
+
+      <!-- ===== Pause ===== -->
+      <div class="overlay" id="pause" hidden>
+        <h2>Paused</h2>
+        <button class="btn btn-primary" id="resume-btn" type="button">Resume</button>
+        <p class="hint">P to resume · Esc to leave the match</p>
+      </div>
+
+      <!-- ===== Result ===== -->
+      <div class="overlay" id="result" hidden>
+        <h2 id="result-title">Victory!</h2>
+        <div class="result-stars" id="result-stars" role="img" aria-label="Stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p class="result-text" id="result-text">You win!</p>
+        <p class="result-stats" id="result-stats"></p>
+        <p class="new-best" id="new-best" hidden>New best score!</p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="next-btn" type="button">Next level</button>
+          <button class="btn" id="retry-btn" type="button">Retry</button>
+          <button class="btn" id="result-levels-btn" type="button">Levels</button>
+          <button class="btn" id="result-menu-btn" type="button">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Buttons ===== -->
+    <nav class="controls" aria-label="Game controls">
+      <button class="btn" id="pause-btn" type="button">Pause</button>
+      <button class="btn" id="restart-btn" type="button">Restart</button>
+      <button class="btn" id="levels-btn" type="button">Levels</button>
+      <button class="btn" id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
+    </nav>
+
+    <details class="help">
+      <summary>How to play</summary>
+      <p><b>Rock</b> crushes <b>Scissors</b>, <b>Scissors</b> cut <b>Paper</b>, <b>Paper</b> covers <b>Rock</b>.
+        Each level is a match against a new rival: the first to win the shown number of rounds takes the match.
+        Every rival has a <b>strategy</b>, and the intro screen gives you a clue. Work out what they will play
+        next and pick the move that beats it. Lose fewer rounds for more stars.</p>
+      <ul class="keys">
+        <li><kbd>1</kbd> Rock · <kbd>2</kbd> Paper · <kbd>3</kbd> Scissors, or click / tap a move</li>
+        <li><kbd>←</kbd><kbd>→</kbd> Pick a move · <kbd>Enter</kbd> / <kbd>Space</kbd> Play it</li>
+        <li><kbd>P</kbd> Pause · <kbd>R</kbd> Restart match · <kbd>Esc</kbd> Back · <kbd>M</kbd> Sound</li>
+      </ul>
+    </details>
+
+    <footer class="footer">Made with HTML5 Canvas &amp; vanilla JavaScript</footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
