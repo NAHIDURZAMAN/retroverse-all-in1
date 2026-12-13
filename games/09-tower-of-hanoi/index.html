@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Jade Temple Tower of Hanoi: move the stone tower one disc at a time across 10 levels. Game 09 of My Game Collection.">
+  <title>Tower of Hanoi · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Drifting mist (pure CSS, decorative) -->
+  <div class="mist" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <main class="app">
+
+    <header class="title">
+      <h1>Tower of Hanoi</h1>
+      <p class="subtitle">Game 09 · My Game Collection · Jade Temple</p>
+    </header>
+
+    <!-- ===== Status bar ===== -->
+    <section class="hud" aria-label="Level status">
+      <div class="level-name">
+        <span class="hud-label" id="level-number">Level 1</span>
+        <b id="level-title">First Steps</b>
+      </div>
+      <div class="counters">
+        <div class="counter">
+          <span class="hud-label">Moves</span>
+          <b id="moves">0</b>
+        </div>
+        <div class="counter">
+          <span class="hud-label">Fewest</span>
+          <b id="fewest">7</b>
+        </div>
+        <div class="counter" id="left-counter" hidden>
+          <span class="hud-label">Left</span>
+          <b id="moves-left">0</b>
+        </div>
+        <div class="counter">
+          <span class="hud-label">Time</span>
+          <b id="timer">0:00</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== The temple (canvas) and its screens ===== -->
+    <div class="board-wrap" id="board-wrap">
+      <canvas id="board" width="960" height="560" tabindex="0"
+              aria-label="Three stone pegs. Press 1, 2 or 3 to pick up a disc and again to drop it. Arrow keys and Space work too."></canvas>
+
+      <!-- Watching the solution: a banner on top of the board -->
+      <div class="demo-banner" id="demo-banner" hidden>
+        <div class="demo-head">
+          <b id="demo-title">Watching the solution</b>
+          <span id="demo-progress">Move 0 / 0</span>
+        </div>
+        <ol class="demo-stack" id="demo-stack" aria-label="Recursion stack"></ol>
+        <button class="btn btn-small" id="demo-stop" type="button">Stop</button>
+      </div>
+
+      <!-- Main menu -->
+      <div class="overlay" id="menu">
+        <div class="emblem" aria-hidden="true"><span></span><span></span><span></span></div>
+        <h2>The Jade Temple</h2>
+        <p class="lead">Move the sacred tower to the Goal peg, one stone disc at a time.<br>
+          A disc may never rest on a smaller one.</p>
+        <p class="total-stars" id="total-stars">0 / 30 stars</p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="play-btn" type="button">Play</button>
+        </div>
+        <p class="hint">Enter to play · M sound</p>
+      </div>
+
+      <!-- Level select -->
+      <div class="overlay" id="levels" hidden>
+        <h2>Choose a level</h2>
+        <div class="level-grid" id="level-grid"></div>
+        <div class="overlay-buttons">
+          <button class="btn" id="levels-back" type="button">Menu</button>
+        </div>
+      </div>
+
+      <!-- Level intro -->
+      <div class="overlay" id="intro" hidden>
+        <p class="intro-number" id="intro-number">Level 1</p>
+        <h2 id="intro-title">First Steps</h2>
+        <p class="lead" id="intro-text">Move the tower to the Goal peg.</p>
+        <ul class="intro-facts" id="intro-facts"></ul>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="intro-start" type="button">Begin</button>
+          <button class="btn" id="intro-back" type="button">Levels</button>
+        </div>
+      </div>
+
+      <!-- Pause -->
+      <div class="overlay" id="pause" hidden>
+        <h2>Paused</h2>
+        <p class="lead">The monks wait patiently.</p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="resume-btn" type="button">Resume</button>
+          <button class="btn" id="pause-levels" type="button">Levels</button>
+        </div>
+        <p class="hint">P to resume</p>
+      </div>
+
+      <!-- Result -->
+      <div class="overlay" id="result" hidden>
+        <h2 id="result-title">Tower Complete!</h2>
+        <div class="result-stars" id="result-stars" aria-label="0 stars">
+          <span class="star"></span><span class="star"></span><span class="star"></span>
+        </div>
+        <p class="result-score">Score <b id="result-score">0</b></p>
+        <p class="new-best" id="new-best" hidden>New best!</p>
+        <p class="result-text" id="result-text">7 moves (fewest possible: 7) · 0:12</p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="next-btn" type="button">Next level</button>
+          <button class="btn" id="retry-btn" type="button">Retry</button>
+          <button class="btn" id="watch-btn" type="button">Watch the solution</button>
+        </div>
+        <div class="overlay-buttons">
+          <button class="btn" id="result-levels" type="button">Levels</button>
+          <button class="btn" id="result-menu" type="button">Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Buttons ===== -->
+    <nav class="controls" aria-label="Game controls">
+      <button class="btn" id="undo-btn" type="button">Undo</button>
+      <button class="btn" id="hint-btn" type="button" title="Watch the solution from here (costs a star)">Show me</button>
+      <button class="btn" id="restart-btn" type="button">Restart</button>
+      <button class="btn" id="pause-btn" type="button">Pause</button>
+      <button class="btn" id="levels-btn" type="button">Levels</button>
+      <button class="btn" id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
+    </nav>
+
+    <details class="help">
+      <summary>How to play</summary>
+      <p>Move every disc to the peg marked <b>Goal</b>. You may move <b>one disc at a time</b>, only the
+        <b>top</b> disc of a peg, and you may <b>never put a bigger disc on a smaller one</b>.
+        The fewer moves you use, the more stars you earn: the fewest possible earns three.</p>
+      <ul class="keys">
+        <li><kbd>Click</kbd> / <kbd>Tap</kbd> a peg to lift its top disc, then another peg to drop it · or <kbd>Drag</kbd> a disc</li>
+        <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Lift / drop on that peg · <kbd>←</kbd><kbd>→</kbd> Choose a peg, <kbd>Space</kbd> / <kbd>Enter</kbd> Lift / drop</li>
+        <li><kbd>U</kbd> / <kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo (still counts as a move) · <kbd>H</kbd> Show me (costs a star)</li>
+        <li><kbd>P</kbd> Pause · <kbd>R</kbd> Restart · <kbd>Esc</kbd> Back · <kbd>M</kbd> Sound</li>
+      </ul>
+    </details>
+
+    <footer class="footer">Made with HTML5 Canvas &amp; vanilla JavaScript</footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
