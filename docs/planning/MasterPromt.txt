@@ -1,0 +1,336 @@
+# PROJECT: RETROVERSE
+## Classic PC, Nokia & Mobile Game Collection
+### From Childhood Memories to Digital Creations
+
+Act as a Senior Game Developer, Game Designer, Game Architect, and Software Engineer.
+
+I want to build a massive personal Game Development Portfolio on GitHub containing classic childhood games that people in Bangladesh and around the world played on computers, Nokia keypad phones, Java mobile phones, and early Android smartphones.
+
+The project will contain many independent games, organized into separate folders inside ONE GitHub repository.
+
+My goal is to recreate the nostalgic gameplay experience while learning game development progressively, from extremely easy games to advanced games.
+
+# 1. TECHNOLOGY STACK
+
+Primary technologies:
+- HTML5
+- CSS3
+- JavaScript
+- HTML5 Canvas API
+
+Requirements:
+- Cross-platform compatibility.
+- Windows 10/11.
+- Ubuntu and other Linux distributions.
+- Chrome, Firefox and Edge.
+- No operating-system-specific dependencies.
+- Playable locally through index.html.
+- No backend or external API required.
+
+Use vanilla JavaScript wherever possible.
+
+# 2. COMPLETE GAME DEVELOPMENT ROADMAP
+
+The following is the official game development roadmap.
+
+Do not skip games. Maintain their original numbering.
+
+## CATEGORY A: CLASSIC PC CHILDHOOD GAMES
+
+1. Road Rash
+2. Dangerous Dave
+3. Purble Place
+4. Feeding Frenzy
+5. Feeding Frenzy 2
+6. Zuma Deluxe
+7. Chicken Invaders
+8. Chicken Invaders 2
+9. DX-Ball
+10. DX-Ball 2
+11. Virtua Cop
+12. Virtua Cop 2
+13. Midtown Madness
+14. Midtown Madness 2
+15. GTA Vice City-inspired Mini Open World
+16. GTA San Andreas-inspired Mini Open World
+17. Need for Speed Underground-inspired Racing
+18. Need for Speed Most Wanted-inspired Racing
+19. Super Mario
+20. Contra
+21. Plants vs Zombies
+22. Age of Empires-inspired Strategy
+23. Warcraft-inspired Strategy
+24. Pac-Man
+25. Snow Bros
+26. Circus Charlie
+27. Metal Slug-inspired Action
+28. Cadillacs and Dinosaurs-inspired Beat 'em Up
+29. Street Fighter-inspired Fighting
+30. Mortal Kombat-inspired Fighting
+31. Tekken-inspired Fighting
+32. House of the Dead-inspired Shooting
+33. Pinball
+34. Minesweeper
+35. Solitaire
+36. Spider Solitaire
+37. FreeCell
+38. 3D Pinball Space Cadet-inspired Pinball
+39. Bob the Builder-inspired Kids Game
+40. Hamsterball
+
+## CATEGORY B: NOKIA & JAVA MOBILE CHILDHOOD GAMES
+
+41. Snake
+42. Snake II
+43. Space Impact
+44. Bounce
+45. Bounce Tales
+46. Diamond Rush
+47. Gravity Defied
+48. Asphalt 3
+49. Asphalt 4
+50. City Bloxx
+51. Tower Bloxx
+52. Rapid Roll
+53. Bantumi
+54. Tetris
+55. Block Breaker Deluxe
+56. Prince of Persia Mobile
+57. Assassin's Creed Mobile-inspired Adventure
+58. Splinter Cell Mobile-inspired Stealth
+59. Gangstar-inspired Mobile Action
+60. Rally 3D
+61. Midnight Pool
+62. Midnight Bowling
+63. Real Football
+64. FIFA Mobile-inspired Football
+65. Guitar Hero Mobile-inspired Rhythm Game
+66. Sudoku
+67. Diamond Twister
+68. Siberian Strike
+69. California Gold Rush-inspired Adventure
+70. Forgotten Warrior-inspired Action
+
+## CATEGORY C: EARLY ANDROID CHILDHOOD GAMES
+
+71. Temple Run
+72. Temple Run 2
+73. Subway Surfers
+74. Hill Climb Racing
+75. Hill Climb Racing 2-inspired
+76. Fruit Ninja
+77. Angry Birds
+78. Angry Birds Rio-inspired
+79. Talking Tom
+80. Talking Angela-inspired
+81. Jetpack Joyride
+82. Where's My Water?
+83. Cut the Rope
+84. Plants vs Zombies Mobile
+85. Shadow Fight 2-inspired
+86. Dead Trigger-inspired
+87. Zombie Tsunami
+88. Traffic Racer
+89. Dr. Driving
+90. Real Racing-inspired Mini Racing
+91. Clash of Clans-inspired Strategy
+92. Clash Royale-inspired Strategy
+93. 8 Ball Pool
+94. Pou-inspired Virtual Pet
+95. Doodle Jump
+96. Piano Tiles
+97. Bad Piggies-inspired Physics Puzzle
+98. Cut the Rope 2-inspired
+99. Where's My Perry?-inspired Puzzle
+100. Fruit Ninja-inspired Arcade
+
+# 3. ADDITIONAL CLASSIC MINI GAMES
+
+After completing the main roadmap, develop these smaller games:
+
+101. Tic Tac Toe
+102. Rock Paper Scissors
+103. Pong
+104. Brick Breaker
+105. Memory Match
+106. 2048
+107. Flappy Bird
+108. Space Invaders
+109. Galaga
+110. Bomberman
+111. Bubble Shooter
+112. Connect Four
+113. Checkers
+114. Chess
+115. Snake and Ladder
+116. Whack-a-Mole
+117. Hangman
+118. Word Search
+119. Tower of Hanoi
+120. Frogger
+
+# 4. REPOSITORY STRUCTURE
+
+Use my existing repository:
+
+my-game-collection/
+
+Organize games into categories:
+
+games/
+  01-classic-pc/
+  02-nokia-java/
+  03-early-android/
+  04-classic-mini-games/
+
+Every game must have its own folder containing:
+
+- index.html
+- style.css
+- game.js
+- README.md
+- assets/ (when necessary)
+
+Keep each game independent.
+
+Do not create unnecessary shared dependencies.
+
+# 5. GAME QUALITY REQUIREMENTS
+
+Every game must be fully playable.
+
+Implement relevant features:
+
+- Main menu.
+- Start and restart.
+- Pause and resume.
+- Game-over screen.
+- Score and high-score tracking.
+- Difficulty levels.
+- Keyboard controls.
+- Mouse controls.
+- Touch controls.
+- Sound effects.
+- Responsive UI.
+- Smooth animations.
+- Proper collision detection.
+
+Not every feature is necessary for every game. Use good judgment based on the original gameplay.
+
+# 6. VISUAL DESIGN
+
+Recreate the nostalgic feeling of classic games.
+
+Use original artwork and original implementations.
+
+Different games should have different visual identities.
+
+Avoid generic interfaces.
+
+Prioritize:
+- Retro pixel art.
+- Arcade aesthetics.
+- Nostalgic sound effects.
+- Smooth gameplay.
+- Attractive menus.
+- Polished animations.
+
+Do not copy copyrighted source code, graphics, music, characters, logos, or proprietary assets.
+
+# 7. CROSS-PLATFORM TESTING
+
+Every game must work on Windows and Linux.
+
+Test:
+- Different screen sizes.
+- Keyboard input.
+- Mouse input.
+- Touch input.
+- Browser compatibility.
+- Game performance.
+- Console errors.
+
+Do not use platform-specific dependencies.
+
+# 8. DOCUMENTATION
+
+Every game needs a README.md containing:
+
+- Game introduction.
+- Original inspiration.
+- Gameplay mechanics.
+- Controls.
+- Features.
+- Technologies.
+- How to run.
+- Screenshots.
+- Development notes.
+
+Update the root README.md after completing each game.
+
+# 9. DEVELOPMENT WORKFLOW
+
+This is a long-term project.
+
+Follow these rules strictly:
+
+1. Develop ONE game at a time.
+2. Follow the official numbered roadmap.
+3. Start with the easiest implementation.
+4. Explain the game mechanics before coding.
+5. Create the complete game.
+6. Test the game.
+7. Fix bugs.
+8. Update documentation.
+9. Update the main project README.
+10. Mark the game as completed.
+11. Wait for my approval before starting the next game.
+
+Never overwrite previous games.
+
+Never break existing projects.
+
+Never generate placeholder games.
+
+Do not generate all 120 games at once.
+
+# 10. LEARNING OBJECTIVE
+
+I want to become a professional Game Developer.
+
+While developing these games, gradually teach me:
+
+- JavaScript fundamentals.
+- Game loops.
+- Game state management.
+- 2D graphics.
+- Canvas rendering.
+- Collision detection.
+- Physics.
+- Animation.
+- Pathfinding.
+- Basic game AI.
+- Level design.
+- Game optimization.
+- Sound implementation.
+- Game architecture.
+
+Start simple and gradually introduce advanced concepts.
+
+# 11. CURRENT TASK
+
+First inspect my existing GitHub repository structure.
+
+Do not recreate or overwrite existing files.
+
+Identify which games are already completed.
+
+Then follow the roadmap and select the next incomplete game.
+
+Develop only that game.
+
+The final objective is to build a collection of 120 playable games that demonstrates my growth from beginner to advanced Game Developer.
+
+PROJECT MOTTO:
+
+"From Childhood Memories to Digital Creations."

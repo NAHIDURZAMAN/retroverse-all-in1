@@ -1,0 +1,65 @@
+# Step 6: Game Production (the 120-game road)
+
+**Goal:** add games to RetroVerse **one at a time**, from easiest to hardest. Each game is complete, has levels, and is connected to the platform score and sharing.
+
+---
+
+## 6.1 Originality rule (important)
+
+The master list uses famous game names as **genre inspiration**. Every RetroVerse game is **original**:
+
+- ✅ Same *type* of gameplay (an endless runner, a slingshot puzzle, a maze chase…)
+- ✅ Our own game name, characters, art, sounds, music and level designs
+- ❌ No copied names, characters, logos, graphics, music, levels or look of the original game
+
+The READMEs can say "inspired by the classic endless runners of the early Android era". The game itself is ours. Classic public-domain games (Snake, Pong, Chess, Sudoku, Solitaire, Minesweeper…) keep their normal names.
+
+## 6.2 Order: easiest first
+
+The master list keeps its **numbers as IDs** (the hub shows them), but the **build order goes by difficulty**. Game #1 on the list (a motorbike combat racer) is one of the hardest, so building in list order would break the "start simple" rule.
+
+Some list items are near-copies of each other (part 1 / part 2). They can become **one game with more levels or a second mode**, instead of two almost-identical games. We decide this game by game.
+
+### ✅ Done (5)
+#34 Minesweeper · #41 Snake · #101 Tic Tac Toe · #103 Pong · #104 Brick Breaker
+
+### Tier 1: Easy (turns, grids, simple logic): 12 games
+#102 Rock Paper Scissors · #105 Memory Match · #117 Hangman · #119 Tower of Hanoi · #116 Whack-a-Mole · #112 Connect Four · #106 2048 · #66 Sudoku · #118 Word Search · #115 Snakes and Ladders · #53 Mancala (Bantumi-style) · #96 Tap-the-tiles rhythm (Piano Tiles-style)
+
+### Tier 2: Arcade (real-time action, simple physics): 24 games
+#107 Tap-to-fly · #42 Snake with maze levels (Snake II-style) · #52 Falling-ball platforms (Rapid Roll-style) · #95 Vertical jumper (Doodle Jump-style) · #108 Fixed alien shooter · #109 Wave shooter · #43 Side-scrolling space shooter (Space Impact-style) · #7, #8 Space-poultry wave shooters (Chicken Invaders-style) · #68 Vertical plane shooter (Siberian Strike-style) · #9, #10, #55 Brick-breaker variants (DX-Ball / Block Breaker-style) · #120 Road-and-river crosser · #88 Lane traffic racer · #54 Falling blocks · #50, #51 Tower stacker (Bloxx-style) · #67 Match-3 gems · #26 Circus acrobat runner · #4, #5 Eat-the-smaller-fish (Feeding Frenzy-style) · #3 Kids mini-games (Purble Place-style) · #39 Kids builder game
+
+### Tier 3: Logic, cards, AI, and sports tables: 20 games
+#35 Solitaire · #36 Spider Solitaire · #37 FreeCell · #113 Checkers · #114 Chess (with AI) · #24 Maze chase with ghost AI · #110 Grid bomber · #111 Bubble shooter · #6 Marble-path shooter (Zuma-style) · #93, #61 Pool / billiards · #62 Bowling · #65 Rhythm guitar · #76, #100 Fruit slicing · #81 Jetpack runner · #87 Growing-horde runner (Zombie Tsunami-style) · #79, #80, #94 Virtual pets (talking pet / Pou-style)
+
+### Tier 4: Physics and platformers: 21 games
+#2 Tile platformer (Dangerous Dave-style) · #19 Original side-scrolling platformer · #25 Snow-throwing platformer · #44, #45 Bouncing-ball platformer (Bounce-style) · #46 Puzzle-adventure diamond hunt · #69 Gold-mine adventure · #33, #38 Pinball tables · #40 Rolling ball maze · #74, #75 Hill-climb vehicle physics · #47 Physics motorbike (Gravity Defied-style) · #89 Driving skill test · #77, #78 Slingshot physics puzzle · #83, #98 Rope-cutting puzzle · #82, #99 Water-flow puzzle · #97 Build-a-vehicle physics puzzle
+
+### Tier 5: Action, runners, fighters, sports: 26 games
+#71, #72 Temple-style endless runner · #73 Three-lane city runner · #20 Run-and-gun · #27 Arcade run-and-gun with vehicles · #28 Side-scrolling beat 'em up · #29, #30, #31 2D fighting games · #85 Shadow-style fighter · #11, #12, #32 Light-gun shooters · #86 Zombie shooter · #21, #84 Lane tower defense (garden defense) · #56 Palace-run platformer · #57 Rooftop adventure · #58 Stealth missions · #70 Warrior action adventure · #63, #64 Football · #1 Motorbike combat racer · #48, #49 Arcade street racers · #60 Rally racing
+
+### Tier 6: Advanced (pseudo-3D, open world, strategy): 12 games
+#13, #14 City driving sandbox · #15, #16 Top-down mini open world · #17, #18 Street racing with tuning and police chases · #90 Circuit racing · #59 Mobile action open world · #22, #23 Real-time strategy · #91 Base-builder strategy · #92 Card-battle arena strategy
+
+**Total:** 5 + 12 + 24 + 20 + 21 + 26 + 12 = **120**
+
+## 6.3 The process for every new game
+
+1. **Concept:** explain the game, its original name, look, and the new skills it teaches.
+2. **Requirements:** features, controls, about 10 levels with a difficulty curve, star rules.
+3. **Build:** a complete game in its own folder (`index.html`, `style.css`, `game.js`, `README.md`, `assets/` if needed).
+4. **Connect:** levels, stars, scores → platform; Share button → share panel.
+5. **Test:** automated tests in Chrome and Firefox, phone and desktop sizes, keyboard, mouse and touch, no console errors.
+6. **Document:** the game's README, an update to the catalog, the root README and screenshots.
+7. **Mark done**, then **wait for your approval** before the next game.
+
+## 6.4 Skill growth along the way
+
+| Tier | You learn |
+|---|---|
+| 1 | DOM events, arrays and grids, recursion, timers, simple AI |
+| 2 | Game loops, sprites, spawning, object pools, collisions, difficulty curves |
+| 3 | Card and board rules, minimax AI, pathfinding (BFS / A*), state machines |
+| 4 | Physics (gravity, springs, ropes), tile maps, cameras, level editors |
+| 5 | Animation state machines, hit boxes, combat AI, pseudo-3D roads, scrolling worlds |
+| 6 | Big worlds, chunk loading, strategy AI, performance optimization, game architecture |
