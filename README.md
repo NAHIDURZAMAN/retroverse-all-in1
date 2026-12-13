@@ -6,6 +6,8 @@ This repository collects small, complete, playable browser games. They start wit
 
 Every game runs **offline** by opening its `index.html`. No installs, no build tools, no frameworks.
 
+**▶ Play online:** [nahidurzaman.github.io/retroverse-all-in1](https://nahidurzaman.github.io/retroverse-all-in1/)
+
 | | | |
 |:---:|:---:|:---:|
 | [![Tic Tac Toe](assets/screenshots/01-tic-tac-toe.png)](games/01-tic-tac-toe/) **01 · Tic Tac Toe** | [![Snake](assets/screenshots/02-snake-game.png)](games/02-snake-game/) **02 · Snake** | [![Pong](assets/screenshots/03-pong.png)](games/03-pong/) **03 · Pong** |
@@ -82,6 +84,10 @@ Games get harder slowly. Each one builds on what the previous one taught.
 
 ## ▶️ How to play
 
+**Online:** open [nahidurzaman.github.io/retroverse-all-in1](https://nahidurzaman.github.io/retroverse-all-in1/) on a computer or phone.
+
+**Offline:**
+
 1. Download or clone this repository:
    ```bash
    git clone https://github.com/NAHIDURZAMAN/retroverse-all-in1.git
@@ -91,6 +97,13 @@ Games get harder slowly. Each one builds on what the previous one taught.
 3. Double-click **`index.html`**.
 
 **Supported:** Chrome, Firefox and Microsoft Edge on Windows 10/11, Ubuntu and other Linux distributions. Phones and tablets work too. No internet connection is required.
+
+**With the local server** (recommended while developing; needs [Node.js](https://nodejs.org/)):
+
+```bash
+npm run serve        # http://localhost:8000
+npm run serve:lan    # also open it from your phone on the same Wi-Fi
+```
 
 Every game pauses itself when you switch tabs, has a sound on/off toggle (`M`), and respects your system's "reduce motion" setting.
 
@@ -109,11 +122,26 @@ my-game-collection/
 ├── docs/
 │   ├── development-steps/  the step-by-step RetroVerse platform plan
 │   └── planning/           original project prompts
+├── tools/
+│   ├── serve.js            local web server (no installs needed)
+│   └── test/               automated tests that run every game in real browsers
+├── package.json            npm scripts: serve, test, lint (dev tools only)
 ├── README.md
 └── LICENSE
 ```
 
 Each game is **independent**: it shares no code with other games, so changing one game can never break another. Each `game.js` is split into numbered sections (constants → state → rules → … → start-up) and is commented for learning.
+
+## 🧪 Testing (for developers)
+
+```bash
+npm install          # once: installs ESLint (the games themselves need nothing)
+npm test             # runs every game's tests in headless Chrome, Firefox and Edge (whichever are installed)
+npm test -- snake    # only one game
+npm run lint         # checks the code for mistakes
+```
+
+Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real game page and plays it from code.
 
 ## ✅ Project progress
 
@@ -125,7 +153,7 @@ Each game is **independent**: it shares no code with other games, so changing on
 - [x] 05 Minesweeper
 - [ ] Stage 2
 
-**5 / 5** foundation games complete. Every game is tested with an automated script in real Chrome and Firefox (233 checks in total).
+**5 / 5** foundation games complete. Every game is tested with an automated script in real Chrome and Firefox (233 checks per browser, run with `npm test`).
 
 ## 📄 License
 

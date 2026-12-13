@@ -37,7 +37,7 @@ This folder splits the big project into small steps. We do **one step at a time*
 
 | Step | Name | What we build | Status |
 |---|---|---|---|
-| **0** | [Environment setup](00-environment-setup.md) | Tools, local server, Git, GitHub, GitHub Pages | 🔄 In progress (Git + GitHub done) |
+| **0** | [Environment setup](00-environment-setup.md) | Tools, local server, Git, GitHub, GitHub Pages | ✅ Done |
 | **1** | [Platform design](01-platform-design.md) | Decisions on paper: folders, game catalog, score rules, look and feel | ⬜ |
 | **2** | [Platform hub](02-platform-hub.md) | The home page: game library, categories, profile, total score | ⬜ |
 | **3** | [Levels and scores](03-levels-and-scores.md) | A small shared "platform connector", plus levels and scores in the 5 existing games | ⬜ |
@@ -56,6 +56,8 @@ Steps 0–5 build the **platform**. Step 6 is the long road of **games**, and it
 |---|---|
 | Repository | Local folder `my-game-collection/`, on GitHub at [NAHIDURZAMAN/retroverse-all-in1](https://github.com/NAHIDURZAMAN/retroverse-all-in1) |
 | Finished games | 5: Tic Tac Toe, Snake, Pong, Brick Breaker, Minesweeper |
+| Public link (GitHub Pages) | [nahidurzaman.github.io/retroverse-all-in1](https://nahidurzaman.github.io/retroverse-all-in1/) |
+| Dev tools | `npm run serve`, `npm test` (Chrome + Firefox), `npm run lint` |
 | Platform hub | Not started |
 | Levels / total score / sharing | Not started |
 

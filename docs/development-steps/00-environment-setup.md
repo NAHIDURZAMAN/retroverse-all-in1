@@ -1,4 +1,4 @@
-# Step 0: Environment Setup
+# Step 0: Environment Setup ✅
 
 **Goal:** get every tool ready so the platform can be built, tested, published, and shared.
 
@@ -26,19 +26,20 @@ On **Windows** you would need: Git for Windows, VS Code, Python (or Node.js), Ch
 
 ## 0.2 Tasks
 
-- [ ] **VS Code extensions:** Live Server (auto-reload), Prettier (formatting), ESLint (catches mistakes), Error Lens (shows errors inline).
-- [ ] **Local server:** a one-command way to run the whole collection at `http://localhost:8000`:
+- [x] **VS Code extensions:** Live Server (auto-reload), Prettier (formatting), ESLint (catches mistakes), Error Lens (shows errors inline). Installed, and listed in `.vscode/extensions.json` so VS Code suggests them on any computer. ESLint rules are in `eslint.config.js`. Prettier ignores `games/`, so it never reflows the hand-aligned game code.
+- [x] **Local server:** `tools/serve.js`, a small server with no dependencies (works on Windows and Linux):
   ```bash
-  cd my-game-collection
-  python3 -m http.server 8000
+  npm run serve        # http://localhost:8000
+  npm run serve:lan    # also prints the address for your phone
   ```
+  (`python3 -m http.server 8000` also works.)
   Games must *also* keep working with a double-click on `index.html`. The server is only needed for the platform features.
 - [x] **Git basics:** name and email set for this repo, `.gitignore` checked.
 - [x] **First commit:** the 5 finished games saved as the first commit, a safe point to go back to.
 - [x] **GitHub:** pushed to the public repo [NAHIDURZAMAN/retroverse-all-in1](https://github.com/NAHIDURZAMAN/retroverse-all-in1). This repo always pushes as the `NAHIDURZAMAN` account.
-- [ ] **GitHub Pages:** turn it on. The collection gets a public address like `https://<your-username>.github.io/my-game-collection/`.
-- [ ] **Test setup:** a small `tools/` folder with the automated browser test scripts (Chrome + Firefox headless), so every future step is tested the same way.
-- [ ] **Phone testing:** open the local server from your phone on the same Wi-Fi (`http://<computer-ip>:8000`), or use the GitHub Pages link.
+- [x] **GitHub Pages:** on, publishing the `main` branch at [nahidurzaman.github.io/retroverse-all-in1](https://nahidurzaman.github.io/retroverse-all-in1/). Every push updates it within a minute or two. Until the hub exists (Step 2), the home page shows the README.
+- [x] **Test setup:** `npm test` serves the repo locally, opens every game with its test file in headless Chrome, Firefox and Edge (whichever are installed), and prints the results. Currently 233 checks per browser, all passing in Chrome and Firefox.
+- [x] **Phone testing:** `npm run serve:lan` prints the address to open on your phone (same Wi-Fi), or use the GitHub Pages link.
 
 ## 0.3 Done when
 

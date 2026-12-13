@@ -1,0 +1,21 @@
+{
+  "name": "retroverse-all-in1",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A growing collection of browser games built with HTML5 Canvas and vanilla JavaScript. Dev tools only: the games themselves need no install.",
+  "license": "MIT",
+  "scripts": {
+    "serve": "node tools/serve.js",
+    "serve:lan": "node tools/serve.js --lan",
+    "test": "node tools/test/run.js",
+    "lint": "eslint ."
+  },
+  "engines": {
+    "node": ">=18.18"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^16.5.0"
+  }
+}

@@ -1,0 +1,32 @@
+// ESLint settings: catches mistakes in the code (VS Code shows them as you type).
+// Run all checks with:  npm run lint
+'use strict';
+
+const js = require('@eslint/js');
+const globals = require('globals');
+
+module.exports = [
+  { ignores: ['node_modules/', 'docs/'] },
+  js.configs.recommended,
+  {
+    // Games: plain browser scripts (no modules), one file per game
+    files: ['games/**/*.js'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: globals.browser },
+    rules: {
+      // Top-level functions are used from HTML and by the tests
+      'no-unused-vars': ['warn', { vars: 'local', args: 'none', caughtErrors: 'none' }],
+    },
+  },
+  {
+    // Test files run inside the game page and use the game's globals
+    files: ['tools/test/common.js', 'tools/test/games/**/*.js'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: globals.browser },
+    rules: { 'no-undef': 'off', 'no-unused-vars': 'off' },
+  },
+  {
+    // Node.js tools
+    files: ['tools/*.js', 'tools/test/*.js', 'eslint.config.js'],
+    ignores: ['tools/test/common.js'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: globals.node },
+  },
+];

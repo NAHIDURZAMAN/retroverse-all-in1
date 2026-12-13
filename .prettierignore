@@ -1,0 +1,5 @@
+# The finished games use hand-aligned comments and tables in their code.
+# Don't let "Format Document" reflow them by accident.
+games/
+tools/test/games/
+docs/
