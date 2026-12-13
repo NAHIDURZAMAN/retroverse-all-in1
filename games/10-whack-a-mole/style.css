@@ -1,0 +1,711 @@
+/* =========================================================
+   WHACK-A-MOLE: "8-bit Pixel Farm at Sunset" theme
+   Chunky pixel buttons with stepped borders (no rounded
+   corners anywhere), a dithered dusk sky behind the page,
+   cream / ink / sunset-orange colours, crisp pixel canvases.
+   ========================================================= */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  --ink: #2a1a2e;          /* outlines and dark text, same as the sprites */
+  --night: #1a0f24;
+  --plum: #3b1f5c;
+  --berry: #6a2c70;
+  --rose: #b3446c;
+  --sunset: #ff8c42;
+  --sun: #ffe14d;
+  --cream: #f3e3c3;
+  --grass: #7cb24b;
+  --grass-dark: #4f8a2e;
+  --barn: #a8323e;
+  --muted: #c9b8d6;
+
+  --pixel: 3px;            /* the size of one "pixel" in borders */
+  --font: "Courier New", "DejaVu Sans Mono", "Liberation Mono", Consolas, monospace;
+}
+
+/* ---------- 2. Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font);
+  color: var(--cream);
+  /* A banded sunset sky, like the one in the game */
+  background:
+    linear-gradient(var(--night) 0 18%, #24163a 18% 30%, var(--plum) 30% 44%, #4d2466 44% 58%, var(--berry) 58% 72%, #8a3570 72% 86%, var(--rose) 86%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+/* A faint dither pattern over the sky bands */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(45deg, rgba(0, 0, 0, 0.12) 25%, transparent 25% 75%, rgba(0, 0, 0, 0.12) 75%),
+    linear-gradient(45deg, rgba(0, 0, 0, 0.12) 25%, transparent 25% 75%, rgba(0, 0, 0, 0.12) 75%);
+  background-size: 6px 6px;
+  background-position: 0 0, 3px 3px;
+  opacity: 0.5;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.6vh, 14px);
+  max-width: 1000px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: clamp(8px, 2vh, 20px) 10px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Every canvas keeps its pixels square and sharp */
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ---------- 3. Title ---------- */
+.title {
+  text-align: center;
+}
+
+.title h1 {
+  margin: 0;
+  line-height: 0;
+}
+
+#title-art {
+  width: min(464px, 92vw);   /* 116 × 17 pixels, scaled 4× */
+  height: auto;
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  font-weight: bold;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- 4. Pixel boxes and buttons ----------
+   A "pixel border" is drawn with stacked box-shadows: a dark
+   outline that steps in at the corners, like 8-bit art. */
+.pixel-box,
+.hud-box,
+.btn,
+.overlay,
+.help,
+.level-btn {
+  box-shadow:
+    0 calc(var(--pixel) * -1) 0 0 var(--ink),
+    0 var(--pixel) 0 0 var(--ink),
+    calc(var(--pixel) * -1) 0 0 0 var(--ink),
+    var(--pixel) 0 0 0 var(--ink);
+}
+
+.btn {
+  font: inherit;
+  font-weight: bold;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--cream);
+  border: 0;
+  border-bottom: var(--pixel) solid #b9a27e;   /* a darker lower edge = 3D */
+  padding: 8px 14px 6px;
+  margin: var(--pixel);
+  cursor: pointer;
+  border-radius: 0;
+}
+
+.btn:hover:not(:disabled) {
+  background: #fff6e0;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(var(--pixel));
+  border-bottom-width: 0;
+  margin-bottom: calc(var(--pixel) * 2);
+}
+
+.btn:focus-visible,
+.level-btn:focus-visible,
+#field:focus-visible,
+.help summary:focus-visible {
+  outline: var(--pixel) dashed var(--sun);
+  outline-offset: calc(var(--pixel) * 2);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--sun);
+  border-bottom-color: #c98f1c;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #fff07a;
+}
+
+/* ---------- 5. Status bar ---------- */
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 14px;
+}
+
+.hud-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 74px;
+  padding: 4px 10px 5px;
+  margin: var(--pixel);
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.hud-label {
+  font-size: 0.66rem;
+  font-weight: bold;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hud-target {
+  color: var(--sunset);
+}
+
+.hud-box b {
+  font-size: 1.35rem;
+  line-height: 1.15;
+  color: var(--sun);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-score {
+  min-width: 120px;
+}
+
+.target-bar {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 3px;
+  background: #4a3550;
+}
+
+.target-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--sunset);
+  transition: width 0.2s steps(4);
+}
+
+.target-bar.reached .target-fill {
+  background: var(--grass);
+}
+
+/* The last seconds: the clock blinks red */
+#time-box.hurry b {
+  color: #ff5a5f;
+  animation: blink 0.5s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0.35; }
+}
+
+/* ---------- 6. The field ---------- */
+.field-wrap {
+  position: relative;
+  line-height: 0;
+  border: calc(var(--pixel) * 2) solid var(--ink);
+  background: var(--night);
+  box-shadow: 0 0 0 var(--pixel) var(--sunset), 0 10px 30px rgba(10, 4, 20, 0.6);
+}
+
+#field {
+  display: block;
+  touch-action: manipulation;   /* no double-tap zoom while whacking fast */
+  -webkit-tap-highlight-color: transparent;
+}
+
+#field.in-play {
+  cursor: none;                 /* the pixel mallet replaces the mouse arrow */
+}
+
+/* ---------- 7. Overlays (menu, levels, intro, pause, results) ---------- */
+.overlay {
+  position: absolute;
+  inset: 12px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  overflow-y: auto;
+  line-height: 1.35;
+  text-align: center;
+  background: rgba(42, 26, 46, 0.88);
+}
+
+.overlay-solid {
+  background: var(--ink);
+}
+
+.overlay h2 {
+  margin: 0;
+  font-size: clamp(1.15rem, 3vw, 1.6rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sun);
+  text-shadow: var(--pixel) var(--pixel) 0 #c2410c;
+}
+
+.overlay-text {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.overlay-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 10px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.star-total {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.star-total b {
+  color: var(--sun);
+}
+
+/* Pixel star made of 7 × 7 squares, as a tiny inline SVG */
+.px-star-inline {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  vertical-align: -1px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffe14d' d='M3 0h1v2h-1zM0 2h7v1h-7zM1 3h5v1h-5zM2 4h3v1h-3zM1 5h2v1h-2zM4 5h2v1h-2zM1 6h1v1h-1zM5 6h1v1h-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* The pixel stars and lock that game.js builds as SVG */
+.px-star,
+.px-lock {
+  width: 16px;
+  height: 16px;
+}
+
+.px-star {
+  color: #5a4560;
+}
+
+.px-star.on {
+  color: var(--sun);
+}
+
+/* ---------- 8. Level select ---------- */
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 560px);
+  padding: var(--pixel);
+}
+
+.level-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 7px 4px 6px;
+  margin: var(--pixel);
+  font: inherit;
+  color: var(--ink);
+  background: var(--cream);
+  border: 0;
+  border-bottom: var(--pixel) solid #b9a27e;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.level-btn:hover:not(:disabled) {
+  background: #fff6e0;
+}
+
+.level-btn.current {
+  background: var(--sun);
+  border-bottom-color: #c98f1c;
+}
+
+.level-btn.locked {
+  color: #8b7a90;
+  background: #4a3550;
+  border-bottom-color: #33233a;
+  cursor: not-allowed;
+}
+
+.level-num {
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.level-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.62rem;
+  font-weight: bold;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.level-stars {
+  display: flex;
+  gap: 1px;
+}
+
+.level-stars .px-star {
+  width: 11px;
+  height: 11px;
+}
+
+.level-btn:not(.locked) .px-star:not(.on) {
+  color: #b9a27e;
+}
+
+/* On the yellow "current" card, yellow stars would vanish */
+.level-btn.current .px-star.on {
+  color: #c2410c;
+}
+
+.level-btn.current .px-star:not(.on) {
+  color: #d9a93a;
+}
+
+.level-best {
+  font-size: 0.6rem;
+}
+
+/* ---------- 9. Level intro and legend ---------- */
+.intro-num {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: bold;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.intro-goal {
+  margin: 0;
+  padding: 3px 10px;
+  font-weight: bold;
+  color: var(--ink);
+  background: var(--sunset);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  font-size: 0.8rem;
+}
+
+.legend img {
+  image-rendering: pixelated;
+  padding: 3px;
+  background: #4a3550;
+}
+
+.legend li.bad img {
+  background: #6b2333;
+}
+
+.legend span {
+  display: block;
+}
+
+.legend small {
+  display: block;
+  color: var(--muted);
+}
+
+.legend li.bad small {
+  color: #ff9fb8;
+}
+
+.new-tag {
+  font-style: normal;
+  font-size: 0.68rem;
+  padding: 0 4px;
+  color: var(--ink);
+  background: var(--sun);
+}
+
+.intro-stars {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.intro-stars span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.intro-stars .px-star {
+  width: 11px;
+  height: 11px;
+}
+
+/* ---------- 10. Results ---------- */
+.result-stars {
+  display: flex;
+  gap: 8px;
+}
+
+.result-stars .px-star {
+  width: 40px;
+  height: 40px;
+}
+
+/* Earned stars drop in one after another */
+.result-stars .px-star.on {
+  animation: star-pop 0.35s steps(4) both;
+}
+
+.result-stars .px-star.on:nth-child(2) { animation-delay: 0.28s; }
+.result-stars .px-star.on:nth-child(3) { animation-delay: 0.56s; }
+
+@keyframes star-pop {
+  0% { transform: scale(0) rotate(-30deg); opacity: 0; }
+  70% { transform: scale(1.3); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.result-score {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: bold;
+}
+
+.new-best {
+  margin: 0;
+  padding: 2px 10px;
+  font-weight: bold;
+  color: var(--ink);
+  background: var(--sun);
+  animation: blink 0.8s steps(1) 4;
+}
+
+.result-detail,
+.result-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.result-note {
+  color: var(--cream);
+}
+
+/* ---------- 11. Controls, help, footer ---------- */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 10px;
+}
+
+.help {
+  width: min(100%, 720px);
+  margin: var(--pixel);
+  padding: 8px 14px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  background: rgba(42, 26, 46, 0.9);
+}
+
+.help summary {
+  font-weight: bold;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sun);
+  cursor: pointer;
+}
+
+.help .legend {
+  justify-content: flex-start;
+  margin: 8px 0;
+}
+
+.keys {
+  margin: 8px 0 4px;
+  padding-left: 18px;
+}
+
+.keys li {
+  margin: 3px 0;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  margin: 0 1px;
+  padding: 0 4px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-align: center;
+  color: var(--ink);
+  background: var(--cream);
+  border-bottom: 2px solid #b9a27e;
+}
+
+.footer {
+  margin-top: auto;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* ---------- 12. Small screens ----------
+   On phones the field is small, so the menus cover the whole
+   screen instead of only the field. */
+@media (max-width: 640px), (max-height: 560px) {
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    justify-content: flex-start;
+    padding: max(18px, env(safe-area-inset-top)) 12px 18px;
+    box-shadow: none;
+    background: rgba(26, 15, 36, 0.98);
+  }
+
+  .subtitle {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+  }
+
+  .overlay > :first-child {
+    margin-top: auto;
+  }
+
+  .overlay > :last-child {
+    margin-bottom: auto;
+  }
+
+  .level-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 360px;
+  }
+
+  .level-btn {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 8px;
+  }
+
+  .hud {
+    gap: 6px;
+  }
+
+  .hud-box {
+    min-width: 62px;
+    padding: 3px 6px 4px;
+  }
+
+  .hud-score {
+    min-width: 96px;
+  }
+
+  .hud-box b {
+    font-size: 1.1rem;
+  }
+
+  .btn {
+    padding: 8px 10px 6px;
+    font-size: 0.8rem;
+  }
+}
+
+/* ---------- 13. Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

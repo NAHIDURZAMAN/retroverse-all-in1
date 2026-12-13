@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="8-bit pixel-farm Whack-a-Mole with 10 levels: bonk the moles, spare the bunnies, dodge the bombs. Game 10 of My Game Collection.">
+  <title>Whack-a-Mole · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+
+    <header class="title">
+      <h1>
+        <!-- The title is drawn in the game's own pixel font by game.js -->
+        <canvas id="title-art" width="116" height="17" aria-hidden="true"></canvas>
+        <span class="visually-hidden">Whack-a-Mole</span>
+      </h1>
+      <p class="subtitle">Game 10 · My Game Collection · Pixel Farm</p>
+    </header>
+
+    <!-- ===== Status bar ===== -->
+    <section class="hud" aria-label="Game status">
+      <div class="hud-box">
+        <span class="hud-label">Level</span>
+        <b id="hud-level">1</b>
+      </div>
+      <div class="hud-box hud-score">
+        <span class="hud-label">Score <span class="hud-target">/ <span id="hud-target">180</span></span></span>
+        <b id="hud-score">0</b>
+        <span class="target-bar" id="target-bar" aria-hidden="true"><span class="target-fill" id="target-fill"></span></span>
+      </div>
+      <div class="hud-box" id="time-box">
+        <span class="hud-label">Time</span>
+        <b id="hud-time">40</b>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">Combo</span>
+        <b id="hud-combo">×1</b>
+      </div>
+    </section>
+
+    <!-- ===== The field ===== -->
+    <div class="field-wrap">
+      <canvas id="field" width="640" height="480" tabindex="0"
+              aria-label="The farm field. Click or tap a critter to whack it, or use the hole keys shown in How to play."></canvas>
+
+      <!-- Main menu -->
+      <div class="overlay" id="menu">
+        <h2>Save the Farm!</h2>
+        <p class="overlay-text">Moles are digging up the field. Grab your mallet!</p>
+        <p class="star-total"><span class="px-star-inline" aria-hidden="true"></span> <b id="menu-stars">0</b> / 30 stars</p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="play-btn" type="button">Play</button>
+          <button class="btn" id="levels-btn" type="button">Levels</button>
+        </div>
+        <p class="hint">Enter to play · M sound</p>
+      </div>
+
+      <!-- Level select -->
+      <div class="overlay" id="levels" hidden>
+        <h2>Choose a Level</h2>
+        <p class="star-total"><span class="px-star-inline" aria-hidden="true"></span> <b id="levels-stars">0</b> / 30 stars</p>
+        <div class="level-grid" id="level-grid"></div>
+        <button class="btn" id="levels-back" type="button">Back</button>
+      </div>
+
+      <!-- Level intro -->
+      <div class="overlay" id="intro" hidden>
+        <p class="intro-num" id="intro-num">Level 1 of 10</p>
+        <h2 id="intro-name">First Dig</h2>
+        <p class="intro-goal" id="intro-goal">Score 180 in 40 seconds</p>
+        <p class="overlay-text" id="intro-text"></p>
+        <ul class="legend" id="intro-legend"></ul>
+        <div class="intro-stars" id="intro-stars"></div>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="intro-start" type="button">Start</button>
+          <button class="btn" id="intro-back" type="button">Levels</button>
+        </div>
+      </div>
+
+      <!-- Pause -->
+      <div class="overlay overlay-solid" id="pause" hidden>
+        <h2>Paused</h2>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="resume-btn" type="button">Resume</button>
+          <button class="btn" id="pause-levels-btn" type="button">Levels</button>
+        </div>
+        <p class="hint">P to resume · Shift+R restart</p>
+      </div>
+
+      <!-- Results -->
+      <div class="overlay" id="result-screen" hidden>
+        <h2 id="result-title">Field Cleared!</h2>
+        <div class="result-stars" id="result-stars" role="img" aria-label="0 of 3 stars"></div>
+        <p class="result-score" id="result-score">Score 0 / 180</p>
+        <p class="new-best" id="new-best" hidden>New best!</p>
+        <p class="result-detail" id="result-detail"></p>
+        <p class="result-note" id="result-note"></p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="next-btn" type="button">Next Level</button>
+          <button class="btn" id="retry-btn" type="button">Retry</button>
+          <button class="btn" id="results-levels-btn" type="button">Levels</button>
+          <button class="btn" id="results-menu-btn" type="button">Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Buttons ===== -->
+    <nav class="controls" aria-label="Game controls">
+      <button class="btn" id="pause-btn" type="button">Pause</button>
+      <button class="btn" id="restart-btn" type="button">Restart</button>
+      <button class="btn" id="levels-nav-btn" type="button">Levels</button>
+      <button class="btn" id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
+    </nav>
+
+    <details class="help">
+      <summary>How to play</summary>
+      <p>Critters pop out of the holes. Whack the good ones before they duck back down, and reach the
+        <b>target score</b> before the clock runs out to clear the level. Hit several in a row to build a
+        <b>combo</b>: every 5 hits in a row raise the multiplier, up to ×4. Missing, letting a mole escape, or
+        hitting a friend resets it.</p>
+      <ul class="legend" id="help-legend"></ul>
+      <ul class="keys">
+        <li><kbd>Click</kbd> / <kbd>Tap</kbd> a critter to whack it</li>
+        <li>3 × 3 field: <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd> / <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd> or the number pad <kbd>7</kbd>…<kbd>3</kbd></li>
+        <li>4-column fields: <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> / <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> / <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd><kbd>V</kbd>, plus <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> on top for 4 rows</li>
+        <li><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> move the cursor · <kbd>Space</kbd> whack the hole under the cursor</li>
+        <li><kbd>P</kbd> Pause · <kbd>R</kbd> Restart (<kbd>Shift</kbd>+<kbd>R</kbd> on 4-column fields) · <kbd>Esc</kbd> Back · <kbd>M</kbd> Sound</li>
+      </ul>
+    </details>
+
+    <footer class="footer">Made with HTML5 Canvas &amp; vanilla JavaScript</footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
