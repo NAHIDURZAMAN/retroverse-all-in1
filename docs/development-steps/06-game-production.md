@@ -20,10 +20,10 @@ The master list keeps its **numbers as IDs** (the hub shows them), but the **bui
 
 Some list items are near-copies of each other (part 1 / part 2). They can become **one game with more levels or a second mode**, instead of two almost-identical games. We decide this game by game.
 
-### ✅ Done (17)
-#34 Minesweeper · #41 Snake · #101 Tic Tac Toe · #103 Pong · #104 Brick Breaker · #102 Rock Paper Scissors · #105 Memory Match · #117 Hangman · #119 Tower of Hanoi · #116 Whack-a-Mole · #112 Four in a Row (folder `11-four-in-a-row`) · #106 2048 (`12-2048`) · #118 Word Search (`13-word-search`) · #115 Snakes and Ladders (`14-snakes-and-ladders`) · #66 Sudoku (`15-sudoku`) · #47 Physics motorbike, built early as Canyon Rider (`16-canyon-rider`) · #88 Lane traffic racer, as Neon Moto Rush (`17-neon-moto-rush`)
+### ✅ Done (18)
+#34 Minesweeper · #41 Snake · #101 Tic Tac Toe · #103 Pong · #104 Brick Breaker · #102 Rock Paper Scissors · #105 Memory Match · #117 Hangman · #119 Tower of Hanoi · #116 Whack-a-Mole · #112 Four in a Row (folder `11-four-in-a-row`) · #106 2048 (`12-2048`) · #118 Word Search (`13-word-search`) · #115 Snakes and Ladders (`14-snakes-and-ladders`) · #66 Sudoku (`15-sudoku`) · #47 Physics motorbike, built early as Canyon Rider (`16-canyon-rider`) · #88 Lane traffic racer, as Neon Moto Rush (`17-neon-moto-rush`) · #90 Circuit racing, as Apex Circuit (`18-apex-circuit`)
 
-Games 06–17 (#102, #105, #117, #119, #116, #112, #106, #118, #115, #66, #47, #88) were built with levels, stars and the `retroverse:<game-id>` save format from day one.
+Games 06–18 (#102, #105, #117, #119, #116, #112, #106, #118, #115, #66, #47, #88, #90) were built with levels, stars and the `retroverse:<game-id>` save format from day one.
 
 ### Tier 1: Easy (turns, grids, simple logic): 12 games, 10 done
 ~~#102 Rock Paper Scissors · #105 Memory Match · #117 Hangman · #119 Tower of Hanoi · #116 Whack-a-Mole · #112 Connect Four (built as the original "Four in a Row") · #106 2048 · #118 Word Search · #115 Snakes and Ladders · #66 Sudoku~~ ✅ · #53 Mancala (Bantumi-style) · #96 Tap-the-tiles rhythm (Piano Tiles-style)
@@ -40,8 +40,8 @@ Games 06–17 (#102, #105, #117, #119, #116, #112, #106, #118, #115, #66, #47, #
 ### Tier 5: Action, runners, fighters, sports: 26 games
 #71, #72 Temple-style endless runner · #73 Three-lane city runner · #20 Run-and-gun · #27 Arcade run-and-gun with vehicles · #28 Side-scrolling beat 'em up · #29, #30, #31 2D fighting games · #85 Shadow-style fighter · #11, #12, #32 Light-gun shooters · #86 Zombie shooter · #21, #84 Lane tower defense (garden defense) · #56 Palace-run platformer · #57 Rooftop adventure · #58 Stealth missions · #70 Warrior action adventure · #63, #64 Football · #1 Motorbike combat racer · #48, #49 Arcade street racers · #60 Rally racing
 
-### Tier 6: Advanced (pseudo-3D, open world, strategy): 12 games, 1 started
-#13, #14 City driving sandbox · #15, #16 Top-down mini open world · #17, #18 Street racing with tuning and police chases · #90 Circuit racing 🟡 (Apex Circuit, `18-apex-circuit`: playable 3D racer with a 10-event championship, offline and touch; balancing and tests to do) · #59 Mobile action open world · #22, #23 Real-time strategy · #91 Base-builder strategy · #92 Card-battle arena strategy
+### Tier 6: Advanced (pseudo-3D, open world, strategy): 12 games, 1 done
+#13, #14 City driving sandbox · #15, #16 Top-down mini open world · #17, #18 Street racing with tuning and police chases · ~~#90 Circuit racing~~ ✅ (Apex Circuit, `18-apex-circuit`) · #59 Mobile action open world · #22, #23 Real-time strategy · #91 Base-builder strategy · #92 Card-battle arena strategy
 
 **Total:** 5 + 12 + 24 + 20 + 21 + 26 + 12 = **120**
 
