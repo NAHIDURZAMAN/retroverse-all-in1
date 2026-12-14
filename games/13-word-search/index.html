@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Field Notebook Word Search: find hidden plant and animal words in 10 levels and a daily puzzle. Game 13 of My Game Collection.">
+  <title>Word Search · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+
+    <header class="title">
+      <h1>Word Search</h1>
+      <p class="subtitle">Game 13 · My Game Collection · Field Notebook</p>
+    </header>
+
+    <!-- ===== Status bar ===== -->
+    <section class="hud" aria-label="Game status">
+      <div class="level-name">
+        <span class="hud-label" id="level-number">Level 1</span>
+        <b id="level-title">Garden Gate</b>
+      </div>
+      <div class="counters">
+        <div class="counter">
+          <span class="hud-label">Found</span>
+          <b id="found">0/5</b>
+        </div>
+        <div class="counter">
+          <span class="hud-label">Hints</span>
+          <b id="hints">0</b>
+        </div>
+        <div class="counter" id="time-counter">
+          <span class="hud-label" id="time-label">Time</span>
+          <b id="timer">0:00</b>
+        </div>
+      </div>
+    </section>
+
+    <div class="play-area">
+      <!-- ===== The notebook page (canvas) and its screens ===== -->
+      <div class="board-wrap" id="board-wrap">
+        <canvas id="board" width="600" height="600" tabindex="0"
+                aria-label="Letter grid. Drag from the first to the last letter of a word, or tap both ends. With the keyboard: arrow keys, Space on the first letter, move, Space again."></canvas>
+
+        <!-- Main menu -->
+        <div class="overlay" id="menu">
+          <div class="emblem" aria-hidden="true"><span>F</span><span>I</span><span>N</span><span>D</span></div>
+          <h2>The Field Notebook</h2>
+          <p class="lead">A naturalist hid the names of plants and animals in the pages of this notebook.
+            Find every word: across, down, diagonally, and sometimes even backwards.</p>
+          <p class="total-stars" id="total-stars">0 / 30 stars</p>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="play-btn" type="button">Levels</button>
+            <button class="btn" id="daily-btn" type="button">Daily puzzle</button>
+          </div>
+          <p class="hint" id="daily-best">A new puzzle every day</p>
+          <p class="hint">Enter for levels · M sound</p>
+        </div>
+
+        <!-- Level select -->
+        <div class="overlay" id="levels" hidden>
+          <h2>Choose a page</h2>
+          <div class="level-grid" id="level-grid"></div>
+          <div class="overlay-buttons">
+            <button class="btn" id="levels-back" type="button">Menu</button>
+          </div>
+        </div>
+
+        <!-- Level intro -->
+        <div class="overlay" id="intro" hidden>
+          <p class="intro-number" id="intro-number">Level 1</p>
+          <h2 id="intro-title">Garden Gate</h2>
+          <p class="lead" id="intro-text">Find the words.</p>
+          <ul class="intro-facts" id="intro-facts"></ul>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="intro-start" type="button">Start</button>
+            <button class="btn" id="intro-back" type="button">Levels</button>
+          </div>
+        </div>
+
+        <!-- Pause -->
+        <div class="overlay" id="pause" hidden>
+          <h2>Paused</h2>
+          <p class="lead">The notebook is closed so you can't peek.</p>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="resume-btn" type="button">Resume</button>
+            <button class="btn" id="pause-quit" type="button">Quit</button>
+          </div>
+          <p class="hint">P to resume</p>
+        </div>
+
+        <!-- Result -->
+        <div class="overlay" id="result" hidden>
+          <h2 id="result-title">Page Complete!</h2>
+          <div class="result-stars" id="result-stars" aria-label="0 stars">
+            <span class="star"></span><span class="star"></span><span class="star"></span>
+          </div>
+          <p class="result-score" id="result-score-line">Score <b id="result-score">0</b></p>
+          <p class="new-best" id="new-best" hidden>New best!</p>
+          <p class="result-text" id="result-text"></p>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="next-btn" type="button">Next level</button>
+            <button class="btn" id="retry-btn" type="button">New puzzle</button>
+          </div>
+          <div class="overlay-buttons">
+            <button class="btn" id="result-levels" type="button">Levels</button>
+            <button class="btn" id="result-menu" type="button">Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== The word list ===== -->
+      <aside class="words" aria-label="Words to find">
+        <h3>Find these</h3>
+        <ul class="word-list" id="word-list" aria-live="polite"></ul>
+      </aside>
+    </div>
+
+    <!-- ===== Buttons ===== -->
+    <nav class="controls" aria-label="Game controls">
+      <button class="btn" id="hint-btn" type="button" title="Circle the first letter of a word (costs the no-hint star)">Hint</button>
+      <button class="btn" id="restart-btn" type="button">New puzzle</button>
+      <button class="btn" id="pause-btn" type="button">Pause</button>
+      <button class="btn" id="levels-btn" type="button">Levels</button>
+      <button class="btn" id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
+    </nav>
+
+    <details class="help">
+      <summary>How to play</summary>
+      <p>The words in the list are hidden in the grid in straight lines. Mark a word by going from its
+        <b>first letter to its last</b> (either end works). Every level draws a new set of words, so you can play it again and again.</p>
+      <p>Stars: ★ for finding every word, ★ for using no hints, ★ for beating the par time.</p>
+      <ul class="keys">
+        <li><kbd>Drag</kbd> across a word, or <kbd>Tap</kbd> its first letter and then its last</li>
+        <li><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> Move · <kbd>Space</kbd> / <kbd>Enter</kbd> Start and end a word · <kbd>Esc</kbd> Cancel</li>
+        <li><kbd>H</kbd> Hint · <kbd>P</kbd> Pause · <kbd>R</kbd> New puzzle · <kbd>M</kbd> Sound</li>
+      </ul>
+    </details>
+
+    <footer class="footer">Made with HTML5 Canvas &amp; vanilla JavaScript</footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
