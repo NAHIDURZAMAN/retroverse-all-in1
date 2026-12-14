@@ -20,22 +20,22 @@ The master list keeps its **numbers as IDs** (the hub shows them), but the **bui
 
 Some list items are near-copies of each other (part 1 / part 2). They can become **one game with more levels or a second mode**, instead of two almost-identical games. We decide this game by game.
 
-### ✅ Done (15)
-#34 Minesweeper · #41 Snake · #101 Tic Tac Toe · #103 Pong · #104 Brick Breaker · #102 Rock Paper Scissors · #105 Memory Match · #117 Hangman · #119 Tower of Hanoi · #116 Whack-a-Mole · #112 Four in a Row (folder `11-four-in-a-row`) · #106 2048 (`12-2048`) · #118 Word Search (`13-word-search`) · #115 Snakes and Ladders (`14-snakes-and-ladders`) · #66 Sudoku (`15-sudoku`)
+### ✅ Done (17)
+#34 Minesweeper · #41 Snake · #101 Tic Tac Toe · #103 Pong · #104 Brick Breaker · #102 Rock Paper Scissors · #105 Memory Match · #117 Hangman · #119 Tower of Hanoi · #116 Whack-a-Mole · #112 Four in a Row (folder `11-four-in-a-row`) · #106 2048 (`12-2048`) · #118 Word Search (`13-word-search`) · #115 Snakes and Ladders (`14-snakes-and-ladders`) · #66 Sudoku (`15-sudoku`) · #47 Physics motorbike, built early as Canyon Rider (`16-canyon-rider`) · #88 Lane traffic racer, as Neon Moto Rush (`17-neon-moto-rush`)
 
-Games 06–15 (#102, #105, #117, #119, #116, #112, #106, #118, #115, #66) were built with levels, stars and the `retroverse:<game-id>` save format from day one.
+Games 06–17 (#102, #105, #117, #119, #116, #112, #106, #118, #115, #66, #47, #88) were built with levels, stars and the `retroverse:<game-id>` save format from day one.
 
 ### Tier 1: Easy (turns, grids, simple logic): 12 games, 10 done
 ~~#102 Rock Paper Scissors · #105 Memory Match · #117 Hangman · #119 Tower of Hanoi · #116 Whack-a-Mole · #112 Connect Four (built as the original "Four in a Row") · #106 2048 · #118 Word Search · #115 Snakes and Ladders · #66 Sudoku~~ ✅ · #53 Mancala (Bantumi-style) · #96 Tap-the-tiles rhythm (Piano Tiles-style)
 
-### Tier 2: Arcade (real-time action, simple physics): 24 games
-#107 Tap-to-fly · #42 Snake with maze levels (Snake II-style) · #52 Falling-ball platforms (Rapid Roll-style) · #95 Vertical jumper (Doodle Jump-style) · #108 Fixed alien shooter · #109 Wave shooter · #43 Side-scrolling space shooter (Space Impact-style) · #7, #8 Space-poultry wave shooters (Chicken Invaders-style) · #68 Vertical plane shooter (Siberian Strike-style) · #9, #10, #55 Brick-breaker variants (DX-Ball / Block Breaker-style) · #120 Road-and-river crosser · #88 Lane traffic racer · #54 Falling blocks · #50, #51 Tower stacker (Bloxx-style) · #67 Match-3 gems · #26 Circus acrobat runner · #4, #5 Eat-the-smaller-fish (Feeding Frenzy-style) · #3 Kids mini-games (Purble Place-style) · #39 Kids builder game
+### Tier 2: Arcade (real-time action, simple physics): 24 games, 1 done
+#107 Tap-to-fly · #42 Snake with maze levels (Snake II-style) · #52 Falling-ball platforms (Rapid Roll-style) · #95 Vertical jumper (Doodle Jump-style) · #108 Fixed alien shooter · #109 Wave shooter · #43 Side-scrolling space shooter (Space Impact-style) · #7, #8 Space-poultry wave shooters (Chicken Invaders-style) · #68 Vertical plane shooter (Siberian Strike-style) · #9, #10, #55 Brick-breaker variants (DX-Ball / Block Breaker-style) · #120 Road-and-river crosser · ~~#88 Lane traffic racer~~ ✅ (Neon Moto Rush) · #54 Falling blocks · #50, #51 Tower stacker (Bloxx-style) · #67 Match-3 gems · #26 Circus acrobat runner · #4, #5 Eat-the-smaller-fish (Feeding Frenzy-style) · #3 Kids mini-games (Purble Place-style) · #39 Kids builder game
 
 ### Tier 3: Logic, cards, AI, and sports tables: 20 games
 #35 Solitaire · #36 Spider Solitaire · #37 FreeCell · #113 Checkers · #114 Chess (with AI) · #24 Maze chase with ghost AI · #110 Grid bomber · #111 Bubble shooter · #6 Marble-path shooter (Zuma-style) · #93, #61 Pool / billiards · #62 Bowling · #65 Rhythm guitar · #76, #100 Fruit slicing · #81 Jetpack runner · #87 Growing-horde runner (Zombie Tsunami-style) · #79, #80, #94 Virtual pets (talking pet / Pou-style)
 
-### Tier 4: Physics and platformers: 21 games
-#2 Tile platformer (Dangerous Dave-style) · #19 Original side-scrolling platformer · #25 Snow-throwing platformer · #44, #45 Bouncing-ball platformer (Bounce-style) · #46 Puzzle-adventure diamond hunt · #69 Gold-mine adventure · #33, #38 Pinball tables · #40 Rolling ball maze · #74, #75 Hill-climb vehicle physics · #47 Physics motorbike (Gravity Defied-style) · #89 Driving skill test · #77, #78 Slingshot physics puzzle · #83, #98 Rope-cutting puzzle · #82, #99 Water-flow puzzle · #97 Build-a-vehicle physics puzzle
+### Tier 4: Physics and platformers: 21 games, 1 done
+#2 Tile platformer (Dangerous Dave-style) · #19 Original side-scrolling platformer · #25 Snow-throwing platformer · #44, #45 Bouncing-ball platformer (Bounce-style) · #46 Puzzle-adventure diamond hunt · #69 Gold-mine adventure · #33, #38 Pinball tables · #40 Rolling ball maze · #74, #75 Hill-climb vehicle physics · ~~#47 Physics motorbike (Gravity Defied-style)~~ ✅ (Canyon Rider, built early on request) · #89 Driving skill test · #77, #78 Slingshot physics puzzle · #83, #98 Rope-cutting puzzle · #82, #99 Water-flow puzzle · #97 Build-a-vehicle physics puzzle
 
 ### Tier 5: Action, runners, fighters, sports: 26 games
 #71, #72 Temple-style endless runner · #73 Three-lane city runner · #20 Run-and-gun · #27 Arcade run-and-gun with vehicles · #28 Side-scrolling beat 'em up · #29, #30, #31 2D fighting games · #85 Shadow-style fighter · #11, #12, #32 Light-gun shooters · #86 Zombie shooter · #21, #84 Lane tower defense (garden defense) · #56 Palace-run platformer · #57 Rooftop adventure · #58 Stealth missions · #70 Warrior action adventure · #63, #64 Football · #1 Motorbike combat racer · #48, #49 Arcade street racers · #60 Rally racing

@@ -19,7 +19,7 @@ RetroVerse.showShare({ … });       // opens the share panel (Step 4)
 
 ## 3.2 Upgrade the first 5 games, one at a time
 
-Games 06–15 already have levels, stars and saved progress (localStorage key `retroverse:<game-id>`, format `{ version: 1, unlocked, levels: { "1": { stars, best } } }`). They only need the connector calls. Games 01–05 need the full upgrade:
+Games 06–17 already have levels, stars and saved progress (localStorage key `retroverse:<game-id>`, format `{ version: 1, unlocked, levels: { "1": { stars, best } } }`). They only need the connector calls. Games 01–05 need the full upgrade:
 
 Each game gets a level select screen, unlockable levels, stars, and connector calls. One game per sub-step, each tested and approved:
 

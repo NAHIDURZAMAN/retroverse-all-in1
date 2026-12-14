@@ -15,6 +15,7 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Memory Match](assets/screenshots/07-memory-match.png)](games/07-memory-match/) **07 · Memory Match** | [![Hangman](assets/screenshots/08-hangman.png)](games/08-hangman/) **08 · Hangman** | [![Tower of Hanoi](assets/screenshots/09-tower-of-hanoi.png)](games/09-tower-of-hanoi/) **09 · Tower of Hanoi** |
 | [![Whack-a-Mole](assets/screenshots/10-whack-a-mole.png)](games/10-whack-a-mole/) **10 · Whack-a-Mole** | [![Four in a Row](assets/screenshots/11-four-in-a-row.png)](games/11-four-in-a-row/) **11 · Four in a Row** | [![2048](assets/screenshots/12-2048.png)](games/12-2048/) **12 · 2048** |
 | [![Word Search](assets/screenshots/13-word-search.png)](games/13-word-search/) **13 · Word Search** | [![Snakes and Ladders](assets/screenshots/14-snakes-and-ladders.png)](games/14-snakes-and-ladders/) **14 · Snakes and Ladders** | [![Sudoku](assets/screenshots/15-sudoku.png)](games/15-sudoku/) **15 · Sudoku** |
+| [![Canyon Rider](assets/screenshots/16-canyon-rider.png)](games/16-canyon-rider/) **16 · Canyon Rider** | [![Neon Moto Rush](assets/screenshots/17-neon-moto-rush.png)](games/17-neon-moto-rush/) **17 · Neon Moto Rush** | *More coming…* |
 
 ---
 
@@ -37,6 +38,8 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 13 | [**Word Search**](games/13-word-search/) | ⭐⭐ | Field notebook | Direction vectors, a puzzle generator with an exactly-once check, seeded random numbers, drag snapping | ✅ |
 | 14 | [**Snakes and Ladders**](games/14-snakes-and-ladders/) | ⭐⭐ | Jungle expedition | Zig-zag board maths, lookup tables, a turn state machine, a pausable scheduler, keyframe and Bézier animation | ✅ |
 | 15 | [**Sudoku**](games/15-sudoku/) | ⭐⭐ | Blueprint workshop | Bitmasks, a most-constrained-first backtracking solver, a unique-solution puzzle generator, undo snapshots | ✅ |
+| 16 | [**Canyon Rider**](games/16-canyon-rider/) | ⭐⭐⭐ | Desert dirt bike | A 2D physics engine (rigid body, springs, impulses, friction, torque), fixed time step, world camera, track builder, robot-rider tests | ✅ |
+| 17 | [**Neon Moto Rush**](games/17-neon-moto-rush/) | ⭐⭐ | Neon night highway | Classes, a scrolling world, fair spawning by predicting the future, weighted random choices, a darkness layer with `destination-out` | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -98,6 +101,14 @@ Race Coco the monkey, Kiki the parrot and Raja the tiger up a jungle board of ba
 Fill a blueprint so every row, column and box holds each digit exactly once. Ten levels go from 4 × 4 sketches and 6 × 6 floor plans to hard 9 × 9 puzzles where only three mistakes are allowed. Every play generates a new puzzle with exactly one solution. Notes, undo, hints, and highlights for rows, columns, boxes and matching digits.
 **Controls:** click/tap a square, then a digit · arrows + `1`–`9` · `Backspace` erase · `N` notes · `U` undo · `H` hint · `P` pause · `R` new puzzle · `M` sound. [Guide →](games/15-sudoku/README.md)
 
+### 16 · Canyon Rider
+A physics dirt-bike game in a sunset desert canyon. Give it gas, brake and lean to balance over hills, dunes, steps, boulders, bridges and huge jumps across canyon gaps, with wheelies, flips, gems and checkpoints. Ten tracks, touch buttons for phones (best held sideways), and a live engine sound.
+**Controls:** `↑`/`W` gas · `↓`/`S` brake · `←`/`A` lean back · `→`/`D` lean forward · `C` checkpoint · `P` pause · `R` restart · `M` sound. [Guide →](games/16-canyon-rider/README.md)
+
+### 17 · Neon Moto Rush
+A neon night-highway motorbike racer. Weave between cars, trucks and lane-changing drivers, dodge cones and oil, collect fuel before the tank runs dry and fire nitro to smash through traffic. Ten levels (including a pitch-dark Midnight Run) plus an endless Free Ride for high scores.
+**Controls:** `←`/`→` or `A`/`D` steer · `↑`/`W` gas · `↓`/`S` brake · `P`/`Space` pause · `R` restart · `M` sound. [Guide →](games/17-neon-moto-rush/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -129,6 +140,8 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 14 Snakes and Ladders: a turn state machine, a pausable scheduler and path animation
 - [x] 15 Sudoku: bitmasks, a backtracking solver and a unique-solution generator
 - [ ] Mancala, Tap-the-tiles rhythm
+- [x] 16 Canyon Rider (an early pick from Tier 4): a 2D physics engine with springs, impulses and friction
+- [x] 17 Neon Moto Rush (#88, from Tier 2): lane traffic racer with fair spawning
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -179,7 +192,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 15-sudoku/   same four files each
+│   ├── 06-rock-paper-scissors/ … 17-neon-moto-rush/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -224,9 +237,11 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 13 Word Search
 - [x] 14 Snakes and Ladders
 - [x] 15 Sudoku
+- [x] 16 Canyon Rider
+- [x] 17 Neon Moto Rush
 - [ ] Rest of Stage 3
 
-**15 games complete.** Games 06–15 have 10–12 levels each, with stars and saved progress. Every game is tested with an automated script in real Chrome and Firefox (923 checks per browser, run with `npm test`).
+**17 games complete.** Games 06–17 have 10–12 levels each, with stars and saved progress. Every game is tested with an automated script in real Chrome and Firefox (1038 checks per browser, run with `npm test`).
 
 ## 📄 License
 
