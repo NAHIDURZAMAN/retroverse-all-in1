@@ -55,7 +55,7 @@ Steps 0–5 build the **platform**. Step 6 is the long road of **games**, and it
 | Item | Status |
 |---|---|
 | Repository | Local folder `my-game-collection/`, on GitHub at [NAHIDURZAMAN/retroverse-all-in1](https://github.com/NAHIDURZAMAN/retroverse-all-in1) |
-| Finished games | 17: Tic Tac Toe, Snake, Pong, Brick Breaker, Minesweeper, Rock Paper Scissors, Memory Match, Hangman, Tower of Hanoi, Whack-a-Mole, Four in a Row, 2048, Word Search, Snakes and Ladders, Sudoku, Canyon Rider, Neon Moto Rush (games 06–17 already have levels and stars) |
+| Finished games | 17: Tic Tac Toe, Snake, Pong, Brick Breaker, Minesweeper, Rock Paper Scissors, Memory Match, Hangman, Tower of Hanoi, Whack-a-Mole, Four in a Row, 2048, Word Search, Snakes and Ladders, Sudoku, Canyon Rider, Neon Moto Rush (games 06–17 already have levels and stars). Started: Apex Circuit (18, playable 3D early version) |
 | Public link (GitHub Pages) | [nahidurzaman.github.io/retroverse-all-in1](https://nahidurzaman.github.io/retroverse-all-in1/) |
 | Dev tools | `npm run serve`, `npm test` (Chrome + Firefox), `npm run lint` |
 | Platform hub | Not started |

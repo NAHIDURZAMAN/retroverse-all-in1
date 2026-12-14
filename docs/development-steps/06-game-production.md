@@ -40,8 +40,8 @@ Games 06–17 (#102, #105, #117, #119, #116, #112, #106, #118, #115, #66, #47, #
 ### Tier 5: Action, runners, fighters, sports: 26 games
 #71, #72 Temple-style endless runner · #73 Three-lane city runner · #20 Run-and-gun · #27 Arcade run-and-gun with vehicles · #28 Side-scrolling beat 'em up · #29, #30, #31 2D fighting games · #85 Shadow-style fighter · #11, #12, #32 Light-gun shooters · #86 Zombie shooter · #21, #84 Lane tower defense (garden defense) · #56 Palace-run platformer · #57 Rooftop adventure · #58 Stealth missions · #70 Warrior action adventure · #63, #64 Football · #1 Motorbike combat racer · #48, #49 Arcade street racers · #60 Rally racing
 
-### Tier 6: Advanced (pseudo-3D, open world, strategy): 12 games
-#13, #14 City driving sandbox · #15, #16 Top-down mini open world · #17, #18 Street racing with tuning and police chases · #90 Circuit racing · #59 Mobile action open world · #22, #23 Real-time strategy · #91 Base-builder strategy · #92 Card-battle arena strategy
+### Tier 6: Advanced (pseudo-3D, open world, strategy): 12 games, 1 started
+#13, #14 City driving sandbox · #15, #16 Top-down mini open world · #17, #18 Street racing with tuning and police chases · #90 Circuit racing 🟡 (Apex Circuit, `18-apex-circuit`: playable 3D racer with a 10-event championship, offline and touch; balancing and tests to do) · #59 Mobile action open world · #22, #23 Real-time strategy · #91 Base-builder strategy · #92 Card-battle arena strategy
 
 **Total:** 5 + 12 + 24 + 20 + 21 + 26 + 12 = **120**
 

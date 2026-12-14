@@ -15,7 +15,7 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Memory Match](assets/screenshots/07-memory-match.png)](games/07-memory-match/) **07 · Memory Match** | [![Hangman](assets/screenshots/08-hangman.png)](games/08-hangman/) **08 · Hangman** | [![Tower of Hanoi](assets/screenshots/09-tower-of-hanoi.png)](games/09-tower-of-hanoi/) **09 · Tower of Hanoi** |
 | [![Whack-a-Mole](assets/screenshots/10-whack-a-mole.png)](games/10-whack-a-mole/) **10 · Whack-a-Mole** | [![Four in a Row](assets/screenshots/11-four-in-a-row.png)](games/11-four-in-a-row/) **11 · Four in a Row** | [![2048](assets/screenshots/12-2048.png)](games/12-2048/) **12 · 2048** |
 | [![Word Search](assets/screenshots/13-word-search.png)](games/13-word-search/) **13 · Word Search** | [![Snakes and Ladders](assets/screenshots/14-snakes-and-ladders.png)](games/14-snakes-and-ladders/) **14 · Snakes and Ladders** | [![Sudoku](assets/screenshots/15-sudoku.png)](games/15-sudoku/) **15 · Sudoku** |
-| [![Canyon Rider](assets/screenshots/16-canyon-rider.png)](games/16-canyon-rider/) **16 · Canyon Rider** | [![Neon Moto Rush](assets/screenshots/17-neon-moto-rush.png)](games/17-neon-moto-rush/) **17 · Neon Moto Rush** | *More coming…* |
+| [![Canyon Rider](assets/screenshots/16-canyon-rider.png)](games/16-canyon-rider/) **16 · Canyon Rider** | [![Neon Moto Rush](assets/screenshots/17-neon-moto-rush.png)](games/17-neon-moto-rush/) **17 · Neon Moto Rush** | [![Apex Circuit](assets/screenshots/18-apex-circuit.png)](games/18-apex-circuit/) **18 · Apex Circuit** |
 
 ---
 
@@ -40,6 +40,7 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 15 | [**Sudoku**](games/15-sudoku/) | ⭐⭐ | Blueprint workshop | Bitmasks, a most-constrained-first backtracking solver, a unique-solution puzzle generator, undo snapshots | ✅ |
 | 16 | [**Canyon Rider**](games/16-canyon-rider/) | ⭐⭐⭐ | Desert dirt bike | A 2D physics engine (rigid body, springs, impulses, friction, torque), fixed time step, world camera, track builder, robot-rider tests | ✅ |
 | 17 | [**Neon Moto Rush**](games/17-neon-moto-rush/) | ⭐⭐ | Neon night highway | Classes, a scrolling world, fair spawning by predicting the future, weighted random choices, a darkness layer with `destination-out` | ✅ |
+| 18 | [**Apex Circuit**](games/18-apex-circuit/) | ⭐⭐⭐ | 3D circuit racing | 3D with Three.js, a track from a spline, car physics (tyres, weight transfer, gearbox), an AI driver on a racing line | 🟡 Playable |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -109,6 +110,10 @@ A physics dirt-bike game in a sunset desert canyon. Give it gas, brake and lean 
 A neon night-highway motorbike racer. Weave between cars, trucks and lane-changing drivers, dodge cones and oil, collect fuel before the tank runs dry and fire nitro to smash through traffic. Ten levels (including a pitch-dark Midnight Run) plus an endless Free Ride for high scores.
 **Controls:** `←`/`→` or `A`/`D` steer · `↑`/`W` gas · `↓`/`S` brake · `P`/`Space` pause · `R` restart · `M` sound. [Guide →](games/17-neon-moto-rush/README.md)
 
+### 18 · Apex Circuit
+The collection's first 3D game: race three computer drivers over 3 laps of a 1.7 km circuit in rolling hills, by day or by night. A 10-event Championship with stars plus a Quick Race. Three cars (sports coupé, V8 muscle car, four-wheel-drive rally hatch), real driving physics with drifts, chase / hood / TV cameras, a live minimap and standings, touch controls. Works offline; needs a WebGL browser. *Work in progress: championship balancing and automated tests are still to come.*
+**Controls:** `W`/`↑` throttle · `S`/`↓` brake · `A`/`D` or `←`/`→` steer · `Space` handbrake · `C` camera · `R` back on track · `P`/`Esc` pause. Gamepad works too. [Guide →](games/18-apex-circuit/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -142,6 +147,7 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [ ] Mancala, Tap-the-tiles rhythm
 - [x] 16 Canyon Rider (an early pick from Tier 4): a 2D physics engine with springs, impulses and friction
 - [x] 17 Neon Moto Rush (#88, from Tier 2): lane traffic racer with fair spawning
+- [ ] 18 Apex Circuit (#90, from Tier 6): playable 3D racer with a 10-event championship, offline, touch controls; balancing and tests still to do
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -192,7 +198,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 17-neon-moto-rush/   same four files each
+│   ├── 06-rock-paper-scissors/ … 18-apex-circuit/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -239,9 +245,10 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 15 Sudoku
 - [x] 16 Canyon Rider
 - [x] 17 Neon Moto Rush
+- [ ] 18 Apex Circuit (playable; upgrade to levels and tests pending)
 - [ ] Rest of Stage 3
 
-**17 games complete.** Games 06–17 have 10–12 levels each, with stars and saved progress. Every game is tested with an automated script in real Chrome and Firefox (1038 checks per browser, run with `npm test`).
+**18 games, 17 complete.** Games 06–17 have 10–12 levels each, with stars and saved progress. Game 18, Apex Circuit, is a playable 3D early version. Games 01–17 are tested with an automated script in real Chrome and Firefox (1038 checks per browser, run with `npm test`).
 
 ## 📄 License
 
