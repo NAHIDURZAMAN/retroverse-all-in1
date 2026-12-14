@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Jungle Expedition Snakes and Ladders: race Coco, Kiki and Raja up bamboo ladders and past snakes across 10 levels. Game 14 of My Game Collection.">
+  <title>Snakes and Ladders · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Drifting leaves (pure CSS, decorative) -->
+  <div class="leaves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+  <main class="app">
+
+    <header class="title">
+      <h1>Snakes <span>&amp;</span> Ladders</h1>
+      <p class="subtitle">Game 14 · My Game Collection · Jungle Expedition</p>
+    </header>
+
+    <!-- ===== Status bar ===== -->
+    <section class="hud" aria-label="Game status">
+      <div class="level-name">
+        <span class="hud-label" id="level-number">Level 1</span>
+        <b id="level-title">Seedling Path</b>
+        <span class="rule-text" id="rule-text">Roll 1 die · 6 = roll again</span>
+      </div>
+      <div class="counters">
+        <div class="counter">
+          <span class="hud-label">Square</span>
+          <b id="your-square">0</b>
+        </div>
+        <div class="counter">
+          <span class="hud-label">Turns</span>
+          <b id="your-turns">0</b>
+        </div>
+        <div class="counter">
+          <span class="hud-label">Shields</span>
+          <b id="your-shields">0</b>
+        </div>
+      </div>
+    </section>
+
+    <div class="play-area">
+      <!-- ===== The jungle board (canvas) and its screens ===== -->
+      <div class="board-wrap" id="board-wrap">
+        <canvas id="board" width="600" height="600"
+                aria-label="The jungle board. Squares count from 1 at the bottom left, zig-zagging up to the finish at the top. Use the Roll button or Space to roll."></canvas>
+
+        <!-- Main menu -->
+        <div class="overlay" id="menu">
+          <div class="emblem" aria-hidden="true"><span>⚀</span><span>⚂</span><span>⚄</span></div>
+          <h2>The Jungle Expedition</h2>
+          <p class="lead">Race your friends to the top of the jungle. Bamboo <b>ladders</b> carry you up;
+            <b>snakes</b> slide you back down. Roll a <b>6</b> and you go again!</p>
+          <p class="total-stars" id="total-stars">0 / 30 stars</p>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="play-btn" type="button">Play</button>
+          </div>
+          <p class="hint">Enter to play · M sound · F speed</p>
+        </div>
+
+        <!-- Level select -->
+        <div class="overlay" id="levels" hidden>
+          <h2>Choose an expedition</h2>
+          <div class="level-grid" id="level-grid"></div>
+          <div class="overlay-buttons">
+            <button class="btn" id="levels-back" type="button">Menu</button>
+          </div>
+        </div>
+
+        <!-- Level intro -->
+        <div class="overlay" id="intro" hidden>
+          <p class="intro-number" id="intro-number">Level 1</p>
+          <h2 id="intro-title">Seedling Path</h2>
+          <p class="lead" id="intro-text">Race to the top.</p>
+          <ul class="intro-facts" id="intro-facts"></ul>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="intro-start" type="button">Start</button>
+            <button class="btn" id="intro-back" type="button">Levels</button>
+          </div>
+        </div>
+
+        <!-- Pause -->
+        <div class="overlay" id="pause" hidden>
+          <h2>Paused</h2>
+          <p class="lead">The explorers are taking a banana break.</p>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="resume-btn" type="button">Resume</button>
+            <button class="btn" id="pause-quit" type="button">Quit</button>
+          </div>
+          <p class="hint">P to resume</p>
+        </div>
+
+        <!-- Result -->
+        <div class="overlay" id="result" hidden>
+          <h2 id="result-title">First Place!</h2>
+          <div class="result-stars" id="result-stars" aria-label="0 stars">
+            <span class="star"></span><span class="star"></span><span class="star"></span>
+          </div>
+          <p class="result-score" id="result-score-line">Score <b id="result-score">0</b></p>
+          <p class="new-best" id="new-best" hidden>New best!</p>
+          <p class="result-text" id="result-text"></p>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="next-btn" type="button">Next level</button>
+            <button class="btn" id="retry-btn" type="button">Play again</button>
+          </div>
+          <div class="overlay-buttons">
+            <button class="btn" id="result-levels" type="button">Levels</button>
+            <button class="btn" id="result-menu" type="button">Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Explorers, dice and messages ===== -->
+      <aside class="side" aria-label="Players and dice">
+        <h3>Explorers</h3>
+        <ul class="players" id="players"></ul>
+        <div class="dice" aria-label="Dice">
+          <button class="die" id="die-0" type="button" disabled title="Die 1 (key 1)"></button>
+          <button class="die" id="die-1" type="button" disabled title="Die 2 (key 2)" hidden></button>
+        </div>
+        <button class="btn btn-primary roll" id="roll-btn" type="button">Roll</button>
+        <p class="message" id="message" aria-live="polite">Roll the die to start!</p>
+      </aside>
+    </div>
+
+    <!-- ===== Buttons ===== -->
+    <nav class="controls" aria-label="Game controls">
+      <button class="btn" id="restart-btn" type="button">Restart</button>
+      <button class="btn" id="pause-btn" type="button">Pause</button>
+      <button class="btn" id="levels-btn" type="button">Levels</button>
+      <button class="btn" id="speed-btn" type="button" aria-pressed="false">Speed: Normal</button>
+      <button class="btn" id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
+    </nav>
+
+    <details class="help">
+      <summary>How to play</summary>
+      <p>Everyone starts below square 1. On your turn, roll and move that many squares along the zig-zag path.
+        Land at the bottom of a <b>ladder</b> and you climb it; land on a <b>snake's head</b> and you slide down to its tail.
+        A <b>6</b> gives you another roll. The first explorer to reach the last square wins.</p>
+      <p>On later levels you roll <b>two dice and choose one</b> (hover a die to see where it would take you),
+        must land <b>exactly</b> on the last square (extra steps bounce back), and can pick up <b>leaf shields</b>
+        that stop one snake bite each.</p>
+      <p>Stars: ★★★ for 1st place, ★★ for 2nd (with three or more explorers), ★ for finishing.</p>
+      <ul class="keys">
+        <li><kbd>Space</kbd> / <kbd>Enter</kbd> Roll · <kbd>1</kbd> <kbd>2</kbd> Choose a die</li>
+        <li><kbd>P</kbd> Pause · <kbd>R</kbd> Restart · <kbd>F</kbd> Fast speed · <kbd>Esc</kbd> Back · <kbd>M</kbd> Sound</li>
+      </ul>
+    </details>
+
+    <footer class="footer">Made with HTML5 Canvas &amp; vanilla JavaScript</footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
