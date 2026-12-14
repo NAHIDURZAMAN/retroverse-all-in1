@@ -194,4 +194,4 @@ Automated test script run in real Chrome and Firefox (74 checks, no console erro
 
 **Previous:** [09 · Tower of Hanoi](../09-tower-of-hanoi/README.md) · [Back to the collection](../../README.md)
 
-**Next:** Stage 2 continues with new arcade games, to be chosen next.
+**Next:** [11 · Four in a Row](../11-four-in-a-row/README.md)

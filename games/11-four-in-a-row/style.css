@@ -1,0 +1,667 @@
+/* =========================================================
+   FOUR IN A ROW: "Candy Factory" theme
+   A light, sugary look: cream and strawberry-pink walls,
+   a grape-purple rack, chunky rounded letters, and buttons
+   that look like boiled sweets.
+   ========================================================= */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  --cream: #fff6ec;
+  --peach: #ffe3d6;
+  --blush: #ffd6e0;
+  --pink: #ff5d9e;
+  --pink-deep: #c2185b;
+  --mint: #34d399;
+  --mint-deep: #0f7a52;
+  --grape: #7454d1;
+  --grape-deep: #4e33a3;
+  --lemon: #ffd166;
+  --choc: #4a2c2a;
+  --choc-soft: #7b5a56;
+  --panel: rgba(255, 246, 236, 0.94);
+
+  --display: "Trebuchet MS", "Arial Rounded MT Bold", "Segoe UI", Ubuntu, "DejaVu Sans", sans-serif;
+  --body: "Segoe UI", Ubuntu, Cantarell, "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+}
+
+/* ---------- 2. Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--body);
+  color: var(--choc);
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 209, 102, 0.35), transparent 32%),
+    radial-gradient(circle at 88% 12%, rgba(52, 211, 153, 0.22), transparent 30%),
+    radial-gradient(circle at 80% 90%, rgba(116, 84, 209, 0.18), transparent 35%),
+    repeating-linear-gradient(135deg, rgba(255, 93, 158, 0.06) 0 22px, transparent 22px 44px),
+    linear-gradient(var(--cream), var(--blush));
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.6vh, 14px);
+  max-width: 1000px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: clamp(8px, 2vh, 20px) 10px;
+}
+
+/* ---------- 3. Floating candy bubbles ---------- */
+.bubbles span {
+  position: fixed;
+  z-index: 0;
+  bottom: -60px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, rgba(255, 93, 158, 0.35) 60%, transparent 70%);
+  animation: rise 22s linear infinite;
+  pointer-events: none;
+}
+
+.bubbles span:nth-child(1) { left: 6%; }
+.bubbles span:nth-child(2) { left: 24%; width: 22px; height: 22px; animation-duration: 28s; animation-delay: -9s; background: radial-gradient(circle at 35% 30%, #fff, rgba(52, 211, 153, 0.4) 60%, transparent 70%); }
+.bubbles span:nth-child(3) { left: 71%; animation-duration: 25s; animation-delay: -16s; background: radial-gradient(circle at 35% 30%, #fff, rgba(255, 209, 102, 0.5) 60%, transparent 70%); }
+.bubbles span:nth-child(4) { left: 88%; width: 26px; height: 26px; animation-duration: 31s; animation-delay: -4s; }
+.bubbles span:nth-child(5) { left: 47%; width: 18px; height: 18px; animation-duration: 35s; animation-delay: -21s; background: radial-gradient(circle at 35% 30%, #fff, rgba(116, 84, 209, 0.35) 60%, transparent 70%); }
+
+/* ---------- 4. Title ---------- */
+.title {
+  text-align: center;
+}
+
+.title h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.9rem, 7vw, 3rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  color: var(--pink);
+  text-shadow: 0 3px 0 var(--pink-deep), 0 6px 14px rgba(194, 24, 91, 0.25);
+}
+
+.title h1 span {
+  color: var(--mint);
+  text-shadow: 0 3px 0 var(--mint-deep), 0 6px 14px rgba(15, 122, 82, 0.25);
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--choc-soft);
+}
+
+/* ---------- 5. HUD ---------- */
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  width: min(100%, 960px);
+}
+
+.level-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.level-name b {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--grape-deep);
+}
+
+.hud-label {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--choc-soft);
+}
+
+/* Whose turn: a pill that changes colour */
+.turn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  font-family: var(--display);
+  font-size: 0.95rem;
+  background: #fff;
+  border: 3px solid var(--pink);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 rgba(194, 24, 91, 0.35);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.turn-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--pink);
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.18);
+}
+
+.turn[data-who="mint"] {
+  border-color: var(--mint);
+  box-shadow: 0 3px 0 rgba(15, 122, 82, 0.35);
+}
+
+.turn[data-who="mint"] .turn-dot {
+  background: var(--mint);
+  animation: blink 0.8s ease-in-out infinite;
+}
+
+.turn[data-who="done"] {
+  border-color: var(--grape);
+  box-shadow: 0 3px 0 rgba(78, 51, 163, 0.35);
+}
+
+.turn[data-who="done"] .turn-dot {
+  background: var(--lemon);
+}
+
+.counters {
+  display: flex;
+  gap: 8px;
+}
+
+.counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 62px;
+  padding: 5px 10px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 2px solid rgba(116, 84, 209, 0.25);
+  border-radius: 12px;
+}
+
+.counter b {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--grape-deep);
+}
+
+.counter.warning b {
+  color: var(--pink-deep);
+}
+
+/* ---------- 6. Board ---------- */
+.board-wrap {
+  position: relative;
+  border: 4px solid #fff;
+  border-radius: 22px;
+  box-shadow: 0 0 0 4px var(--pink), 0 14px 34px rgba(122, 40, 90, 0.28);
+  overflow: hidden;
+}
+
+#board {
+  display: block;
+  width: 100%;
+  touch-action: manipulation;
+  outline: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.board-wrap:focus-within {
+  box-shadow: 0 0 0 4px var(--grape), 0 14px 34px rgba(122, 40, 90, 0.28);
+}
+
+/* ---------- 7. Overlays ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px;
+  overflow: auto;
+  text-align: center;
+  background: var(--panel);
+  backdrop-filter: blur(4px);
+  animation: appear 0.3s ease-out;
+}
+
+.overlay h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 5vw, 2.3rem);
+  font-weight: 900;
+  color: var(--grape-deep);
+  text-shadow: 0 3px 0 rgba(116, 84, 209, 0.25);
+}
+
+.lead {
+  max-width: 34rem;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--choc-soft);
+}
+
+.total-stars {
+  margin: 0;
+  padding: 4px 14px;
+  font-weight: 800;
+  color: var(--choc);
+  background: var(--lemon);
+  border-radius: 999px;
+}
+
+.total-stars::before {
+  content: "★ ";
+}
+
+/* Four candies in a row on the menu */
+.emblem {
+  display: flex;
+  gap: 6px;
+}
+
+.emblem span {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffd6e7, var(--pink) 50%, var(--pink-deep));
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.12);
+  animation: hop 1.6s ease-in-out infinite;
+}
+
+.emblem span:nth-child(2) { animation-delay: 0.15s; }
+.emblem span:nth-child(3) { animation-delay: 0.3s; }
+.emblem span:nth-child(4) { animation-delay: 0.45s; }
+
+.overlay-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* --- Level select --- */
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 680px);
+}
+
+.level-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 92px;
+  padding: 8px 4px;
+  font: inherit;
+  color: var(--choc);
+  background: #fff;
+  border: 3px solid rgba(116, 84, 209, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 rgba(116, 84, 209, 0.2);
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.15s;
+}
+
+.level-tile:hover:not(:disabled) {
+  border-color: var(--pink);
+  transform: translateY(-2px);
+}
+
+.level-tile:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+}
+
+.level-tile .num {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--pink);
+}
+
+.level-tile .name {
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--choc-soft);
+}
+
+.level-tile .tile-stars {
+  font-size: 0.95rem;
+  letter-spacing: 2px;
+  color: rgba(74, 44, 42, 0.18);
+}
+
+.level-tile .tile-stars .on {
+  color: #f4a300;
+  text-shadow: 0 1px 0 #b87400;
+}
+
+.level-tile.current {
+  border-color: var(--pink);
+}
+
+.level-tile:disabled {
+  cursor: not-allowed;
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(74, 44, 42, 0.12);
+  box-shadow: none;
+}
+
+.level-tile:disabled .num,
+.level-tile:disabled .name {
+  color: rgba(74, 44, 42, 0.35);
+}
+
+.level-tile .lock {
+  width: 22px;
+  height: 22px;
+  margin-top: 4px;
+  fill: none;
+  stroke: rgba(74, 44, 42, 0.4);
+  stroke-width: 2.2;
+}
+
+/* --- Intro --- */
+.intro-number {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--pink);
+}
+
+.intro-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.intro-facts li {
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  background: #fff;
+  border: 2px solid rgba(52, 211, 153, 0.5);
+  border-radius: 999px;
+}
+
+.intro-facts li b {
+  color: var(--grape-deep);
+}
+
+/* --- Result --- */
+.result-stars {
+  display: flex;
+  gap: 10px;
+}
+
+.star {
+  width: 48px;
+  height: 48px;
+  background: rgba(74, 44, 42, 0.12);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+.star.on {
+  background: linear-gradient(#fff2b0, var(--lemon) 50%, #f4a300);
+  animation: star-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.star:nth-child(2).on { animation-delay: 0.25s; }
+.star:nth-child(3).on { animation-delay: 0.5s; }
+
+.result-score {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--choc-soft);
+}
+
+.result-score b {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--pink);
+}
+
+.result-text {
+  margin: 0;
+  max-width: 30rem;
+  font-size: 0.95rem;
+}
+
+.new-best {
+  margin: 0;
+  padding: 4px 14px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--mint-deep);
+  border-radius: 999px;
+}
+
+/* ---------- 8. Buttons: boiled sweets ---------- */
+.btn {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--grape-deep);
+  padding: 9px 16px;
+  background: #fff;
+  border: 3px solid rgba(116, 84, 209, 0.35);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 rgba(116, 84, 209, 0.25);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.06s;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--grape);
+  background: #f6f1ff;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(116, 84, 209, 0.25);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  color: #fff;
+  font-size: 1rem;
+  padding: 10px 28px;
+  background: linear-gradient(#ff8fbc, var(--pink) 55%, #e0437f);
+  border-color: #fff;
+  box-shadow: 0 4px 0 var(--pink-deep), 0 0 0 3px rgba(255, 93, 158, 0.25);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(#ffa6ca, #ff74ab 55%, #ea548c);
+  border-color: #fff;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ---------- 9. Help + footer ---------- */
+.help {
+  width: min(100%, 620px);
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 2px solid rgba(116, 84, 209, 0.2);
+  border-radius: 16px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.help summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--grape-deep);
+}
+
+.keys {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0 5px;
+  font-family: inherit;
+  font-size: 0.78em;
+  font-weight: 800;
+  background: #fff;
+  border: 1px solid rgba(74, 44, 42, 0.3);
+  border-bottom-width: 3px;
+  border-radius: 5px;
+}
+
+.footer {
+  margin-top: auto;
+  font-size: 0.72rem;
+  color: var(--choc-soft);
+}
+
+/* ---------- 10. Small screens ---------- */
+@media (max-width: 640px) {
+  /* Menus get the whole screen on phones */
+  .overlay {
+    position: fixed;
+    z-index: 10;
+    background: rgba(255, 246, 236, 0.98);
+  }
+
+  .level-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .level-tile {
+    min-height: 84px;
+  }
+
+  .hud {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .level-name {
+    align-items: center;
+    width: 100%;
+  }
+
+  .counter {
+    min-width: 54px;
+    padding: 4px 8px;
+  }
+
+  .turn {
+    padding: 5px 12px;
+    font-size: 0.85rem;
+  }
+
+  .controls .btn {
+    padding: 8px 12px;
+  }
+}
+
+/* ---------- 11. Animations ---------- */
+@keyframes rise {
+  from { transform: translateY(0); opacity: 0; }
+  10%  { opacity: 1; }
+  to   { transform: translateY(-115vh); opacity: 0.6; }
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hop {
+  0%, 60%, 100% { transform: translateY(0); }
+  30%           { transform: translateY(-8px); }
+}
+
+@keyframes blink {
+  50% { opacity: 0.35; }
+}
+
+@keyframes star-pop {
+  from { transform: scale(0) rotate(-40deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .bubbles {
+    display: none;
+  }
+}
