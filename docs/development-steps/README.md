@@ -55,7 +55,7 @@ Steps 0–5 build the **platform**. Step 6 is the long road of **games**, and it
 | Item | Status |
 |---|---|
 | Repository | Local folder `my-game-collection/`, on GitHub at [NAHIDURZAMAN/retroverse-all-in1](https://github.com/NAHIDURZAMAN/retroverse-all-in1) |
-| Finished games | 10: Tic Tac Toe, Snake, Pong, Brick Breaker, Minesweeper, Rock Paper Scissors, Memory Match, Hangman, Tower of Hanoi, Whack-a-Mole (games 06–10 already have levels and stars) |
+| Finished games | 15: Tic Tac Toe, Snake, Pong, Brick Breaker, Minesweeper, Rock Paper Scissors, Memory Match, Hangman, Tower of Hanoi, Whack-a-Mole, Four in a Row, 2048, Word Search, Snakes and Ladders, Sudoku (games 06–15 already have levels and stars) |
 | Public link (GitHub Pages) | [nahidurzaman.github.io/retroverse-all-in1](https://nahidurzaman.github.io/retroverse-all-in1/) |
 | Dev tools | `npm run serve`, `npm test` (Chrome + Firefox), `npm run lint` |
 | Platform hub | Not started |

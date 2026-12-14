@@ -13,7 +13,8 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Tic Tac Toe](assets/screenshots/01-tic-tac-toe.png)](games/01-tic-tac-toe/) **01 · Tic Tac Toe** | [![Snake](assets/screenshots/02-snake-game.png)](games/02-snake-game/) **02 · Snake** | [![Pong](assets/screenshots/03-pong.png)](games/03-pong/) **03 · Pong** |
 | [![Brick Breaker](assets/screenshots/04-brick-breaker.png)](games/04-brick-breaker/) **04 · Brick Breaker** | [![Minesweeper](assets/screenshots/05-minesweeper.png)](games/05-minesweeper/) **05 · Minesweeper** | [![Rock Paper Scissors](assets/screenshots/06-rock-paper-scissors.png)](games/06-rock-paper-scissors/) **06 · Rock Paper Scissors** |
 | [![Memory Match](assets/screenshots/07-memory-match.png)](games/07-memory-match/) **07 · Memory Match** | [![Hangman](assets/screenshots/08-hangman.png)](games/08-hangman/) **08 · Hangman** | [![Tower of Hanoi](assets/screenshots/09-tower-of-hanoi.png)](games/09-tower-of-hanoi/) **09 · Tower of Hanoi** |
-| [![Whack-a-Mole](assets/screenshots/10-whack-a-mole.png)](games/10-whack-a-mole/) **10 · Whack-a-Mole** | *More coming…* | |
+| [![Whack-a-Mole](assets/screenshots/10-whack-a-mole.png)](games/10-whack-a-mole/) **10 · Whack-a-Mole** | [![Four in a Row](assets/screenshots/11-four-in-a-row.png)](games/11-four-in-a-row/) **11 · Four in a Row** | [![2048](assets/screenshots/12-2048.png)](games/12-2048/) **12 · 2048** |
+| [![Word Search](assets/screenshots/13-word-search.png)](games/13-word-search/) **13 · Word Search** | [![Snakes and Ladders](assets/screenshots/14-snakes-and-ladders.png)](games/14-snakes-and-ladders/) **14 · Snakes and Ladders** | [![Sudoku](assets/screenshots/15-sudoku.png)](games/15-sudoku/) **15 · Sudoku** |
 
 ---
 
@@ -31,6 +32,11 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 08 | [**Hangman**](games/08-hangman/) | ⭐ | Chalkboard classroom | Strings, `Set`, regex key filtering, on-screen keyboard from code, shuffled word bag, easing | ✅ |
 | 09 | [**Tower of Hanoi**](games/09-tower-of-hanoi/) | ⭐⭐ | Jade temple | Recursion, 2ⁿ − 1, stacks, undo history, drag and drop with Pointer Events | ✅ |
 | 10 | [**Whack-a-Mole**](games/10-whack-a-mole/) | ⭐⭐ | 8-bit pixel farm | Delta-time loop, spawn schedules, weighted random, per-hole state machines, crisp pixel art | ✅ |
+| 11 | [**Four in a Row**](games/11-four-in-a-row/) | ⭐⭐ | Candy factory | Grid in a 1D array, gravity, negamax with alpha-beta pruning, heuristics, iterative deepening | ✅ |
+| 12 | [**2048**](games/12-2048/) | ⭐⭐ | Stardust observatory | One slide function for 4 directions, merge-once rule, animating by tile id, expectimax hints, swipes | ✅ |
+| 13 | [**Word Search**](games/13-word-search/) | ⭐⭐ | Field notebook | Direction vectors, a puzzle generator with an exactly-once check, seeded random numbers, drag snapping | ✅ |
+| 14 | [**Snakes and Ladders**](games/14-snakes-and-ladders/) | ⭐⭐ | Jungle expedition | Zig-zag board maths, lookup tables, a turn state machine, a pausable scheduler, keyframe and Bézier animation | ✅ |
+| 15 | [**Sudoku**](games/15-sudoku/) | ⭐⭐ | Blueprint workshop | Bitmasks, a most-constrained-first backtracking solver, a unique-solution puzzle generator, undo snapshots | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -72,6 +78,26 @@ Move the sacred stone tower of a misty jade temple to the Goal peg, one disc at 
 An 8-bit farm at sunset where moles pop up faster and faster. Bonk moles and rare golden moles, spare the bunnies, dodge the bombs, and build combos up to ×4 to beat each level's target before the clock runs out. Ten levels go from a 3 × 3 field at sunset to a 4 × 4 field at night with fireflies.
 **Controls:** click/tap a critter · hole keys `QWE`/`ASD`/`ZXC` (or number pad) · arrows + `Space` · `P` pause · `R` restart · `M` sound. [Guide →](games/10-whack-a-mole/README.md)
 
+### 11 · Four in a Row
+Drop strawberry swirls into a candy-factory rack and line up four before Whisk the mixer robot does. Ten levels take Whisk from half asleep to a master that looks 10 moves ahead (negamax with alpha-beta pruning), with a 6 × 5 mini rack, a 9 × 7 giant, chocolate blocks, a win-in-3 puzzle, and games where Whisk goes first. Undo, hints, and a 2-player mode on one screen.
+**Controls:** click/tap a column · `1`–`9` or `←`/`→` + `Space` · `U` undo · `H` hint · `P` pause · `R` restart · `M` sound. [Guide →](games/11-four-in-a-row/README.md)
+
+### 12 · 2048
+Slide the whole sky at once in the Stardust Observatory: equal tiles merge, from stardust and comets up to a supernova (2048). Ten levels with a 3 × 3 mini sky, a 5 × 5 wide sky, asteroids that block cells, and a fuel limit on your moves lead up to the 2048 tile, plus an Endless mode. Undo and hints are there when you need them, and an unfinished game is saved.
+**Controls:** arrow keys / `WASD` · swipe · `U` undo · `H` hint · `P` pause · `R` restart · `M` sound. [Guide →](games/12-2048/README.md)
+
+### 13 · Word Search
+Find plant and animal names hidden in a naturalist's field notebook: across, down, diagonally and backwards. Ten levels grow from an 8 × 8 garden to a 14 × 14 greenhouse, with secret words (only the first letter shown) and a race against the clock. Every play builds a new puzzle, and the Daily puzzle is the same for everyone each day.
+**Controls:** drag across a word, or tap both ends · arrows + `Space` · `H` hint · `P` pause · `R` new puzzle · `M` sound. [Guide →](games/13-word-search/README.md)
+
+### 14 · Snakes and Ladders
+Race Coco the monkey, Kiki the parrot and Raja the tiger up a jungle board of bamboo ladders and snakes. Ten levels grow from 25 to 100 squares and add new rules: roll two dice and choose one, land exactly on the finish, and collect leaf shields that block a snake bite. Rivals go from careless to clever, and a Fast speed keeps things moving.
+**Controls:** Roll button or `Space` · click a die or `1`/`2` · `P` pause · `R` restart · `F` speed · `M` sound. [Guide →](games/14-snakes-and-ladders/README.md)
+
+### 15 · Sudoku
+Fill a blueprint so every row, column and box holds each digit exactly once. Ten levels go from 4 × 4 sketches and 6 × 6 floor plans to hard 9 × 9 puzzles where only three mistakes are allowed. Every play generates a new puzzle with exactly one solution. Notes, undo, hints, and highlights for rows, columns, boxes and matching digits.
+**Controls:** click/tap a square, then a digit · arrows + `1`–`9` · `Backspace` erase · `N` notes · `U` undo · `H` hint · `P` pause · `R` new puzzle · `M` sound. [Guide →](games/15-sudoku/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -96,8 +122,13 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 09 Tower of Hanoi: recursion and stacks
 - [x] 10 Whack-a-Mole: spawn schedules, difficulty curves and pixel art
 
-**Stage 3: More easy classics** *(next; confirmed one game at a time)*
-- [ ] Connect Four, 2048, Sudoku, Word Search, Snakes and Ladders, Mancala, Tap-the-tiles rhythm
+**Stage 3: More easy classics** *(in progress; confirmed one game at a time)*
+- [x] 11 Four in a Row: game-tree AI with alpha-beta pruning and a time budget
+- [x] 12 2048: sliding and merging on a grid, expectimax hints
+- [x] 13 Word Search: a puzzle generator and seeded random numbers
+- [x] 14 Snakes and Ladders: a turn state machine, a pausable scheduler and path animation
+- [x] 15 Sudoku: bitmasks, a backtracking solver and a unique-solution generator
+- [ ] Mancala, Tap-the-tiles rhythm
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -148,7 +179,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 10-whack-a-mole/   same four files each
+│   ├── 06-rock-paper-scissors/ … 15-sudoku/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -188,9 +219,14 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 08 Hangman
 - [x] 09 Tower of Hanoi
 - [x] 10 Whack-a-Mole
-- [ ] Stage 3
+- [x] 11 Four in a Row
+- [x] 12 2048
+- [x] 13 Word Search
+- [x] 14 Snakes and Ladders
+- [x] 15 Sudoku
+- [ ] Rest of Stage 3
 
-**10 games complete.** Games 06–10 have 10–12 levels each, with stars and saved progress. Every game is tested with an automated script in real Chrome and Firefox (576 checks per browser, run with `npm test`).
+**15 games complete.** Games 06–15 have 10–12 levels each, with stars and saved progress. Every game is tested with an automated script in real Chrome and Firefox (923 checks per browser, run with `npm test`).
 
 ## 📄 License
 
