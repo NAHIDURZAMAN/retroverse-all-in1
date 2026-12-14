@@ -99,11 +99,17 @@ const WAIT_FOR_RESULTS = `(async () => {
 })()`;
 
 /* ---------- Chrome and Edge (CDP) ---------- */
-async function runChromium(binary, urls, { width = 1200, height = 900 } = {}) {
+// Software WebGL (SwiftShader) for 3D games: headless Chrome has no GPU.
+// Only games whose test file says "@webgl" get it, because it changes how
+// real-time animation frames run, which some 2D games' tests depend on.
+const CHROME_GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+const CHROME_NO_GL = ['--disable-gpu'];
+
+async function runChromium(binary, urls, { width = 1200, height = 900, webgl = false } = {}) {
   const port = await freePort();
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'retroverse-chrome-'));
   const proc = spawn(binary, [
-    '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+    '--headless=new', ...(webgl ? CHROME_GL : CHROME_NO_GL), '--no-first-run', '--no-default-browser-check',
     '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required',
     ...(isWindows ? [] : ['--no-sandbox']),
     `--remote-debugging-port=${port}`, `--window-size=${width},${height}`,
@@ -197,7 +203,7 @@ async function screenshotChromium(binary, url, outFile, { width = 1000, height =
   const port = await freePort();
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'retroverse-shot-'));
   const proc = spawn(binary, [
-    '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--hide-scrollbars',
+    '--headless=new', ...CHROME_GL, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars',
     ...(isWindows ? [] : ['--no-sandbox']),
     `--remote-debugging-port=${port}`, `--window-size=${width},${height}`, `--user-data-dir=${profile}`, 'about:blank',
   ], { stdio: 'ignore' });

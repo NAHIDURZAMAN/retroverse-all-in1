@@ -6,7 +6,7 @@ const js = require('@eslint/js');
 const globals = require('globals');
 
 module.exports = [
-  { ignores: ['node_modules/', 'docs/'] },
+  { ignores: ['node_modules/', 'docs/', 'games/*/lib/'] },   // lib/ = bundled third-party libraries
   js.configs.recommended,
   {
     // Games: plain browser scripts (no modules), one file per game

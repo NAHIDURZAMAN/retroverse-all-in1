@@ -106,7 +106,13 @@ function extraRoute(req, res) {
     browsersRun++;
     let results;
     try {
-      results = await RUNNERS[kind](binary, urls);
+      // 3D games (test file marked "@webgl") run in their own browser with WebGL switched on
+      const needsGl = games.map((g) => fs.readFileSync(path.join(ROOT, 'tools', 'test', 'games', g + '.test.js'), 'utf8').includes('@webgl'));
+      const plain = urls.filter((u, i) => !needsGl[i]);
+      const gl = urls.filter((u, i) => needsGl[i]);
+      const plainResults = plain.length ? await RUNNERS[kind](binary, plain) : [];
+      const glResults = gl.length ? await RUNNERS[kind](binary, gl, { webgl: true }) : [];
+      results = needsGl.map((g) => (g ? glResults : plainResults).shift());
     } catch (e) {
       console.log(`  ✗ could not run ${kind}: ${e.message}`);
       totalFailed++;
