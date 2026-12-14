@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Blueprint Workshop Sudoku: 4 × 4, 6 × 6 and 9 × 9 puzzles with notes, hints and undo across 10 levels. Game 15 of My Game Collection.">
+  <title>Sudoku · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+
+    <header class="title">
+      <h1>Sudoku</h1>
+      <p class="subtitle">Game 15 · My Game Collection · Blueprint Workshop</p>
+    </header>
+
+    <!-- ===== Status bar ===== -->
+    <section class="hud" aria-label="Game status">
+      <div class="level-name">
+        <span class="hud-label" id="level-number">Level 1</span>
+        <b id="level-title">First Sketch</b>
+      </div>
+      <div class="counters">
+        <div class="counter" id="mistakes-counter">
+          <span class="hud-label">Mistakes</span>
+          <b id="mistakes">0</b>
+        </div>
+        <div class="counter">
+          <span class="hud-label">Hints</span>
+          <b id="hints">0</b>
+        </div>
+        <div class="counter">
+          <span class="hud-label">Time</span>
+          <b id="timer">0:00</b>
+        </div>
+      </div>
+    </section>
+
+    <div class="play-area">
+      <!-- ===== The blueprint (canvas) and its screens ===== -->
+      <div class="board-wrap" id="board-wrap">
+        <canvas id="board" width="600" height="600" tabindex="0"
+                aria-label="Sudoku board. Click or tap a square, then a digit. Keyboard: arrow keys to move, 1 to 9 to fill, Backspace to erase, N for notes."
+                aria-describedby="status"></canvas>
+
+        <!-- Main menu -->
+        <div class="overlay" id="menu">
+          <div class="emblem" aria-hidden="true"><span>1</span><span>5</span><span>9</span></div>
+          <h2>The Blueprint Workshop</h2>
+          <p class="lead">Every row, every column and every box must hold each digit <b>exactly once</b>.
+            Start with small 4 × 4 sketches and work up to full 9 × 9 blueprints.</p>
+          <p class="total-stars" id="total-stars">0 / 30 stars</p>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="play-btn" type="button">Play</button>
+          </div>
+          <p class="hint">Enter to play · M sound</p>
+        </div>
+
+        <!-- Level select -->
+        <div class="overlay" id="levels" hidden>
+          <h2>Choose a blueprint</h2>
+          <div class="level-grid" id="level-grid"></div>
+          <div class="overlay-buttons">
+            <button class="btn" id="levels-back" type="button">Menu</button>
+          </div>
+        </div>
+
+        <!-- Level intro -->
+        <div class="overlay" id="intro" hidden>
+          <p class="intro-number" id="intro-number">Level 1</p>
+          <h2 id="intro-title">First Sketch</h2>
+          <p class="lead" id="intro-text">Fill the board.</p>
+          <ul class="intro-facts" id="intro-facts"></ul>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="intro-start" type="button">Start</button>
+            <button class="btn" id="intro-back" type="button">Levels</button>
+          </div>
+        </div>
+
+        <!-- Pause -->
+        <div class="overlay" id="pause" hidden>
+          <h2>Paused</h2>
+          <p class="lead">The blueprint is rolled up so nobody can peek.</p>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="resume-btn" type="button">Resume</button>
+            <button class="btn" id="pause-quit" type="button">Quit</button>
+          </div>
+          <p class="hint">P to resume</p>
+        </div>
+
+        <!-- Result -->
+        <div class="overlay" id="result" hidden>
+          <h2 id="result-title">Blueprint Approved!</h2>
+          <div class="result-stars" id="result-stars" aria-label="0 stars">
+            <span class="star"></span><span class="star"></span><span class="star"></span>
+          </div>
+          <p class="result-score" id="result-score-line">Score <b id="result-score">0</b></p>
+          <p class="new-best" id="new-best" hidden>New best!</p>
+          <p class="result-text" id="result-text"></p>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="next-btn" type="button">Next level</button>
+            <button class="btn" id="retry-btn" type="button">New puzzle</button>
+          </div>
+          <div class="overlay-buttons">
+            <button class="btn" id="result-levels" type="button">Levels</button>
+            <button class="btn" id="result-menu" type="button">Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Number pad and tools ===== -->
+      <aside class="side" aria-label="Number pad">
+        <div class="pad" id="pad"></div>
+        <div class="tools">
+          <button class="btn" id="notes-btn" type="button" aria-pressed="false" title="Pencil in possible digits (N)">Notes: Off</button>
+          <button class="btn" id="erase-btn" type="button" title="Clear the square (Backspace)">Erase</button>
+          <button class="btn" id="undo-btn" type="button" title="Undo (U or Ctrl+Z)">Undo</button>
+          <button class="btn" id="hint-btn" type="button" title="Fill in one square (H, costs the no-help star)">Hint</button>
+        </div>
+        <p class="status" id="status" aria-live="polite">Row 1, column 1: empty</p>
+      </aside>
+    </div>
+
+    <!-- ===== Buttons ===== -->
+    <nav class="controls" aria-label="Game controls">
+      <button class="btn" id="restart-btn" type="button">New puzzle</button>
+      <button class="btn" id="pause-btn" type="button">Pause</button>
+      <button class="btn" id="levels-btn" type="button">Levels</button>
+      <button class="btn" id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
+    </nav>
+
+    <details class="help">
+      <summary>How to play</summary>
+      <p>Fill every empty square with a digit so that each <b>row</b>, each <b>column</b> and each <b>box</b>
+        (the areas with thick borders) contains every digit exactly once. Each puzzle has exactly one solution,
+        and you never need to guess: there is always a square you can work out.</p>
+      <p>Wrong digits turn red and count as mistakes. Use <b>Notes</b> to pencil in the digits a square could be;
+        a correct digit rubs out the matching notes in its row, column and box. Every play builds a new puzzle.</p>
+      <p>Stars: ★ for solving, ★ for no mistakes and no hints, ★ for beating the par time.</p>
+      <ul class="keys">
+        <li><kbd>Click</kbd> / <kbd>Tap</kbd> a square, then a digit on the pad</li>
+        <li><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> Move · <kbd>1</kbd>–<kbd>9</kbd> Fill · <kbd>Backspace</kbd> / <kbd>0</kbd> Erase · <kbd>N</kbd> Notes</li>
+        <li><kbd>U</kbd> / <kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo · <kbd>H</kbd> Hint · <kbd>P</kbd> Pause · <kbd>R</kbd> New puzzle · <kbd>Esc</kbd> Back · <kbd>M</kbd> Sound</li>
+      </ul>
+    </details>
+
+    <footer class="footer">Made with HTML5 Canvas &amp; vanilla JavaScript</footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
