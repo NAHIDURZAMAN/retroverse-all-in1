@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Neon Moto Rush: weave a motorbike through neon highway traffic. 10 levels and an endless Free Ride. Game 17 of My Game Collection.">
+  <meta name="theme-color" content="#07031a">
+  <title>Neon Moto Rush · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <div id="game-wrapper">
+      <!-- The game is drawn here -->
+      <canvas id="game" width="480" height="800"
+              aria-label="Neon Moto Rush. Left and right arrows or A and D: steer. Up arrow or W: gas. Down arrow or S: brake."></canvas>
+
+      <!-- ===== HUD ===== -->
+      <div id="hud" class="hidden">
+        <div id="hud-level" class="hud-level">LV 1 · WARM-UP LAP</div>
+        <div class="hud-row">
+          <div class="hud-item"><span class="hud-label">SCORE</span><span id="hud-score" class="hud-value">0</span></div>
+          <div class="hud-item"><span class="hud-label">SPEED</span><span class="hud-value"><span id="hud-speed">0</span><small> km/h</small></span></div>
+          <div class="hud-item"><span class="hud-label">DIST</span><span id="hud-distance" class="hud-value">0 m</span></div>
+          <div class="hud-item"><span class="hud-label">LIVES</span><span id="hud-lives" class="hud-value lives">♥♥♥</span></div>
+        </div>
+        <div class="hud-row hud-row-bottom">
+          <div class="fuel">
+            <span class="hud-label">FUEL</span>
+            <div class="fuel-bar"><div id="hud-fuel" class="fuel-fill"></div></div>
+          </div>
+          <div id="hud-nitro" class="nitro">NITRO</div>
+          <button id="mute-btn" class="icon-btn" type="button" title="Sound (M)" aria-label="Sound" aria-pressed="true">🔊</button>
+          <button id="pause-btn" class="icon-btn" type="button" title="Pause (P or Space)" aria-label="Pause">❚❚</button>
+        </div>
+      </div>
+
+      <!-- ===== Main menu ===== -->
+      <section id="menu-screen" class="overlay">
+        <p class="kicker">GAME 17 · MY GAME COLLECTION</p>
+        <h1 class="title">NEON<span>MOTO RUSH</span></h1>
+        <p class="tagline">Weave through night traffic, dodge cones and oil, grab fuel and nitro.</p>
+        <p class="total-stars" id="total-stars">0 / 30 ★</p>
+        <button id="levels-btn" class="btn primary" type="button">LEVELS</button>
+        <button id="free-btn" class="btn" type="button">FREE RIDE</button>
+        <p class="best">FREE RIDE BEST: <span id="free-best">0</span></p>
+        <div class="help">
+          <div><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> steer &nbsp; <kbd>↑</kbd> gas &nbsp; <kbd>↓</kbd> brake</div>
+          <div><kbd>P</kbd> pause &nbsp; <kbd>R</kbd> restart &nbsp; <kbd>Esc</kbd> back &nbsp; <kbd>M</kbd> sound</div>
+          <div class="legend">
+            <span class="dot fuel-dot"></span> fuel
+            <span class="dot nitro-dot"></span> nitro
+            <span class="dot cone-dot"></span> cones
+            <span class="dot oil-dot"></span> oil
+          </div>
+        </div>
+        <button id="menu-sound-btn" class="btn small" type="button">SOUND: ON</button>
+      </section>
+
+      <!-- ===== Level select ===== -->
+      <section id="levels-screen" class="overlay">
+        <h2 class="overlay-title">LEVELS</h2>
+        <p class="tagline">★ finish · ★ no crashes · ★ beat the par time</p>
+        <div id="level-grid" class="level-grid"></div>
+        <button id="levels-back" class="btn" type="button">MENU</button>
+      </section>
+
+      <!-- ===== Level intro ===== -->
+      <section id="intro-screen" class="overlay">
+        <p class="kicker" id="intro-number">LEVEL 1 OF 10</p>
+        <h2 class="overlay-title" id="intro-title">Warm-Up Lap</h2>
+        <p class="tagline" id="intro-text"></p>
+        <ul class="intro-facts" id="intro-facts"></ul>
+        <button id="intro-start" class="btn primary" type="button">RIDE!</button>
+        <button id="intro-back" class="btn" type="button">LEVELS</button>
+      </section>
+
+      <!-- ===== Pause ===== -->
+      <section id="pause-screen" class="overlay">
+        <h2 class="overlay-title">PAUSED</h2>
+        <button id="resume-btn" class="btn primary" type="button">RESUME</button>
+        <button id="pause-restart-btn" class="btn" type="button">RESTART</button>
+        <button id="pause-quit-btn" class="btn" type="button">QUIT</button>
+      </section>
+
+      <!-- ===== Result (finish, try again, or Free Ride game over) ===== -->
+      <section id="result-screen" class="overlay">
+        <h2 id="result-title" class="overlay-title">FINISH!</h2>
+        <p id="result-reason" class="reason">WARM-UP LAP</p>
+        <div id="result-stars" class="result-stars" aria-label="0 of 3 stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <div id="new-record" class="new-record hidden">★ NEW BEST SCORE ★</div>
+        <div class="stats">
+          <div><span>SCORE</span><strong id="final-score">0</strong></div>
+          <div><span>DISTANCE</span><strong id="final-distance">0 m</strong></div>
+          <div><span id="final-time-label">TIME</span><strong id="final-time">0:00.0</strong></div>
+        </div>
+        <button id="next-btn" class="btn primary" type="button">NEXT LEVEL</button>
+        <button id="retry-btn" class="btn" type="button">RIDE AGAIN</button>
+        <div class="btn-row">
+          <button id="result-levels-btn" class="btn small" type="button">LEVELS</button>
+          <button id="result-menu-btn" class="btn small" type="button">MENU</button>
+        </div>
+      </section>
+
+      <!-- ===== Touch controls (shown on touch devices) ===== -->
+      <div id="touch-controls" class="hidden">
+        <div class="touch-group">
+          <button class="touch-btn" data-control="left" type="button" aria-label="Steer left">◀</button>
+          <button class="touch-btn" data-control="right" type="button" aria-label="Steer right">▶</button>
+        </div>
+        <div class="touch-group">
+          <button class="touch-btn brake" data-control="down" type="button" aria-label="Brake">▼</button>
+          <button class="touch-btn gas" data-control="up" type="button" aria-label="Gas">▲</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
