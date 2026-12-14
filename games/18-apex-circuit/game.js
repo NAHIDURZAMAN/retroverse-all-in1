@@ -83,23 +83,23 @@ const AI_COLORS = ['#0a3fd1', '#f5b301', '#0f8a4a'];
 const EVENTS = [
   { name: 'First Laps', type: 'trial', laps: 2, silver: 64, gold: 58,
     text: 'Learn the circuit alone. Brake before the corners and find your racing line.' },
-  { name: 'Club Race', type: 'race', laps: 2, rivals: [[0, 0.8], [1, 0.78], [2, 0.8]],
+  { name: 'Club Race', type: 'race', laps: 2, start: 1, rivals: [[0, 0.8], [1, 0.78], [2, 0.8]],
     text: 'Your first race against three club drivers. Get past them!' },
-  { name: 'Rally Day', type: 'race', laps: 2, car: 2, rivals: [[2, 0.85], [2, 0.84], [2, 0.86]],
+  { name: 'Rally Day', type: 'race', laps: 2, start: 2, car: 2, rivals: [[2, 0.8], [2, 0.79], [2, 0.81]],
     text: 'Everyone drives the four-wheel-drive Rally Hatch. Same cars: only skill counts.' },
   { name: 'Night Practice', type: 'trial', laps: 2, night: true, silver: 65, gold: 59,
     text: 'A practice session in the dark. Your headlights show the way.' },
-  { name: 'Muscle Duel', type: 'duel', laps: 2, car: 1, rivals: [[1, 0.93]], gold: 59,
+  { name: 'Muscle Duel', type: 'duel', laps: 2, car: 1, rivals: [[1, 0.87]], gold: 59,
     text: 'One against one in the heavy Bulldog V8. Smooth on the throttle or the rear will slide!' },
-  { name: 'Back of the Grid', type: 'race', laps: 3, rivals: [[0, 0.88], [1, 0.87], [2, 0.88]],
+  { name: 'Back of the Grid', type: 'race', laps: 3, rivals: [[0, 0.84], [1, 0.83], [2, 0.84]],
     text: 'Three laps against quicker rivals. You start last: overtake them all.' },
-  { name: 'Night Race', type: 'race', laps: 3, night: true, rivals: [[0, 0.9], [1, 0.9], [2, 0.91]],
+  { name: 'Night Race', type: 'race', laps: 3, start: 2, night: true, rivals: [[0, 0.83], [1, 0.82], [2, 0.83]],
     text: 'Racing under the street lamps. Watch for the rivals\' tail lights.' },
-  { name: 'Hot Lap', type: 'trial', laps: 1, silver: 61, gold: 57.5,
+  { name: 'Hot Lap', type: 'trial', laps: 1, silver: 63, gold: 59.5,
     text: 'One lap from a standing start. Every tenth of a second counts.' },
-  { name: 'Pro Series', type: 'race', laps: 3, rivals: [[0, 0.94], [1, 0.93], [2, 0.95]],
+  { name: 'Pro Series', type: 'race', laps: 3, start: 2, rivals: [[0, 0.88], [1, 0.87], [2, 0.89]],
     text: 'Professional drivers who hardly make mistakes.' },
-  { name: 'Grand Prix', type: 'race', laps: 5, rivals: [[0, 0.96], [1, 0.95], [2, 0.97]],
+  { name: 'Grand Prix', type: 'race', laps: 5, rivals: [[0, 0.88], [1, 0.87], [2, 0.89]],
     text: 'The final: five laps against the best. Win this and you are the champion!' },
 ];
 const QUICK_RACE = { name: 'Quick Race', type: 'race', laps: 3, rivals: [[0, 0.94], [1, 0.87], [2, 0.95]] };
@@ -1705,6 +1705,8 @@ class AIDriver {
     this.skill = skill;      // fraction of the ideal corner speed
     this.offset = 0;
     this.wobble = Math.random() * 10;
+    this.checkS = null;      // progress check: where the car was ...
+    this.checkT = 0;         // ... and how long ago
   }
 
   update(dt, cars, rubber) {
@@ -1719,20 +1721,39 @@ class AIDriver {
     const j = (idx + Math.round(look / tr.ds)) % N;
     let desired = tr.racing[j] + Math.sin(this.wobble * 0.3) * 0.4;
 
-    // Traffic avoidance: pick a side to pass slower cars ahead
-    let traffic = 0;
+    // Traffic: find the cars close by, then the free line across the road that is
+    // nearest the racing line. Lift off only when every line is blocked.
+    const near = [];
     for (const o of cars) {
       if (o === car) continue;
       let gap = o.near.s - car.near.s;
       if (gap < -tr.length / 2) gap += tr.length;
       if (gap > tr.length / 2) gap -= tr.length;
-      if (gap > -4 && gap < 24) {
-        const latGap = o.near.lat - desired;
-        if (Math.abs(latGap) < 3.0) {
-          const side = o.near.lat > 0 ? -1 : 1;
-          desired = clamp(o.near.lat + side * 3.4, -4.2, 4.2);
+      if (gap > -5 && gap < 28) near.push({ o, gap });
+    }
+    let traffic = 0;
+    if (near.length) {
+      const blockedAt = (lat) => {
+        let worst = 0;
+        for (const { o, gap } of near) {
+          if (Math.abs(o.near.lat - lat) >= 2.7) continue;
+          if (gap < -1.5) return 1;                         // a car alongside: no room there at all
           const closing = p.vF - o.physics.vF;
-          if (gap < 10 && closing > 0) traffic = Math.max(traffic, (10 - gap) / 10);
+          if (closing > -0.5) worst = Math.max(worst, 1 - Math.max(gap, 0) / 28);
+        }
+        return worst;
+      };
+      let best = desired, bestCost = Infinity;
+      for (let lat = -4.6; lat <= 4.61; lat += 0.4) {
+        const cost = blockedAt(lat) * 10 + Math.abs(lat - desired) * 0.35 + Math.abs(lat - this.offset) * 0.15;
+        if (cost < bestCost) { bestCost = cost; best = lat; }
+      }
+      desired = best;
+      // Still blocked on the chosen line: follow the car ahead instead of hitting it
+      for (const { o, gap } of near) {
+        const closing = p.vF - o.physics.vF;
+        if (gap > 0 && gap < 12 && closing > 0 && Math.abs(o.near.lat - this.offset) < 2.4) {
+          traffic = Math.max(traffic, (12 - gap) / 12);
         }
       }
     }
@@ -1759,6 +1780,8 @@ class AIDriver {
     const gripFactor = Math.sqrt(c.grip / 1.0);
     let vt = tr.speed[k] * this.skill * gripFactor * rubber;
     vt *= 1 - traffic * 0.25;
+    // Off the racing line (passing) the corner is tighter: brake a little earlier
+    vt *= 1 - clamp(Math.abs(this.offset - tr.racing[k]) * 0.022, 0, 0.12);
     if (car.surface === 'grass' || car.surface === 'dirt') vt = Math.min(vt, 25);
     const err = vt - speed;
     if (err > 0) { car.input.throttle = clamp(err / 2.5, 0.3, 1); car.input.brake = 0; }
@@ -1771,7 +1794,18 @@ class AIDriver {
     // Recover if stuck or pointing the wrong way
     const facing = sh * car.near.tx + ch * car.near.tz;
     if (speed < 1.5 || facing < -0.2) this.car.stuck += dt; else this.car.stuck = 0;
-    if (this.car.stuck > 3) car.recover();
+    // Also recover when the car makes almost no progress along the track for 3 s,
+    // e.g. pushed onto the grass and grinding against the barrier at a crawl
+    if (this.checkS === null) { this.checkS = car.near.s; this.checkT = 0; }
+    this.checkT += dt;
+    if (this.checkT >= 3) {
+      let moved = car.near.s - this.checkS;
+      if (moved < -tr.length / 2) moved += tr.length;
+      if (moved < 6) this.car.stuck = 99;
+      this.checkS = car.near.s;
+      this.checkT = 0;
+    }
+    if (this.car.stuck > 3) { car.recover(); this.car.stuck = 0; this.checkS = null; }
   }
 }
 
@@ -2588,8 +2622,11 @@ class Game {
   }
 
   /** Starting grid behind the line, player at the back. */
-  placeGrid() {
-    const order = [...this.ais, this.player];
+  placeGrid(start) {
+    // start = the player's grid slot (0 = pole); by default the back of the grid
+    const order = [...this.ais];
+    const slot = start === undefined ? order.length : clamp(start, 0, order.length);
+    order.splice(slot, 0, this.player);
     order.forEach((car, i) => {
       car.place(this.track.length - 9 - i * 8, i % 2 ? -2.8 : 2.8);
       car.resetRace();
@@ -2730,7 +2767,7 @@ class Game {
     this.setupField(this.event || QUICK_RACE);
     this.audio.init();
     this.audio.resume();
-    this.placeGrid();
+    this.placeGrid((this.event || QUICK_RACE).start);
     this.raceTime = 0;
     this.countdown = 4.0;
     this.countStep = 4;
@@ -2749,6 +2786,7 @@ class Game {
   /** Build the field for a race: rivals, the player's car, day or night, laps. */
   setupField(cfg) {
     LAPS = cfg.laps;
+    this.hud.el.lapTotal.textContent = LAPS;
     this.ais.forEach((c) => c.dispose());
     this.ais = (cfg.rivals || []).map(([preset, skill], i) => {
       const car = new Car(this, CAR_PRESETS[preset], AI_COLORS[i], AI_NAMES[i], false);
@@ -2811,6 +2849,7 @@ class Game {
       `<div><span>LAPS</span><strong>${ev.laps}</strong></div>` +
       `<div><span>CAR</span><strong>${car}</strong></div>` +
       `<div><span>TIME</span><strong>${ev.night ? 'NIGHT' : 'DAY'}</strong></div>` +
+      (ev.type === 'trial' ? '' : `<div><span>START</span><strong>${ev.start === undefined ? 'BACK OF THE GRID' : 'P' + (ev.start + 1) + ' OF ' + (ev.rivals.length + 1)}</strong></div>` ) +
       `<div><span>YOUR BEST</span><strong>${rec && rec.time ? fmtTime(rec.time) : '--:--.---'}</strong></div>`;
     const got = rec ? rec.stars : 0;
     document.getElementById('event-goals').innerHTML = goalsFor(ev).map((g, k) => `<li class="${k < got ? 'done' : ''}">★ ${g}</li>`).join('');

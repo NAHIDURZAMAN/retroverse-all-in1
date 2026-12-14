@@ -1,6 +1,6 @@
 # 18 · Apex Circuit
 
-> **Level:** ⭐⭐⭐ Advanced · **Genre:** 3D circuit racing · **Status:** 🟡 Playable, work in progress (Championship balancing and automated tests still to come)
+> **Level:** ⭐⭐⭐ Advanced · **Genre:** 3D circuit racing · **Status:** ✅ Complete
 
 Race computer drivers on a 1.7 km circuit in rolling green hills, by day or by night: a **10-event Championship** with stars, or a **Quick Race** of 3 laps against three rivals. This is the collection's first **3D** game. It's built with **Three.js**, and every car, tree, building, texture and sound is made in code: there are no image or model files. The cars use real driving physics, so braking points, throttle control and drifting all matter.
 
@@ -56,7 +56,9 @@ The gearbox is automatic.
 - **Race:** ★ podium (top 3) · ★ win
 - **Duel:** ★ beat your rival · ★ win with a lap under the gold time
 
-> 🚧 The rival speeds and target times are still being tuned. Some stars may be too hard or too easy for now.
+Every event was balanced with a robot driver (the game's own AI at full skill): it can earn all 3 stars in every event. A human who drives clean laps of about 55 s can too.
+
+You start each race from the grid slot shown on the event card. The rivals use the same AI: they pass on the side with the most room, follow when every line is blocked, brake earlier when they're off the racing line, and get put back on the track if they make no progress for 3 seconds.
 
 ## 🏎️ Cars
 
@@ -150,24 +152,27 @@ The AI looks at a point a little way ahead on the **racing line** and steers tow
 
 ## ✅ Testing checklist
 
-There is no automated test script for this game yet. It was checked in Chrome, with software WebGL, by putting the player's car on autopilot:
+Automated: `npm test -- 18-apex` runs 53 checks in Chrome and Firefox (`tools/test/games/18-apex-circuit.test.js`). The file is marked `@webgl`, so the test runner starts Chrome with software WebGL for it. The checks cover:
 
-- [x] Loads with no console errors and without the internet; the menu shows the 3D scene
-- [x] A full 3-lap race: countdown, racing, finish, results; all 4 cars finish and none gets stuck
-- [x] The three cars lap within a few seconds of each other (Bulldog V8 fixed)
-- [x] Every championship event can be started and finished
-- [x] Championship with stars and the `retroverse:apex-circuit` save format
-- [x] Touch controls for phones
-- [ ] Championship balance: rival speeds and target times
-- [ ] Automated test script (`tools/test/games/18-apex-circuit.test.js`)
+- [x] Loads with no console errors and **without the internet** (local Three.js r128 and fonts)
+- [x] The 10 events and the star rules for time trials, races and duels
+- [x] Saving under `retroverse:apex-circuit`, carrying over the old `apex_*` keys, and surviving broken or out-of-range save data
+- [x] The Championship screen: locked tiles, keyboard focus, `Esc` to go back
+- [x] Each event sets up its own field: rivals, forced car, night, laps, grid slot; the menu restores your car and day
+- [x] A race runs with valid physics for every car; a stuck rival is put back on the track
+- [x] Touch buttons: throttle and steering, released on pause, shown only during a race on touch screens
+- [x] Switching tabs pauses the race
+- [x] A robot driver finishes the Hot Lap with the silver star; stars are saved, the next event unlocks, and the results screen and menu show the stars
+
+Checked by hand with the robot driver (too slow for the test suite): all 10 events finished, 3 stars possible in each, and the three cars lap within a few seconds of each other (Bulldog V8 fixed).
 
 ## 💡 Ideas to extend it
 
-- A championship of 10 races (different tracks, night races, a rain race) with stars
+- More tracks for the Championship, and a rain race
 - Ghost car of your best lap
 - Rain with less grip, spray and wipers
 - Car upgrades and tuning (gear ratios, brake balance)
-- Touch controls and tilt steering for phones
+- Tilt steering for phones
 
 ---
 
