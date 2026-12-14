@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Stardust Observatory 2048: slide and merge cosmic tiles from stardust to a supernova across 10 levels, or play endless. Game 12 of My Game Collection.">
+  <title>2048 · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Twinkling page stars (pure CSS, decorative) -->
+  <div class="sky" aria-hidden="true"></div>
+
+  <main class="app">
+
+    <header class="title">
+      <h1>2048</h1>
+      <p class="subtitle">Game 12 · My Game Collection · Stardust Observatory</p>
+    </header>
+
+    <!-- ===== Status bar ===== -->
+    <section class="hud" aria-label="Game status">
+      <div class="level-name">
+        <span class="hud-label" id="level-number">Level 1</span>
+        <b id="level-title">First Light</b>
+      </div>
+      <div class="counters">
+        <div class="counter">
+          <span class="hud-label">Score</span>
+          <b id="score">0</b>
+        </div>
+        <div class="counter">
+          <span class="hud-label" id="goal-label">Goal</span>
+          <b id="goal">64</b>
+        </div>
+        <div class="counter" id="moves-counter">
+          <span class="hud-label" id="moves-label">Moves</span>
+          <b id="moves">0</b>
+        </div>
+        <div class="counter">
+          <span class="hud-label">Time</span>
+          <b id="timer">0:00</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== The sky (canvas) and its screens ===== -->
+    <div class="board-wrap" id="board-wrap">
+      <canvas id="board" width="600" height="600" tabindex="0"
+              aria-label="The 2048 board. Use the arrow keys or swipe to slide every tile. Equal tiles merge."></canvas>
+
+      <!-- Main menu -->
+      <div class="overlay" id="menu">
+        <div class="emblem" aria-hidden="true"><span>2</span><span>8</span><span>128</span><span>2048</span></div>
+        <h2>The Stardust Observatory</h2>
+        <p class="lead">Slide the tiles. When two equal tiles touch, they merge into one:
+          stardust becomes a comet, comets become moons, and moons grow into stars… all the way to a <b>supernova</b>.</p>
+        <p class="total-stars" id="total-stars">0 / 30 stars</p>
+        <p class="hint" id="endless-best"></p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="continue-btn" type="button" hidden>Continue</button>
+          <button class="btn btn-primary" id="play-btn" type="button">Levels</button>
+          <button class="btn" id="endless-btn" type="button">Endless</button>
+        </div>
+        <p class="hint">Enter for levels · M sound</p>
+      </div>
+
+      <!-- Level select -->
+      <div class="overlay" id="levels" hidden>
+        <h2>Choose a level</h2>
+        <div class="level-grid" id="level-grid"></div>
+        <div class="overlay-buttons">
+          <button class="btn" id="levels-back" type="button">Menu</button>
+        </div>
+      </div>
+
+      <!-- Level intro -->
+      <div class="overlay" id="intro" hidden>
+        <p class="intro-number" id="intro-number">Level 1</p>
+        <h2 id="intro-title">First Light</h2>
+        <p class="lead" id="intro-text">Make a 64.</p>
+        <ul class="intro-facts" id="intro-facts"></ul>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="intro-start" type="button">Launch</button>
+          <button class="btn" id="intro-back" type="button">Levels</button>
+        </div>
+      </div>
+
+      <!-- Pause -->
+      <div class="overlay" id="pause" hidden>
+        <h2>Paused</h2>
+        <p class="lead">The telescope is resting. Your game is saved.</p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="resume-btn" type="button">Resume</button>
+          <button class="btn" id="pause-quit" type="button">Quit</button>
+        </div>
+        <p class="hint">P to resume</p>
+      </div>
+
+      <!-- Result -->
+      <div class="overlay" id="result" hidden>
+        <h2 id="result-title">Goal Reached!</h2>
+        <div class="result-stars" id="result-stars" aria-label="0 stars">
+          <span class="star"></span><span class="star"></span><span class="star"></span>
+        </div>
+        <p class="result-score">Score <b id="result-score">0</b></p>
+        <p class="new-best" id="new-best" hidden>New best!</p>
+        <p class="result-text" id="result-text"></p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="next-btn" type="button">Next level</button>
+          <button class="btn" id="retry-btn" type="button">Retry</button>
+        </div>
+        <div class="overlay-buttons">
+          <button class="btn" id="result-levels" type="button">Levels</button>
+          <button class="btn" id="result-menu" type="button">Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Buttons ===== -->
+    <nav class="controls" aria-label="Game controls">
+      <button class="btn" id="undo-btn" type="button" title="Take back one move (costs the no-help star)">Undo</button>
+      <button class="btn" id="hint-btn" type="button" title="Show a good direction (costs the no-help star)">Hint</button>
+      <button class="btn" id="restart-btn" type="button">Restart</button>
+      <button class="btn" id="pause-btn" type="button">Pause</button>
+      <button class="btn" id="levels-btn" type="button">Menu</button>
+      <button class="btn" id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
+    </nav>
+
+    <details class="help">
+      <summary>How to play</summary>
+      <p>Every move slides <b>all</b> the tiles as far as they can go. Two tiles with the same number that bump
+        into each other <b>merge</b> into one with double the value, and you score its number. After each move a new
+        2 (or sometimes a 4) appears. Reach the level's goal tile to win; if the board fills up and nothing can merge,
+        the level is over.</p>
+      <p>Stars: ★ for reaching the goal, ★ for not using Undo or Hint, ★ for beating the par time.</p>
+      <ul class="keys">
+        <li><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Slide · <kbd>Swipe</kbd> on a touch screen or with the mouse</li>
+        <li><kbd>U</kbd> / <kbd>Ctrl</kbd>+<kbd>Z</kbd> Undo · <kbd>H</kbd> Hint</li>
+        <li><kbd>P</kbd> Pause · <kbd>R</kbd> Restart · <kbd>Esc</kbd> Back · <kbd>M</kbd> Sound</li>
+      </ul>
+    </details>
+
+    <footer class="footer">Made with HTML5 Canvas &amp; vanilla JavaScript</footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

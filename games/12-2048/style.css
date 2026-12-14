@@ -1,0 +1,608 @@
+/* =========================================================
+   2048: "Stardust Observatory" theme
+   Deep night-blue space, twinkling stars, glowing tiles from
+   violet stardust to a white supernova, and gold accents
+   like the brass of an old telescope.
+   ========================================================= */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  --space: #0b0b26;
+  --space-2: #17154a;
+  --violet: #6a58b8;
+  --violet-soft: #a99cff;
+  --gold: #ffe066;
+  --gold-deep: #c9971c;
+  --cyan: #7cf8ff;
+  --pink: #ff7ad9;
+  --ink: #eef0ff;
+  --muted: #a9acd6;
+  --panel: rgba(11, 11, 38, 0.9);
+
+  --display: "Segoe UI", Ubuntu, "DejaVu Sans", Arial, sans-serif;
+  --body: "Segoe UI", Ubuntu, Cantarell, "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+}
+
+/* ---------- 2. Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--body);
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 0%, rgba(106, 88, 184, 0.45), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 90% 100%, rgba(255, 122, 217, 0.18), transparent 70%),
+    linear-gradient(var(--space-2), var(--space) 70%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.6vh, 14px);
+  max-width: 760px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: clamp(8px, 2vh, 20px) 10px;
+}
+
+/* ---------- 3. Twinkling page stars ---------- */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 10% 20%, #fff, transparent),
+    radial-gradient(1px 1px at 30% 70%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 55% 15%, #fff, transparent),
+    radial-gradient(1px 1px at 75% 55%, #fff, transparent),
+    radial-gradient(2px 2px at 88% 30%, #ffe066, transparent),
+    radial-gradient(1px 1px at 15% 85%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 65% 88%, #7cf8ff, transparent),
+    radial-gradient(1px 1px at 45% 45%, #fff, transparent);
+  animation: twinkle 5s ease-in-out infinite alternate;
+}
+
+/* ---------- 4. Title ---------- */
+.title {
+  text-align: center;
+}
+
+.title h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2.2rem, 8vw, 3.4rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  background: linear-gradient(90deg, var(--violet-soft), var(--cyan), var(--gold), var(--pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(124, 248, 255, 0.35));
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- 5. HUD ---------- */
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  width: min(100%, 600px);
+}
+
+.level-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.level-name b {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.hud-label {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.counters {
+  display: flex;
+  gap: 6px;
+}
+
+.counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 58px;
+  padding: 5px 9px;
+  background: rgba(23, 21, 74, 0.8);
+  border: 1px solid rgba(169, 156, 255, 0.3);
+  border-radius: 10px;
+}
+
+.counter b {
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.counter.warning b {
+  color: var(--pink);
+}
+
+/* ---------- 6. Board ---------- */
+.board-wrap {
+  position: relative;
+  border: 2px solid rgba(255, 224, 102, 0.55);
+  border-radius: 20px;
+  box-shadow: 0 0 0 5px rgba(11, 11, 38, 0.9), 0 0 0 6px rgba(169, 156, 255, 0.3), 0 0 40px rgba(124, 248, 255, 0.15);
+  overflow: hidden;
+}
+
+#board {
+  display: block;
+  width: 100%;
+  touch-action: none; /* we handle swipes ourselves */
+  outline: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.board-wrap:focus-within {
+  border-color: var(--gold);
+}
+
+/* ---------- 7. Overlays ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px;
+  overflow: auto;
+  text-align: center;
+  background: var(--panel);
+  backdrop-filter: blur(4px);
+  animation: appear 0.3s ease-out;
+}
+
+.overlay h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 5vw, 2.3rem);
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 0 18px rgba(255, 224, 102, 0.35);
+}
+
+.lead {
+  max-width: 34rem;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.total-stars {
+  margin: 0;
+  padding: 4px 14px;
+  font-weight: 800;
+  color: var(--space);
+  background: var(--gold);
+  border-radius: 999px;
+}
+
+.total-stars::before {
+  content: "★ ";
+}
+
+/* Four little tiles on the menu */
+.emblem {
+  display: flex;
+  gap: 6px;
+}
+
+.emblem span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 0.8rem;
+  font-weight: 900;
+  border-radius: 9px;
+  color: #fff;
+  background: linear-gradient(#5a5f9a, #3d4178);
+  animation: hop 1.6s ease-in-out infinite;
+}
+
+.emblem span:nth-child(2) { background: linear-gradient(#3d7fd9, #2a5fb0); animation-delay: 0.15s; }
+.emblem span:nth-child(3) { color: #4a3000; background: linear-gradient(#ffe066, #f2b632); box-shadow: 0 0 14px rgba(255, 224, 102, 0.6); animation-delay: 0.3s; }
+.emblem span:nth-child(4) { color: #1d2a6b; font-size: 0.7rem; background: linear-gradient(#fff, #c9e7ff); box-shadow: 0 0 18px rgba(124, 248, 255, 0.7); animation-delay: 0.45s; }
+
+.overlay-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* --- Level select --- */
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 680px);
+}
+
+.level-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 92px;
+  padding: 8px 4px;
+  font: inherit;
+  color: var(--ink);
+  background: linear-gradient(rgba(106, 88, 184, 0.35), rgba(23, 21, 74, 0.6));
+  border: 2px solid rgba(169, 156, 255, 0.35);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 rgba(169, 156, 255, 0.2);
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.15s;
+}
+
+.level-tile:hover:not(:disabled) {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.level-tile:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+}
+
+.level-tile .num {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--display);
+  font-size: 1.45rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.level-tile .name {
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+.level-tile .tile-stars {
+  font-size: 0.95rem;
+  letter-spacing: 2px;
+  color: rgba(238, 240, 255, 0.18);
+}
+
+.level-tile .tile-stars .on {
+  color: var(--gold-deep);
+  text-shadow: 0 1px 0 #8a6510;
+}
+
+.level-tile.current {
+  border-color: var(--gold);
+}
+
+.level-tile:disabled {
+  cursor: not-allowed;
+  background: rgba(11, 11, 38, 0.6);
+  border-color: rgba(238, 240, 255, 0.12);
+  box-shadow: none;
+}
+
+.level-tile:disabled .num,
+.level-tile:disabled .name {
+  color: rgba(238, 240, 255, 0.35);
+}
+
+.level-tile .lock {
+  width: 22px;
+  height: 22px;
+  margin-top: 4px;
+  fill: none;
+  stroke: rgba(238, 240, 255, 0.4);
+  stroke-width: 2.2;
+}
+
+/* --- Intro --- */
+.intro-number {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.intro-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.intro-facts li {
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  background: rgba(106, 88, 184, 0.3);
+  border: 2px solid rgba(124, 248, 255, 0.4);
+  border-radius: 999px;
+}
+
+.intro-facts li b {
+  color: var(--ink);
+}
+
+/* --- Result --- */
+.result-stars {
+  display: flex;
+  gap: 10px;
+}
+
+.star {
+  width: 48px;
+  height: 48px;
+  background: rgba(238, 240, 255, 0.12);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+.star.on {
+  background: linear-gradient(#fff2b0, var(--gold) 50%, var(--gold-deep));
+  animation: star-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.star:nth-child(2).on { animation-delay: 0.25s; }
+.star:nth-child(3).on { animation-delay: 0.5s; }
+
+.result-score {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+
+.result-score b {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+.result-text {
+  margin: 0;
+  max-width: 30rem;
+  font-size: 0.95rem;
+}
+
+.new-best {
+  margin: 0;
+  padding: 4px 14px;
+  font-weight: 800;
+  color: #fff;
+  background: #1d9a76;
+  border-radius: 999px;
+}
+
+/* ---------- 8. Buttons ---------- */
+.btn {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--ink);
+  padding: 9px 16px;
+  background: rgba(106, 88, 184, 0.35);
+  border: 2px solid rgba(169, 156, 255, 0.45);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.06s;
+}
+
+.btn:hover:not(:disabled) {
+  background: rgba(106, 88, 184, 0.6);
+  border-color: var(--violet-soft);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  color: #2a1f00;
+  font-size: 1rem;
+  padding: 10px 28px;
+  background: linear-gradient(#fff1a8, var(--gold) 55%, #f2b632);
+  border-color: #fff1a8;
+  box-shadow: 0 0 18px rgba(255, 224, 102, 0.35);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(#fff6c9, #ffe98a 55%, #f6c24d);
+  border-color: #fff6c9;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ---------- 9. Help + footer ---------- */
+.help {
+  width: min(100%, 620px);
+  padding: 10px 16px;
+  background: rgba(23, 21, 74, 0.75);
+  border: 1px solid rgba(169, 156, 255, 0.3);
+  border-radius: 16px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.help summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.keys {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0 5px;
+  font-family: inherit;
+  font-size: 0.78em;
+  font-weight: 800;
+  background: var(--space);
+  border: 1px solid rgba(169, 156, 255, 0.5);
+  border-bottom-width: 3px;
+  border-radius: 5px;
+}
+
+.footer {
+  margin-top: auto;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* ---------- 10. Small screens ---------- */
+@media (max-width: 640px) {
+  /* Menus get the whole screen on phones */
+  .overlay {
+    position: fixed;
+    z-index: 10;
+    background: rgba(11, 11, 38, 0.97);
+  }
+
+  .level-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .level-tile {
+    min-height: 84px;
+  }
+
+  .hud {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .level-name {
+    align-items: center;
+    width: 100%;
+  }
+
+  .counter {
+    min-width: 54px;
+    padding: 4px 8px;
+  }
+
+
+  .controls .btn {
+    padding: 8px 12px;
+  }
+}
+
+/* ---------- 11. Animations ---------- */
+@keyframes twinkle {
+  from { opacity: 0.5; }
+  to   { opacity: 1; }
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hop {
+  0%, 60%, 100% { transform: translateY(0); }
+  30%           { transform: translateY(-8px); }
+}
+
+@keyframes star-pop {
+  from { transform: scale(0) rotate(-40deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .sky {
+    opacity: 0.8;
+  }
+}
