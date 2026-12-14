@@ -156,4 +156,4 @@ Automated test script run in real Chrome and Firefox (60 checks, no console erro
 
 ---
 
-**Next:** Tier 1 continues with Mancala and Tap the Tiles · **Previous:** [14 · Snakes and Ladders](../14-snakes-and-ladders/README.md) · [Back to the collection](../../README.md)
+**Next:** [16 · Canyon Rider](../16-canyon-rider/README.md) · **Previous:** [14 · Snakes and Ladders](../14-snakes-and-ladders/README.md) · [Back to the collection](../../README.md)

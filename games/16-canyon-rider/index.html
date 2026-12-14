@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Canyon Rider: a physics dirt-bike game. Balance, jump and flip through 10 desert canyon tracks. Game 16 of My Game Collection.">
+  <title>Canyon Rider · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+
+    <header class="title">
+      <h1>Canyon <span>Rider</span></h1>
+      <p class="subtitle">Game 16 · My Game Collection · Desert Dirt Bike</p>
+    </header>
+
+    <!-- ===== Status bar ===== -->
+    <section class="hud" aria-label="Game status">
+      <div class="level-name">
+        <span class="hud-label" id="level-number">Level 1</span>
+        <b id="level-title">Sunrise Trail</b>
+      </div>
+      <div class="counters">
+        <div class="counter">
+          <span class="hud-label">Time</span>
+          <b id="timer">0:00.0</b>
+        </div>
+        <div class="counter">
+          <span class="hud-label">Gems</span>
+          <b id="gems">0/3</b>
+        </div>
+        <div class="counter">
+          <span class="hud-label">Flips</span>
+          <b id="flips">0</b>
+        </div>
+        <div class="counter">
+          <span class="hud-label">Crashes</span>
+          <b id="crashes">0</b>
+        </div>
+      </div>
+    </section>
+
+    <div class="stage" id="stage">
+      <canvas id="game" width="960" height="540" tabindex="0"
+              aria-label="Canyon Rider. Up arrow or W: gas. Down arrow or S: brake. Left arrow or A: lean back. Right arrow or D: lean forward."></canvas>
+
+        <!-- Main menu -->
+        <div class="overlay" id="menu">
+          <div class="emblem" aria-hidden="true"><span>🏍️</span></div>
+          <h2>Canyon Rider</h2>
+          <p class="lead">Ride your dirt bike through the desert canyon. Give it <b>gas</b>, <b>brake</b>, and <b>lean</b>
+            to keep your balance over hills, jumps and steps. Don't land on your head!</p>
+          <p class="total-stars" id="total-stars">0 / 30 stars</p>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="play-btn" type="button">Ride</button>
+          </div>
+          <p class="hint">Enter to play · M sound</p>
+        </div>
+
+        <!-- Level select -->
+        <div class="overlay" id="levels" hidden>
+          <h2>Choose a track</h2>
+          <div class="level-grid" id="level-grid"></div>
+          <div class="overlay-buttons">
+            <button class="btn" id="levels-back" type="button">Menu</button>
+          </div>
+        </div>
+
+        <!-- Level intro -->
+        <div class="overlay" id="intro" hidden>
+          <p class="intro-number" id="intro-number">Level 1</p>
+          <h2 id="intro-title">Sunrise Trail</h2>
+          <p class="lead" id="intro-text">Ride to the finish.</p>
+          <ul class="intro-facts" id="intro-facts"></ul>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="intro-start" type="button">Start</button>
+            <button class="btn" id="intro-back" type="button">Levels</button>
+          </div>
+        </div>
+
+        <!-- Pause -->
+        <div class="overlay" id="pause" hidden>
+          <h2>Paused</h2>
+          <p class="lead">The engine is idling. Take a sip of water!</p>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="resume-btn" type="button">Resume</button>
+            <button class="btn" id="pause-quit" type="button">Quit</button>
+          </div>
+          <p class="hint">P to resume</p>
+        </div>
+
+        <!-- Result -->
+        <div class="overlay" id="result" hidden>
+          <h2 id="result-title">Finish!</h2>
+          <div class="result-stars" id="result-stars" aria-label="0 stars">
+            <span class="star"></span><span class="star"></span><span class="star"></span>
+          </div>
+          <p class="result-score" id="result-score-line">Score <b id="result-score">0</b></p>
+          <p class="new-best" id="new-best" hidden>New best!</p>
+          <p class="result-text" id="result-text"></p>
+          <div class="overlay-buttons">
+            <button class="btn btn-primary" id="next-btn" type="button">Next level</button>
+            <button class="btn" id="retry-btn" type="button">Ride again</button>
+          </div>
+          <div class="overlay-buttons">
+            <button class="btn" id="result-levels" type="button">Levels</button>
+            <button class="btn" id="result-menu" type="button">Menu</button>
+          </div>
+        </div>
+    </div>
+
+    <!-- ===== Touch controls (also work with a mouse) ===== -->
+    <div class="pad" aria-label="Riding controls">
+      <div class="pad-group">
+        <button class="pad-btn lean" data-action="back" type="button" aria-label="Lean back (left arrow)">⟲<small>Lean back</small></button>
+        <button class="pad-btn lean" data-action="forward" type="button" aria-label="Lean forward (right arrow)">⟳<small>Lean fwd</small></button>
+      </div>
+      <div class="pad-group">
+        <button class="pad-btn brake" data-action="brake" type="button" aria-label="Brake (down arrow)">■<small>Brake</small></button>
+        <button class="pad-btn gas" data-action="gas" type="button" aria-label="Gas (up arrow)">▶<small>Gas</small></button>
+      </div>
+    </div>
+
+    <!-- ===== Buttons ===== -->
+    <nav class="controls" aria-label="Game controls">
+      <button class="btn" id="checkpoint-btn" type="button" title="Go back to the last checkpoint if you're stuck (C)">Checkpoint</button>
+      <button class="btn" id="restart-btn" type="button">Restart</button>
+      <button class="btn" id="pause-btn" type="button">Pause</button>
+      <button class="btn" id="levels-btn" type="button">Levels</button>
+      <button class="btn" id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
+    </nav>
+
+    <details class="help">
+      <summary>How to play</summary>
+      <p>Ride from the start to the <b>checkered finish</b>. Hold <b>gas</b> to go, <b>brake</b> to slow down
+        (hold it while standing still to roll backwards). <b>Lean back</b> lifts the front wheel and <b>lean forward</b>
+        pushes it down. In the air, leaning spins the bike: land on both wheels!</p>
+      <p>If the rider's helmet hits the ground, or you fall into a gap, you crash and go back to the last
+        <b>checkpoint</b> flag. Full turns in the air count as <b>flips</b> for bonus points.</p>
+      <p>Stars: ★ for finishing, ★ for collecting all 3 gems, ★ for beating the par time.</p>
+      <ul class="keys">
+        <li><kbd>↑</kbd> / <kbd>W</kbd> Gas · <kbd>↓</kbd> / <kbd>S</kbd> Brake · <kbd>←</kbd> / <kbd>A</kbd> Lean back · <kbd>→</kbd> / <kbd>D</kbd> Lean forward</li>
+        <li><kbd>C</kbd> Back to checkpoint · <kbd>P</kbd> Pause · <kbd>R</kbd> Restart · <kbd>Esc</kbd> Back · <kbd>M</kbd> Sound</li>
+      </ul>
+    </details>
+
+    <footer class="footer">Made with HTML5 Canvas &amp; vanilla JavaScript</footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

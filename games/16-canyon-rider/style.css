@@ -1,0 +1,732 @@
+/* =========================================================
+   CANYON RIDER: "Desert Dirt Bike" theme
+   Sunset canyon: burnt orange and dusty purple, sandstone
+   panels, chunky racing buttons.
+   ========================================================= */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  --jungle: #6b2f3a;
+  --jungle-dark: #2a1530;
+  --wood: #3a1d24;
+  --wood-dark: #1e0f14;
+  --paper: #fff1de;
+  --ink: #3a1e14;
+  --ink-soft: #7a4f3a;
+  --leaf: #e8642a;
+  --leaf-dark: #b8441a;
+  --leaf-light: #ffb27a;
+  --berry: #c62828;
+  --sun: #ffd166;
+  --panel: rgba(255, 241, 222, 0.96);
+
+  --display: "Trebuchet MS", "Segoe UI", Ubuntu, "DejaVu Sans", sans-serif;
+  --body: "Segoe UI", Ubuntu, Cantarell, "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+  --type: "Segoe UI", Ubuntu, Cantarell, "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+}
+
+/* ---------- 2. Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--body);
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 178, 122, 0.35), transparent 55%),
+    repeating-linear-gradient(-12deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 14px),
+    linear-gradient(var(--jungle), var(--jungle-dark));
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+.app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.6vh, 14px);
+  max-width: 1000px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: clamp(8px, 2vh, 20px) 10px;
+}
+
+/* ---------- 3. Title ---------- */
+.title {
+  text-align: center;
+}
+
+.title h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2rem, 7vw, 3rem);
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--sun);
+  font-style: italic;
+  text-shadow: 0 3px 0 var(--wood-dark), 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+
+.title h1 span {
+  color: var(--leaf-light);
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  font-family: var(--type);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* ---------- 4. HUD ---------- */
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  width: min(100%, 900px);
+}
+
+.level-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.level-name b {
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.level-name .hud-label {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+
+.hud-label {
+  font-family: var(--type);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.counters {
+  display: flex;
+  gap: 8px;
+}
+
+.counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 62px;
+  padding: 5px 10px;
+  background: var(--paper);
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--wood-dark), 0 6px 14px rgba(0, 0, 0, 0.25);
+}
+
+.counter b {
+  font-family: var(--type);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.counter.warning b {
+  color: var(--berry);
+}
+
+/* ---------- 5. Game screen and riding buttons ---------- */
+.play-area {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+}
+
+/* The game screen: a 16:9 canvas with the menus on top */
+.stage {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+#game {
+  display: block;
+  border: 5px solid var(--wood);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 var(--wood-dark), 0 16px 34px rgba(0, 0, 0, 0.45);
+  outline: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#game:focus-visible {
+  border-color: var(--sun);
+}
+
+.stage .overlay {
+  border-radius: 12px;
+}
+
+/* Riding buttons: lean on the left, brake and gas on the right */
+.pad {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(100%, 960px);
+}
+
+.pad-group {
+  display: flex;
+  gap: 10px;
+}
+
+.pad-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 64px;
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  border-radius: 16px;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 0.05s, background 0.1s;
+}
+
+.pad-btn small {
+  margin-top: 4px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pad-btn.gas { background: rgba(76, 195, 107, 0.35); border-color: #7be39a; width: 110px; }
+.pad-btn.brake { background: rgba(232, 72, 72, 0.3); border-color: #ff8a8a; }
+
+.pad-btn.held {
+  transform: scale(0.94);
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.pad-btn:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+
+.app {
+  z-index: 1;
+}
+
+/* ---------- 7. Overlays ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px;
+  overflow: auto;
+  text-align: center;
+  background: var(--panel);
+  backdrop-filter: blur(4px);
+  animation: appear 0.3s ease-out;
+}
+
+.overlay h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 5vw, 2.3rem);
+  font-weight: 700;
+  color: var(--leaf-dark);
+}
+
+.lead {
+  max-width: 34rem;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.total-stars {
+  margin: 0;
+  padding: 4px 14px;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--sun);
+  border-radius: 999px;
+}
+
+.total-stars::before {
+  content: "★ ";
+}
+
+/* The bike emoji on the menu */
+.emblem {
+  display: flex;
+  gap: 5px;
+}
+
+.emblem span {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid rgba(78, 45, 18, 0.3);
+  border-radius: 8px;
+  animation: hop 1.6s ease-in-out infinite;
+}
+
+.emblem span:nth-child(2) { animation-delay: 0.15s; }
+.emblem span:nth-child(3) { animation-delay: 0.3s; }
+
+.overlay-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* --- Level select --- */
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 680px);
+}
+
+.level-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 92px;
+  padding: 8px 4px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 3px solid rgba(232, 100, 42, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 rgba(232, 100, 42, 0.2);
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.15s;
+}
+
+.level-tile:hover:not(:disabled) {
+  border-color: var(--leaf);
+  transform: translateY(-2px);
+}
+
+.level-tile:focus-visible {
+  outline: 3px solid var(--leaf);
+  outline-offset: 2px;
+}
+
+.level-tile .num {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--leaf);
+}
+
+.level-tile .name {
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
+.level-tile .tile-stars {
+  font-size: 0.95rem;
+  letter-spacing: 2px;
+  color: rgba(74, 44, 42, 0.18);
+}
+
+.level-tile .tile-stars .on {
+  color: #d98e04;
+  text-shadow: 0 1px 0 #b87400;
+}
+
+.level-tile.current {
+  border-color: var(--leaf);
+}
+
+.level-tile:disabled {
+  cursor: not-allowed;
+  background: rgba(255, 255, 255, 0.5);
+  border-color: rgba(74, 44, 42, 0.12);
+  box-shadow: none;
+}
+
+.level-tile:disabled .num,
+.level-tile:disabled .name {
+  color: rgba(74, 44, 42, 0.35);
+}
+
+.level-tile .lock {
+  width: 22px;
+  height: 22px;
+  margin-top: 4px;
+  fill: none;
+  stroke: rgba(74, 44, 42, 0.4);
+  stroke-width: 2.2;
+}
+
+/* --- Intro --- */
+.intro-number {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--leaf);
+}
+
+.intro-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.intro-facts li {
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  background: #fff;
+  border: 2px solid rgba(232, 100, 42, 0.4);
+  border-radius: 999px;
+}
+
+.intro-facts li b {
+  color: var(--leaf-dark);
+}
+
+/* --- Result --- */
+.result-stars {
+  display: flex;
+  gap: 10px;
+}
+
+.star {
+  width: 48px;
+  height: 48px;
+  background: rgba(74, 44, 42, 0.12);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+.star.on {
+  background: linear-gradient(#fff2b0, var(--sun) 50%, #d98e04);
+  animation: star-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.star:nth-child(2).on { animation-delay: 0.25s; }
+.star:nth-child(3).on { animation-delay: 0.5s; }
+
+.result-score {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+}
+
+.result-score b {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--leaf);
+}
+
+.result-text {
+  margin: 0;
+  max-width: 30rem;
+  font-size: 0.95rem;
+}
+
+.new-best {
+  margin: 0;
+  padding: 4px 14px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--leaf-dark);
+  border-radius: 999px;
+}
+
+/* ---------- 8. Buttons: bamboo ---------- */
+.btn {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--leaf-dark);
+  padding: 9px 16px;
+  background: #fff;
+  border: 3px solid rgba(232, 100, 42, 0.35);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 rgba(232, 100, 42, 0.25);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.06s;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--leaf);
+  background: #fff0e4;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(232, 100, 42, 0.25);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--leaf);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  color: #fff;
+  font-size: 1rem;
+  padding: 10px 28px;
+  background: linear-gradient(#ff9a5c, var(--leaf) 55%, #c2461a);
+  border-color: #fff;
+  box-shadow: 0 4px 0 var(--wood-dark), 0 0 0 3px rgba(255, 176, 32, 0.3);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(#ffab73, #f0733a 55%, #cf5222);
+  border-color: #fff;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ---------- 9. Help + footer ---------- */
+.help {
+  width: min(100%, 620px);
+  padding: 10px 16px;
+  background: rgba(255, 245, 220, 0.92);
+  border: 2px solid rgba(122, 74, 34, 0.3);
+  border-radius: 16px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.help summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--leaf-dark);
+}
+
+.keys {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0 5px;
+  font-family: inherit;
+  font-size: 0.78em;
+  font-weight: 800;
+  background: #fff;
+  border: 1px solid rgba(74, 44, 42, 0.3);
+  border-bottom-width: 3px;
+  border-radius: 5px;
+}
+
+.footer {
+  margin-top: auto;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- 10. Small screens ---------- */
+@media (max-width: 860px) {
+  .play-area {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .pad-btn {
+    width: 72px;
+    height: 72px;
+  }
+
+  .pad-btn.gas {
+    width: 96px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Menus get the whole screen on phones */
+  .overlay {
+    position: fixed;
+    z-index: 10;
+    background: rgba(255, 245, 220, 0.99);
+  }
+
+  .level-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .level-tile {
+    min-height: 84px;
+  }
+
+  .hud {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .level-name {
+    align-items: center;
+    width: 100%;
+  }
+
+  .counter {
+    min-width: 54px;
+    padding: 4px 8px;
+  }
+
+
+  .controls .btn {
+    padding: 8px 12px;
+  }
+}
+
+/* Phones held sideways: the game fills the height, the riding buttons float over its corners */
+@media (max-height: 500px) and (orientation: landscape) {
+  .title,
+  .help,
+  .footer {
+    display: none;
+  }
+
+  .app {
+    gap: 6px;
+    padding-top: 6px;
+  }
+
+  .hud {
+    width: min(100%, 960px);
+  }
+
+  .level-name b {
+    font-size: 1rem;
+  }
+
+  .counter {
+    min-width: 50px;
+    padding: 2px 8px;
+  }
+
+  .counter b {
+    font-size: 1rem;
+  }
+
+  .pad {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 10px;
+    z-index: 5;
+    width: auto;
+    padding: 0 12px;
+    pointer-events: none;
+  }
+
+  .pad-btn {
+    pointer-events: auto;
+    background: rgba(30, 15, 20, 0.35);
+  }
+}
+
+/* ---------- 11. Animations ---------- */
+@keyframes appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hop {
+  0%, 60%, 100% { transform: translateY(0); }
+  30%           { transform: translateY(-8px); }
+}
+
+@keyframes star-pop {
+  from { transform: scale(0) rotate(-40deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+
+}
