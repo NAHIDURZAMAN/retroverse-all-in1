@@ -176,4 +176,4 @@ Checked by hand with the robot driver (too slow for the test suite): all 10 even
 
 ---
 
-**Previous:** [17 · Neon Moto Rush](../17-neon-moto-rush/README.md) · [Back to the collection](../../README.md)
+**Previous:** [17 · Neon Moto Rush](../17-neon-moto-rush/README.md) · **Next:** [19 · Mancala](../19-mancala/README.md) · [Back to the collection](../../README.md)

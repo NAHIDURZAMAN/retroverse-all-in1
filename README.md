@@ -16,6 +16,10 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Whack-a-Mole](assets/screenshots/10-whack-a-mole.png)](games/10-whack-a-mole/) **10 · Whack-a-Mole** | [![Four in a Row](assets/screenshots/11-four-in-a-row.png)](games/11-four-in-a-row/) **11 · Four in a Row** | [![2048](assets/screenshots/12-2048.png)](games/12-2048/) **12 · 2048** |
 | [![Word Search](assets/screenshots/13-word-search.png)](games/13-word-search/) **13 · Word Search** | [![Snakes and Ladders](assets/screenshots/14-snakes-and-ladders.png)](games/14-snakes-and-ladders/) **14 · Snakes and Ladders** | [![Sudoku](assets/screenshots/15-sudoku.png)](games/15-sudoku/) **15 · Sudoku** |
 | [![Canyon Rider](assets/screenshots/16-canyon-rider.png)](games/16-canyon-rider/) **16 · Canyon Rider** | [![Neon Moto Rush](assets/screenshots/17-neon-moto-rush.png)](games/17-neon-moto-rush/) **17 · Neon Moto Rush** | [![Apex Circuit](assets/screenshots/18-apex-circuit.png)](games/18-apex-circuit/) **18 · Apex Circuit** |
+| [![Mancala](assets/screenshots/19-mancala.png)](games/19-mancala/) **19 · Mancala** | [![Lantern Keys](assets/screenshots/20-lantern-keys.png)](games/20-lantern-keys/) **20 · Lantern Keys** | [![Kite Drift](assets/screenshots/21-kite-drift.png)](games/21-kite-drift/) **21 · Kite Drift** |
+| [![Maze Serpent](assets/screenshots/22-maze-serpent.png)](games/22-maze-serpent/) **22 · Maze Serpent** | [![Marble Descent](assets/screenshots/23-marble-descent.png)](games/23-marble-descent/) **23 · Marble Descent** | [![Cloud Hopper](assets/screenshots/24-cloud-hopper.png)](games/24-cloud-hopper/) **24 · Cloud Hopper** |
+| [![Moon Garrison](assets/screenshots/25-moon-garrison.png)](games/25-moon-garrison/) **25 · Moon Garrison** | [![Swarm Garden](assets/screenshots/26-swarm-garden.png)](games/26-swarm-garden/) **26 · Swarm Garden** | [![Nebula Runner](assets/screenshots/27-nebula-runner.png)](games/27-nebula-runner/) **27 · Nebula Runner** |
+| [![Galactic Henhouse](assets/screenshots/28-galactic-henhouse.png)](games/28-galactic-henhouse/) **28 · Galactic Henhouse** |  |  |
 
 ---
 
@@ -41,6 +45,16 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 16 | [**Canyon Rider**](games/16-canyon-rider/) | ⭐⭐⭐ | Desert dirt bike | A 2D physics engine (rigid body, springs, impulses, friction, torque), fixed time step, world camera, track builder, robot-rider tests | ✅ |
 | 17 | [**Neon Moto Rush**](games/17-neon-moto-rush/) | ⭐⭐ | Neon night highway | Classes, a scrolling world, fair spawning by predicting the future, weighted random choices, a darkness layer with `destination-out` | ✅ |
 | 18 | [**Apex Circuit**](games/18-apex-circuit/) | ⭐⭐⭐ | 3D circuit racing | 3D with Three.js, a track from a spline, car physics (tyres, weight transfer, gearbox), an AI driver on a racing line | ✅ |
+| 19 | [**Mancala**](games/19-mancala/) | ⭐⭐ | Carved wood at sunset | One circular array, pure functions, minimax with alpha-beta, animation separate from rules | ✅ |
+| 20 | [**Lantern Keys**](games/20-lantern-keys/) | ⭐⭐ | Night river lanterns | Songs as text, notes to frequencies, timing windows, positions taken from the clock | ✅ |
+| 21 | [**Kite Drift**](games/21-kite-drift/) | ⭐⭐ | Cut paper morning | Gravity, circle-vs-rectangle collision, fair random gates, parallax | ✅ |
+| 22 | [**Maze Serpent**](games/22-maze-serpent/) | ⭐⭐ | Temple mosaic | Cells as numbers in a `Set`, wrap-around, a turn queue, breadth-first search | ✅ |
+| 23 | [**Marble Descent**](games/23-marble-descent/) | ⭐⭐ | Ice shaft | Landing on moving ledges, fair level generation, weighted random choices | ✅ |
+| 24 | [**Cloud Hopper**](games/24-cloud-hopper/) | ⭐⭐ | Pastel bedtime story | Jump physics, one-way platforms, a one-way camera, squash and stretch | ✅ |
+| 25 | [**Moon Garrison**](games/25-moon-garrison/) | ⭐⭐ | Green radar screen | Pixel pictures from text, a marching block, destructible walls, aimed shots | ✅ |
+| 26 | [**Swarm Garden**](games/26-swarm-garden/) | ⭐⭐ | Moonlit garden | Bézier flight paths, a state machine per enemy, object pools | ✅ |
+| 27 | [**Nebula Runner**](games/27-nebula-runner/) | ⭐⭐⭐ | Bold space poster | A cave from sine waves, enemy behaviours, boss attack patterns, parallax layers | ✅ |
+| 28 | [**Galactic Henhouse**](games/28-galactic-henhouse/) | ⭐⭐⭐ | Saturday-morning cartoon | Formations as formulas, smoothstep, a weapon system, a boss with phases | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -114,6 +128,46 @@ A neon night-highway motorbike racer. Weave between cars, trucks and lane-changi
 The collection's first 3D game: race computer drivers on a 1.7 km circuit in rolling hills, by day or by night. A 10-event Championship with stars plus a Quick Race. Three cars (sports coupé, V8 muscle car, four-wheel-drive rally hatch), real driving physics with drifts, chase / hood / TV cameras, a live minimap and standings, touch controls. Works offline; needs a WebGL browser.
 **Controls:** `W`/`↑` throttle · `S`/`↓` brake · `A`/`D` or `←`/`→` steer · `Space` handbrake · `C` camera · `R` back on track · `P`/`Esc` pause. Gamepad works too. [Guide →](games/18-apex-circuit/README.md)
 
+### 19 · Mancala
+Sow seeds, capture pits and outsmart Baba the tortoise, who thinks up to seven moves ahead. Ten boards from tiny to crowded, hints, and a 2-player mode.
+**Controls:** `1`–`6` or `←`/`→` + `Space` · click/tap a pit · `H` hint · `P` pause · `R` restart · `M` sound. [Guide →](games/19-mancala/README.md)
+
+### 20 · Lantern Keys
+Tap floating lanterns in time and play ten old melodies yourself, from Twinkle, Twinkle to a Mountain King that keeps getting faster.
+**Controls:** `D` `F` `J` `K`, arrow keys or `1`–`4` · tap the lanes · `P` pause · `R` restart · `M` sound. [Guide →](games/20-lantern-keys/README.md)
+
+### 21 · Kite Drift
+One button, one paper kite. Slip through bamboo and banners, collect ribbons and ride warm and cold air. Ten levels and an endless mode.
+**Controls:** `Space`/`↑` or click/tap to lift · `P` pause · `R` restart · `M` sound. [Guide →](games/21-kite-drift/README.md)
+
+### 22 · Maze Serpent
+Snake in ten temple mazes with open edges, portals and scarab beetles. Eat every fig, then escape through the gate.
+**Controls:** arrows/WASD or swipe · hold `Space` to hurry · `P` pause · `R` restart · `M` sound. [Guide →](games/22-maze-serpent/README.md)
+
+### 23 · Marble Descent
+Roll off rising ledges before they reach the icicles. Cracked ice, thorns, belts and springs in ten shafts, plus a bottomless one.
+**Controls:** `←`/`→` or `A`/`D` · hold the left/right half · `P` pause · `R` restart · `M` sound. [Guide →](games/23-marble-descent/README.md)
+
+### 24 · Cloud Hopper
+Luma the lamb bounces from cloud to cloud up to the moon, past drifting clouds, pink puffs and grumpy storms. Ten climbs and an endless sky.
+**Controls:** `←`/`→` or `A`/`D` · hold the left/right half · `P` pause · `R` restart · `M` sound. [Guide →](games/24-cloud-hopper/README.md)
+
+### 25 · Moon Garrison
+Invaders march down an old radar screen. Break armoured shells, dodge spitters, stop the mites and make every shot count.
+**Controls:** `←`/`→` or `A`/`D` · `Space` fire · or drag · `P` pause · `R` restart · `M` sound. [Guide →](games/25-moon-garrison/README.md)
+
+### 26 · Swarm Garden
+A ladybird defends a garden from wasps, hornets, moths and fireflies that loop in, line up and dive. Ten nights of up to six waves.
+**Controls:** arrows/WASD · `Space` fire · or drag · `P` pause · `R` restart · `M` sound. [Guide →](games/26-swarm-garden/README.md)
+
+### 27 · Nebula Runner
+A mail ship races through ten caves of coloured dust with five kinds of enemy, power-ups, shields, pulse bombs and a boss in every level.
+**Controls:** arrows/WASD · `Space` fire · `B` bomb · or drag · `P` pause · `R` restart · `M` sound. [Guide →](games/27-nebula-runner/README.md)
+
+### 28 · Galactic Henhouse
+Space hens in blocks, rings and conga lines, falling eggs, popcorn meteors, three weapons, golden corn, and the giant rooster Commander Cluck.
+**Controls:** arrows/WASD · `Space` fire · or drag · `P` pause · `R` restart · `M` sound. [Guide →](games/28-galactic-henhouse/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -138,16 +192,27 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 09 Tower of Hanoi: recursion and stacks
 - [x] 10 Whack-a-Mole: spawn schedules, difficulty curves and pixel art
 
-**Stage 3: More easy classics** *(in progress; confirmed one game at a time)*
+**Stage 3: More easy classics** ✅
 - [x] 11 Four in a Row: game-tree AI with alpha-beta pruning and a time budget
 - [x] 12 2048: sliding and merging on a grid, expectimax hints
 - [x] 13 Word Search: a puzzle generator and seeded random numbers
 - [x] 14 Snakes and Ladders: a turn state machine, a pausable scheduler and path animation
 - [x] 15 Sudoku: bitmasks, a backtracking solver and a unique-solution generator
-- [ ] Mancala, Tap-the-tiles rhythm
 - [x] 16 Canyon Rider (an early pick from Tier 4): a 2D physics engine with springs, impulses and friction
 - [x] 17 Neon Moto Rush (#88, from Tier 2): lane traffic racer with fair spawning
 - [x] 18 Apex Circuit (#90, from Tier 6)
+- [x] 19 Mancala: minimax on a circular board
+- [x] 20 Lantern Keys: a rhythm game with songs written as text
+
+**Stage 4: Arcade action** *(in progress)*
+- [x] 21 Kite Drift: gravity, circle-vs-rectangle collision, fair random gates, parallax
+- [x] 22 Maze Serpent: cells as numbers in a `Set`, wrap-around, a turn queue, breadth-first search
+- [x] 23 Marble Descent: landing on moving ledges, fair level generation, weighted random choices
+- [x] 24 Cloud Hopper: jump physics, one-way platforms, a one-way camera, squash and stretch
+- [x] 25 Moon Garrison: pixel pictures from text, a marching block, destructible walls, aimed shots
+- [x] 26 Swarm Garden: Bézier flight paths, a state machine per enemy, object pools
+- [x] 27 Nebula Runner: a cave from sine waves, enemy behaviours, boss attack patterns, parallax layers
+- [x] 28 Galactic Henhouse: formations as formulas, smoothstep, a weapon system, a boss with phases
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -198,7 +263,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 18-apex-circuit/   same four files each
+│   ├── 06-rock-paper-scissors/ … 28-galactic-henhouse/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -246,9 +311,19 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 16 Canyon Rider
 - [x] 17 Neon Moto Rush
 - [x] 18 Apex Circuit
-- [ ] Rest of Stage 3
+- [x] 19 Mancala
+- [x] 20 Lantern Keys
+- [x] 21 Kite Drift
+- [x] 22 Maze Serpent
+- [x] 23 Marble Descent
+- [x] 24 Cloud Hopper
+- [x] 25 Moon Garrison
+- [x] 26 Swarm Garden
+- [x] 27 Nebula Runner
+- [x] 28 Galactic Henhouse
+- [ ] Rest of Stage 4
 
-**18 games complete.** Games 06–18 have 10–12 levels each, with stars and saved progress. All 18 games are tested with an automated script in real Chrome and Firefox (1091 checks per browser, run with `npm test`).
+**28 games complete.** Games 06–28 have 10–12 levels each, with stars and saved progress. All 28 games are tested with an automated script in real Chrome and Firefox (1620 checks per browser, run with `npm test`).
 
 ## 📄 License
 
