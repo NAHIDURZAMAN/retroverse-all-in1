@@ -104,4 +104,4 @@ The rules always move in steps of 1/120 second, however fast the screen is. A sl
 
 ---
 
-**Previous:** [27 · Nebula Runner](../27-nebula-runner/README.md) · [Back to the collection](../../README.md)
+**Previous:** [27 · Nebula Runner](../27-nebula-runner/README.md) · **Next:** [29 · Fjord Falcon](../29-fjord-falcon/README.md) · [Back to the collection](../../README.md)

@@ -50,12 +50,12 @@ Steps 0–5 build the **platform**. Step 6 is the long road of **games**, and it
 
 ---
 
-## Where we are today (2026-12-25)
+## Where we are today (2026-12-26)
 
 | Item | Status |
 |---|---|
 | Repository | Local folder `my-game-collection/`, on GitHub at [NAHIDURZAMAN/retroverse-all-in1](https://github.com/NAHIDURZAMAN/retroverse-all-in1) |
-| Finished games | 28: Tic Tac Toe, Snake, Pong, Brick Breaker, Minesweeper, Rock Paper Scissors, Memory Match, Hangman, Tower of Hanoi, Whack-a-Mole, Four in a Row, 2048, Word Search, Snakes and Ladders, Sudoku, Canyon Rider, Neon Moto Rush, Apex Circuit, Mancala, Lantern Keys, Kite Drift, Maze Serpent, Marble Descent, Cloud Hopper, Moon Garrison, Swarm Garden, Nebula Runner, Galactic Henhouse (games 06–28 already have levels and stars) |
+| Finished games | 31: Tic Tac Toe, Snake, Pong, Brick Breaker, Minesweeper, Rock Paper Scissors, Memory Match, Hangman, Tower of Hanoi, Whack-a-Mole, Four in a Row, 2048, Word Search, Snakes and Ladders, Sudoku, Canyon Rider, Neon Moto Rush, Apex Circuit, Mancala, Lantern Keys, Kite Drift, Maze Serpent, Marble Descent, Cloud Hopper, Moon Garrison, Swarm Garden, Nebula Runner, Galactic Henhouse, Fjord Falcon, Kaleido Break, Pip’s Crossing (games 06–31 already have levels and stars) |
 | Public link (GitHub Pages) | [nahidurzaman.github.io/retroverse-all-in1](https://nahidurzaman.github.io/retroverse-all-in1/) |
 | Dev tools | `npm run serve`, `npm test` (Chrome + Firefox), `npm run lint` |
 | Platform hub | Not started |

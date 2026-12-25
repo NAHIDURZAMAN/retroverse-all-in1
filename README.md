@@ -19,7 +19,8 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Mancala](assets/screenshots/19-mancala.png)](games/19-mancala/) **19 · Mancala** | [![Lantern Keys](assets/screenshots/20-lantern-keys.png)](games/20-lantern-keys/) **20 · Lantern Keys** | [![Kite Drift](assets/screenshots/21-kite-drift.png)](games/21-kite-drift/) **21 · Kite Drift** |
 | [![Maze Serpent](assets/screenshots/22-maze-serpent.png)](games/22-maze-serpent/) **22 · Maze Serpent** | [![Marble Descent](assets/screenshots/23-marble-descent.png)](games/23-marble-descent/) **23 · Marble Descent** | [![Cloud Hopper](assets/screenshots/24-cloud-hopper.png)](games/24-cloud-hopper/) **24 · Cloud Hopper** |
 | [![Moon Garrison](assets/screenshots/25-moon-garrison.png)](games/25-moon-garrison/) **25 · Moon Garrison** | [![Swarm Garden](assets/screenshots/26-swarm-garden.png)](games/26-swarm-garden/) **26 · Swarm Garden** | [![Nebula Runner](assets/screenshots/27-nebula-runner.png)](games/27-nebula-runner/) **27 · Nebula Runner** |
-| [![Galactic Henhouse](assets/screenshots/28-galactic-henhouse.png)](games/28-galactic-henhouse/) **28 · Galactic Henhouse** |  |  |
+| [![Galactic Henhouse](assets/screenshots/28-galactic-henhouse.png)](games/28-galactic-henhouse/) **28 · Galactic Henhouse** | [![Fjord Falcon](assets/screenshots/29-fjord-falcon.png)](games/29-fjord-falcon/) **29 · Fjord Falcon** | [![Kaleido Break](assets/screenshots/30-kaleido-break.png)](games/30-kaleido-break/) **30 · Kaleido Break** |
+| [![Pip’s Crossing](assets/screenshots/31-pips-crossing.png)](games/31-pips-crossing/) **31 · Pip’s Crossing** |  |  |
 
 ---
 
@@ -55,6 +56,9 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 26 | [**Swarm Garden**](games/26-swarm-garden/) | ⭐⭐ | Moonlit garden | Bézier flight paths, a state machine per enemy, object pools | ✅ |
 | 27 | [**Nebula Runner**](games/27-nebula-runner/) | ⭐⭐⭐ | Bold space poster | A cave from sine waves, enemy behaviours, boss attack patterns, parallax layers | ✅ |
 | 28 | [**Galactic Henhouse**](games/28-galactic-henhouse/) | ⭐⭐⭐ | Saturday-morning cartoon | Formations as formulas, smoothstep, a weapon system, a boss with phases | ✅ |
+| 29 | [**Fjord Falcon**](games/29-fjord-falcon/) | ⭐⭐ | Old paper atlas | Two layers (air and ground), map-to-screen coordinates, leading a moving target, aiming with `atan2` | ✅ |
+| 30 | [**Kaleido Break**](games/30-kaleido-break/) | ⭐⭐ | Stained glass and mirrors | Mirrored levels from half a map, circle-vs-rectangle bounces, chain reactions by recursion, timed power-ups | ✅ |
+| 31 | [**Pip’s Crossing**](games/31-pips-crossing/) | ⭐⭐ | Wooden toy landscape | Traffic as a formula of time, levels as words, an input buffer, a robot that searches the future | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -168,6 +172,18 @@ A mail ship races through ten caves of coloured dust with five kinds of enemy, p
 Space hens in blocks, rings and conga lines, falling eggs, popcorn meteors, three weapons, golden corn, and the giant rooster Commander Cluck.
 **Controls:** arrows/WASD · `Space` fire · or drag · `P` pause · `R` restart · `M` sound. [Guide →](games/28-galactic-henhouse/README.md)
 
+### 29 · Fjord Falcon
+A yellow seaplane over paper fjords. Guns hit what flies, bombs hit what stands or floats: raider boats, towers, depots and three fortresses.
+**Controls:** arrows/WASD · `Space` fire · `B` bomb · or drag · `P` pause · `R` restart · `M` sound. [Guide →](games/29-fjord-falcon/README.md)
+
+### 30 · Kaleido Break
+Break ten mirrored windows of coloured glass with a ball of light. Thick panes, fire glass that explodes, lead that never breaks, sliding rows and six gifts.
+**Controls:** `←`/`→` or `A`/`D`, mouse or finger · `Space` launch and fire · `P` pause · `R` restart · `M` sound. [Guide →](games/30-kaleido-break/README.md)
+
+### 31 · Pip’s Crossing
+Help a small hedgehog hop home over roads, rivers, lily ponds and railways, and pick up the strawberries on the way. Ten levels and an endless walk.
+**Controls:** arrows/WASD · tap or swipe · `P` pause · `R` restart · `M` sound. [Guide →](games/31-pips-crossing/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -213,6 +229,9 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 26 Swarm Garden: Bézier flight paths, a state machine per enemy, object pools
 - [x] 27 Nebula Runner: a cave from sine waves, enemy behaviours, boss attack patterns, parallax layers
 - [x] 28 Galactic Henhouse: formations as formulas, smoothstep, a weapon system, a boss with phases
+- [x] 29 Fjord Falcon: two layers (air and ground), map-to-screen coordinates, leading a moving target, aiming with `atan2`
+- [x] 30 Kaleido Break: mirrored levels from half a map, circle-vs-rectangle bounces, chain reactions by recursion, timed power-ups
+- [x] 31 Pip’s Crossing: traffic as a formula of time, levels as words, an input buffer, a robot that searches the future
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -263,7 +282,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 28-galactic-henhouse/   same four files each
+│   ├── 06-rock-paper-scissors/ … 31-pips-crossing/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -321,9 +340,12 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 26 Swarm Garden
 - [x] 27 Nebula Runner
 - [x] 28 Galactic Henhouse
+- [x] 29 Fjord Falcon
+- [x] 30 Kaleido Break
+- [x] 31 Pip’s Crossing
 - [ ] Rest of Stage 4
 
-**28 games complete.** Games 06–28 have 10–12 levels each, with stars and saved progress. All 28 games are tested with an automated script in real Chrome and Firefox (1620 checks per browser, run with `npm test`).
+**31 games complete.** Games 06–31 have 10–12 levels each, with stars and saved progress. All 31 games are tested with an automated script in real Chrome and Firefox (1784 checks per browser, run with `npm test`).
 
 ## 📄 License
 
