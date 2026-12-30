@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gully Cricket: bat and bowl in a narrow evening lane. Time your shots, find the gaps, mind the window. 10 matches and endless nets. Game 142 of My Game Collection.">
+  <meta name="theme-color" content="#5b3a72">
+  <title>Gully Cricket · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-state="menu">
+  <!-- ===== Bar above the game ===== -->
+  <header id="hud">
+    <div id="hud-level"></div>
+    <div class="hud-item" id="hud-0"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-1"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-2"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-3"><span></span><strong></strong></div>
+    <button class="icon-btn sound-btn" type="button" title="Sound (M)" aria-label="Sound">🔊</button>
+    <button id="pause-btn" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause">❚❚</button>
+  </header>
+
+  <!-- ===== The game is drawn here ===== -->
+  <main><canvas id="game" aria-label="Street cricket. Batting: hold left or right to pick a side, Space to drive, up to loft. Bowling: arrows aim, X changes spin, Space starts the needle and releases."></canvas></main>
+
+  <!-- ===== Touch buttons (shown on touch screens) ===== -->
+  <div id="touch">
+    <div><button class="touch-btn" type="button" data-control="left" aria-label="Left">◀</button><button class="touch-btn" type="button" data-control="right" aria-label="Right">▶</button></div>
+    <div><button class="touch-btn bat-only wide" type="button" data-control="down" aria-label="Drive along the ground">Drive</button><button class="touch-btn bat-only wide" type="button" data-control="up" aria-label="Lofted shot">Loft</button><button class="touch-btn bowl-only" type="button" data-control="up" aria-label="Shorter">▲</button><button class="touch-btn bowl-only" type="button" data-control="down" aria-label="Fuller">▼</button><button class="touch-btn bowl-only wide" type="button" data-control="spin" aria-label="Change spin">Spin</button><button class="touch-btn bowl-only wide" type="button" data-control="fire" aria-label="Bowl">Bowl</button></div>
+  </div>
+
+  <!-- ===== Main menu ===== -->
+  <section id="screen-menu" class="screen active">
+    <div class="card">
+      <button class="icon-btn sound-btn" type="button" title="Sound (M)" aria-label="Sound">🔊</button>
+      <p class="kicker">Game 142 · My Game Collection</p>
+      <h1>Gully Cricket</h1>
+      <p>Evening in the lane, a tennis ball and one rule: break the window and you are out. Bat and bowl your way to the ward cup.</p>
+      <p id="total-stars">0 / 30 ★</p>
+      <button id="play-btn" class="btn primary" type="button" data-focus>Play</button>
+      <button id="levels-btn" class="btn" type="button">Levels</button>
+      <button id="extra-btn" class="btn" type="button">Endless nets</button>
+      <p id="extra-best"></p>
+      <div class="help">Bat: <kbd>←</kbd><kbd>→</kbd> pick a side · <kbd>Space</kbd> drive · <kbd>↑</kbd> loft, or tap left / middle / right (upper half lofts)<br>Bowl: arrows aim · <kbd>X</kbd> or <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> spin · <kbd>Space</kbd> start, then release<br><kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>Esc</kbd> back · <kbd>M</kbd> sound</div>
+    </div>
+  </section>
+
+  <!-- ===== Level select ===== -->
+  <section id="screen-levels" class="screen">
+    <div class="card wide">
+      <h2>Levels</h2>
+      <div id="level-grid" class="level-grid"></div>
+      <button id="levels-back" class="btn" type="button">Menu</button>
+    </div>
+  </section>
+
+  <!-- ===== Level intro ===== -->
+  <section id="screen-intro" class="screen">
+    <div class="card">
+      <p id="intro-number" class="kicker"></p>
+      <h2 id="intro-title"></h2>
+      <p id="intro-text"></p>
+      <ul id="intro-stars"></ul>
+      <button id="intro-start" class="btn primary" type="button" data-focus>Start</button>
+      <button id="intro-back" class="btn" type="button">Levels</button>
+    </div>
+  </section>
+
+  <!-- ===== Pause ===== -->
+  <section id="screen-paused" class="screen">
+    <div class="card">
+      <h2>Paused</h2>
+      <button id="resume-btn" class="btn primary" type="button" data-focus>Resume</button>
+      <button id="restart-btn" class="btn" type="button">Restart</button>
+      <button id="quit-btn" class="btn" type="button">Quit</button>
+    </div>
+  </section>
+
+  <!-- ===== Result ===== -->
+  <section id="screen-result" class="screen">
+    <div class="card">
+      <h2 id="result-title"></h2>
+      <p id="result-reason"></p>
+      <div id="result-stars" role="img"></div>
+      <p id="result-score"></p>
+      <p id="result-record" class="hidden">★ New best score! ★</p>
+      <button id="next-btn" class="btn primary" type="button" data-focus>Next level</button>
+      <button id="retry-btn" class="btn" type="button" data-focus>Play again</button>
+      <button id="result-back" class="btn" type="button">Back</button>
+    </div>
+  </section>
+
+  <script src="game.js"></script>
+</body>
+</html>
