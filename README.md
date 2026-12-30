@@ -47,6 +47,10 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Lucky Pips](assets/screenshots/103-lucky-pips.png)](games/103-lucky-pips/) **103 · Lucky Pips** | [![Velvet Hearts](assets/screenshots/104-velvet-hearts.png)](games/104-velvet-hearts/) **104 · Velvet Hearts** | [![Spade Society](assets/screenshots/105-spade-society.png)](games/105-spade-society/) **105 · Spade Society** |
 | [![Twenty-One Tides](assets/screenshots/106-twentyone-tides.png)](games/106-twentyone-tides/) **106 · Twenty-One Tides** | [![Desert Pyramids](assets/screenshots/107-desert-pyramids.png)](games/107-desert-pyramids/) **107 · Desert Pyramids** | [![Three Summits](assets/screenshots/108-three-summits.png)](games/108-three-summits/) **108 · Three Summits** |
 | [![Jade Tiles](assets/screenshots/109-jade-tiles.png)](games/109-jade-tiles/) **109 · Jade Tiles** | [![Picture Slide](assets/screenshots/110-picture-slide.png)](games/110-picture-slide/) **110 · Picture Slide** | [![Warehouse Wombat](assets/screenshots/111-warehouse-wombat.png)](games/111-warehouse-wombat/) **111 · Warehouse Wombat** |
+| [![Firefly Switch](assets/screenshots/112-firefly-switch.png)](games/112-firefly-switch/) **112 · Firefly Switch** | [![Mosaic Clues](assets/screenshots/113-mosaic-clues.png)](games/113-mosaic-clues/) **113 · Mosaic Clues** | [![Sum Gardens](assets/screenshots/114-sum-gardens.png)](games/114-sum-gardens/) **114 · Sum Gardens** |
+| [![Lantern Loops](assets/screenshots/115-lantern-loops.png)](games/115-lantern-loops/) **115 · Lantern Loops** | [![Ribbon Link](assets/screenshots/116-ribbon-link.png)](games/116-ribbon-link/) **116 · Ribbon Link** | [![Pipe Works](assets/screenshots/117-pipe-works.png)](games/117-pipe-works/) **117 · Pipe Works** |
+| [![Prism Paths](assets/screenshots/118-prism-paths.png)](games/118-prism-paths/) **118 · Prism Paths** | [![Patchwork Jigsaw](assets/screenshots/119-patchwork-jigsaw.png)](games/119-patchwork-jigsaw/) **119 · Patchwork Jigsaw** | [![Letter Loom](assets/screenshots/120-letter-loom.png)](games/120-letter-loom/) **120 · Letter Loom** |
+| [![Morning Crossword](assets/screenshots/121-morning-crossword.png)](games/121-morning-crossword/) **121 · Morning Crossword** |  |  |
 
 ---
 
@@ -165,6 +169,16 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 109 | [**Jade Tiles**](games/109-jade-tiles/) | ⭐⭐ | Tile-matching solitaire | Levels, stars, saved progress | ✅ |
 | 110 | [**Picture Slide**](games/110-picture-slide/) | ⭐ | Sliding puzzle | Levels, stars, saved progress | ✅ |
 | 111 | [**Warehouse Wombat**](games/111-warehouse-wombat/) | ⭐⭐⭐ | Crate-pushing puzzle | Levels, stars, saved progress | ✅ |
+| 112 | [**Firefly Switch**](games/112-firefly-switch/) | ⭐⭐ | Lights-out puzzle | Levels, stars, saved progress | ✅ |
+| 113 | [**Mosaic Clues**](games/113-mosaic-clues/) | ⭐⭐⭐ | Nonogram | Levels, stars, saved progress | ✅ |
+| 114 | [**Sum Gardens**](games/114-sum-gardens/) | ⭐⭐⭐ | Kakuro | Levels, stars, saved progress | ✅ |
+| 115 | [**Lantern Loops**](games/115-lantern-loops/) | ⭐⭐⭐ | Slitherlink | Levels, stars, saved progress | ✅ |
+| 116 | [**Ribbon Link**](games/116-ribbon-link/) | ⭐⭐ | Colour-pair linking puzzle | Levels, stars, saved progress | ✅ |
+| 117 | [**Pipe Works**](games/117-pipe-works/) | ⭐⭐ | Pipe-rotating puzzle | Levels, stars, saved progress | ✅ |
+| 118 | [**Prism Paths**](games/118-prism-paths/) | ⭐⭐⭐ | Mirror and light puzzle | Levels, stars, saved progress | ✅ |
+| 119 | [**Patchwork Jigsaw**](games/119-patchwork-jigsaw/) | ⭐⭐ | Jigsaw puzzle | Levels, stars, saved progress | ✅ |
+| 120 | [**Letter Loom**](games/120-letter-loom/) | ⭐⭐ | Anagram word game | Levels, stars, saved progress | ✅ |
+| 121 | [**Morning Crossword**](games/121-morning-crossword/) | ⭐⭐ | Crossword | Levels, stars, saved progress | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -530,6 +544,36 @@ Sliding puzzle. [Guide →](games/110-picture-slide/README.md)
 ### 111 · Warehouse Wombat
 Crate-pushing puzzle. [Guide →](games/111-warehouse-wombat/README.md)
 
+### 112 · Firefly Switch
+Lights-out puzzle. [Guide →](games/112-firefly-switch/README.md)
+
+### 113 · Mosaic Clues
+Nonogram. [Guide →](games/113-mosaic-clues/README.md)
+
+### 114 · Sum Gardens
+Kakuro. [Guide →](games/114-sum-gardens/README.md)
+
+### 115 · Lantern Loops
+Slitherlink. [Guide →](games/115-lantern-loops/README.md)
+
+### 116 · Ribbon Link
+Colour-pair linking puzzle. [Guide →](games/116-ribbon-link/README.md)
+
+### 117 · Pipe Works
+Pipe-rotating puzzle. [Guide →](games/117-pipe-works/README.md)
+
+### 118 · Prism Paths
+Mirror and light puzzle. [Guide →](games/118-prism-paths/README.md)
+
+### 119 · Patchwork Jigsaw
+Jigsaw puzzle. [Guide →](games/119-patchwork-jigsaw/README.md)
+
+### 120 · Letter Loom
+Anagram word game. [Guide →](games/120-letter-loom/README.md)
+
+### 121 · Morning Crossword
+Crossword. [Guide →](games/121-morning-crossword/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -658,6 +702,16 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 109 Jade Tiles: tile-matching solitaire
 - [x] 110 Picture Slide: sliding puzzle
 - [x] 111 Warehouse Wombat: crate-pushing puzzle
+- [x] 112 Firefly Switch: lights-out puzzle
+- [x] 113 Mosaic Clues: nonogram
+- [x] 114 Sum Gardens: kakuro
+- [x] 115 Lantern Loops: slitherlink
+- [x] 116 Ribbon Link: colour-pair linking puzzle
+- [x] 117 Pipe Works: pipe-rotating puzzle
+- [x] 118 Prism Paths: mirror and light puzzle
+- [x] 119 Patchwork Jigsaw: jigsaw puzzle
+- [x] 120 Letter Loom: anagram word game
+- [x] 121 Morning Crossword: crossword
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -708,7 +762,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 111-warehouse-wombat/   same four files each
+│   ├── 06-rock-paper-scissors/ … 121-morning-crossword/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -849,9 +903,19 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 109 Jade Tiles
 - [x] 110 Picture Slide
 - [x] 111 Warehouse Wombat
+- [x] 112 Firefly Switch
+- [x] 113 Mosaic Clues
+- [x] 114 Sum Gardens
+- [x] 115 Lantern Loops
+- [x] 116 Ribbon Link
+- [x] 117 Pipe Works
+- [x] 118 Prism Paths
+- [x] 119 Patchwork Jigsaw
+- [x] 120 Letter Loom
+- [x] 121 Morning Crossword
 - [ ] Rest of Stage 4
 
-**111 games complete.** Games 06–111 have levels, stars and saved progress. `npm test` passes 6295 checks in Chrome (games 32–111 have not yet been run in Firefox).
+**121 games complete.** Games 06–121 have levels, stars and saved progress. `npm test` passes 6926 checks in Chrome (games 32–121 have not yet been run in Firefox).
 
 ## 📄 License
 
