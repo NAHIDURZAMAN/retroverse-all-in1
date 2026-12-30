@@ -33,7 +33,10 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Goldvein Mine](assets/screenshots/61-goldvein-mine.png)](games/61-goldvein-mine/) **61 · Goldvein Mine** | [![Comet Pinball](assets/screenshots/62-comet-pinball.png)](games/62-comet-pinball/) **62 · Comet Pinball** | [![Tilt Orb](assets/screenshots/63-tilt-orb.png)](games/63-tilt-orb/) **63 · Tilt Orb** |
 | [![Ridge Rover](assets/screenshots/64-ridge-rover.png)](games/64-ridge-rover/) **64 · Ridge Rover** | [![Parking School](assets/screenshots/65-parking-school.png)](games/65-parking-school/) **65 · Parking School** | [![Snip & Snack](assets/screenshots/66-snip-and-snack.png)](games/66-snip-and-snack/) **66 · Snip & Snack** |
 | [![Thirsty Garden](assets/screenshots/67-thirsty-garden.png)](games/67-thirsty-garden/) **67 · Thirsty Garden** | [![Gadget Garage](assets/screenshots/68-gadget-garage.png)](games/68-gadget-garage/) **68 · Gadget Garage** | [![Ruin Sprinter](assets/screenshots/69-ruin-sprinter.png)](games/69-ruin-sprinter/) **69 · Ruin Sprinter** |
-| [![Tramline Dash](assets/screenshots/70-tramline-dash.png)](games/70-tramline-dash/) **70 · Tramline Dash** | [![Iron Sparrow](assets/screenshots/71-iron-sparrow.png)](games/71-iron-sparrow/) **71 · Iron Sparrow** |  |
+| [![Tramline Dash](assets/screenshots/70-tramline-dash.png)](games/70-tramline-dash/) **70 · Tramline Dash** | [![Iron Sparrow](assets/screenshots/71-iron-sparrow.png)](games/71-iron-sparrow/) **71 · Iron Sparrow** | [![Dune Convoy](assets/screenshots/72-dune-convoy.png)](games/72-dune-convoy/) **72 · Dune Convoy** |
+| [![Canal Brawlers](assets/screenshots/73-canal-brawlers.png)](games/73-canal-brawlers/) **73 · Canal Brawlers** | [![Dojo Rivals](assets/screenshots/74-dojo-rivals.png)](games/74-dojo-rivals/) **74 · Dojo Rivals** | [![Silhouette Duel](assets/screenshots/75-silhouette-duel.png)](games/75-silhouette-duel/) **75 · Silhouette Duel** |
+| [![Carnival Gallery](assets/screenshots/76-carnival-gallery.png)](games/76-carnival-gallery/) **76 · Carnival Gallery** | [![Pumpkin Patrol](assets/screenshots/77-pumpkin-patrol.png)](games/77-pumpkin-patrol/) **77 · Pumpkin Patrol** | [![Hedgerow Defense](assets/screenshots/78-hedgerow-defense.png)](games/78-hedgerow-defense/) **78 · Hedgerow Defense** |
+| [![Sandglass Palace](assets/screenshots/79-sandglass-palace.png)](games/79-sandglass-palace/) **79 · Sandglass Palace** | [![Rooftop Courier](assets/screenshots/80-rooftop-courier.png)](games/80-rooftop-courier/) **80 · Rooftop Courier** | [![Museum Shadows](assets/screenshots/81-museum-shadows.png)](games/81-museum-shadows/) **81 · Museum Shadows** |
 
 ---
 
@@ -112,6 +115,16 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 69 | [**Ruin Sprinter**](games/69-ruin-sprinter/) | ⭐⭐⭐ | Pseudo-3D endless runner | Levels, stars, saved progress | ✅ |
 | 70 | [**Tramline Dash**](games/70-tramline-dash/) | ⭐⭐⭐ | Three-lane city runner | Levels, stars, saved progress | ✅ |
 | 71 | [**Iron Sparrow**](games/71-iron-sparrow/) | ⭐⭐⭐ | Run-and-gun | Levels, stars, saved progress | ✅ |
+| 72 | [**Dune Convoy**](games/72-dune-convoy/) | ⭐⭐⭐ | Vehicle run-and-gun | Levels, stars, saved progress | ✅ |
+| 73 | [**Canal Brawlers**](games/73-canal-brawlers/) | ⭐⭐⭐ | Beat ’em up | Levels, stars, saved progress | ✅ |
+| 74 | [**Dojo Rivals**](games/74-dojo-rivals/) | ⭐⭐⭐ | 2D fighting game | Levels, stars, saved progress | ✅ |
+| 75 | [**Silhouette Duel**](games/75-silhouette-duel/) | ⭐⭐⭐ | Timing and parry duel | Levels, stars, saved progress | ✅ |
+| 76 | [**Carnival Gallery**](games/76-carnival-gallery/) | ⭐⭐ | Point-and-shoot gallery | Levels, stars, saved progress | ✅ |
+| 77 | [**Pumpkin Patrol**](games/77-pumpkin-patrol/) | ⭐⭐⭐ | Cartoon zombie survival | Levels, stars, saved progress | ✅ |
+| 78 | [**Hedgerow Defense**](games/78-hedgerow-defense/) | ⭐⭐⭐ | Lane tower defense | Levels, stars, saved progress | ✅ |
+| 79 | [**Sandglass Palace**](games/79-sandglass-palace/) | ⭐⭐⭐ | Palace platformer | Levels, stars, saved progress | ✅ |
+| 80 | [**Rooftop Courier**](games/80-rooftop-courier/) | ⭐⭐⭐ | Parkour platformer | Levels, stars, saved progress | ✅ |
+| 81 | [**Museum Shadows**](games/81-museum-shadows/) | ⭐⭐⭐ | Stealth missions | Levels, stars, saved progress | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -357,6 +370,36 @@ Three-lane city runner. [Guide →](games/70-tramline-dash/README.md)
 ### 71 · Iron Sparrow
 Run-and-gun. [Guide →](games/71-iron-sparrow/README.md)
 
+### 72 · Dune Convoy
+Vehicle run-and-gun. [Guide →](games/72-dune-convoy/README.md)
+
+### 73 · Canal Brawlers
+Beat ’em up. [Guide →](games/73-canal-brawlers/README.md)
+
+### 74 · Dojo Rivals
+2D fighting game. [Guide →](games/74-dojo-rivals/README.md)
+
+### 75 · Silhouette Duel
+Timing and parry duel. [Guide →](games/75-silhouette-duel/README.md)
+
+### 76 · Carnival Gallery
+Point-and-shoot gallery. [Guide →](games/76-carnival-gallery/README.md)
+
+### 77 · Pumpkin Patrol
+Cartoon zombie survival. [Guide →](games/77-pumpkin-patrol/README.md)
+
+### 78 · Hedgerow Defense
+Lane tower defense. [Guide →](games/78-hedgerow-defense/README.md)
+
+### 79 · Sandglass Palace
+Palace platformer. [Guide →](games/79-sandglass-palace/README.md)
+
+### 80 · Rooftop Courier
+Parkour platformer. [Guide →](games/80-rooftop-courier/README.md)
+
+### 81 · Museum Shadows
+Stealth missions. [Guide →](games/81-museum-shadows/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -445,6 +488,16 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 69 Ruin Sprinter: pseudo-3d endless runner
 - [x] 70 Tramline Dash: three-lane city runner
 - [x] 71 Iron Sparrow: run-and-gun
+- [x] 72 Dune Convoy: vehicle run-and-gun
+- [x] 73 Canal Brawlers: beat ’em up
+- [x] 74 Dojo Rivals: 2d fighting game
+- [x] 75 Silhouette Duel: timing and parry duel
+- [x] 76 Carnival Gallery: point-and-shoot gallery
+- [x] 77 Pumpkin Patrol: cartoon zombie survival
+- [x] 78 Hedgerow Defense: lane tower defense
+- [x] 79 Sandglass Palace: palace platformer
+- [x] 80 Rooftop Courier: parkour platformer
+- [x] 81 Museum Shadows: stealth missions
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -495,7 +548,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 71-iron-sparrow/   same four files each
+│   ├── 06-rock-paper-scissors/ … 81-museum-shadows/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -596,9 +649,19 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 69 Ruin Sprinter
 - [x] 70 Tramline Dash
 - [x] 71 Iron Sparrow
+- [x] 72 Dune Convoy
+- [x] 73 Canal Brawlers
+- [x] 74 Dojo Rivals
+- [x] 75 Silhouette Duel
+- [x] 76 Carnival Gallery
+- [x] 77 Pumpkin Patrol
+- [x] 78 Hedgerow Defense
+- [x] 79 Sandglass Palace
+- [x] 80 Rooftop Courier
+- [x] 81 Museum Shadows
 - [ ] Rest of Stage 4
 
-**71 games complete.** Games 06–71 have levels, stars and saved progress. `npm test` passes 3973 checks in Chrome (games 32–71 have not yet been run in Firefox).
+**81 games complete.** Games 06–81 have levels, stars and saved progress. `npm test` passes 4548 checks in Chrome (games 32–81 have not yet been run in Firefox).
 
 ## 📄 License
 

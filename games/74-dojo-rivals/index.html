@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dojo Rivals: an original one-on-one fighting game with ten rivals, special moves and a two-player mode. Non-gory. Game 74 of My Game Collection.">
+  <meta name="theme-color" content="#3b1f1a">
+  <title>Dojo Rivals · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-state="menu">
+  <!-- ===== Bar above the game ===== -->
+  <header id="hud">
+    <div id="hud-level"></div>
+    <div class="hud-item" id="hud-0"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-1"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-2"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-3"><span></span><strong></strong></div>
+    <button class="icon-btn sound-btn" type="button" title="Sound (M)" aria-label="Sound">🔊</button>
+    <button id="pause-btn" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause">❚❚</button>
+  </header>
+
+  <!-- ===== The game is drawn here ===== -->
+  <main><canvas id="game" aria-label="Fighting game. A and D walk, W jumps, S guards, F punches, G kicks, H uses the special move."></canvas></main>
+
+  <!-- ===== Buttons for fingers and the mouse ===== -->
+  <div id="touch">
+    <div class="pad pad-1"><button class="touch-btn" type="button" data-player="0" data-control="left" aria-label="walk left">◀</button><button class="touch-btn" type="button" data-player="0" data-control="jump" aria-label="jump">▲</button><button class="touch-btn" type="button" data-player="0" data-control="right" aria-label="walk right">▶</button><button class="touch-btn" type="button" data-player="0" data-control="down" aria-label="guard">🛡</button><button class="touch-btn" type="button" data-player="0" data-control="punch" aria-label="punch">👊</button><button class="touch-btn" type="button" data-player="0" data-control="kick" aria-label="kick">🦶</button><button class="touch-btn" type="button" data-player="0" data-control="special" aria-label="special move">✦</button></div>
+    <div class="pad pad-2"><button class="touch-btn" type="button" data-player="1" data-control="left" aria-label="Player 2 walk left">◀</button><button class="touch-btn" type="button" data-player="1" data-control="jump" aria-label="Player 2 jump">▲</button><button class="touch-btn" type="button" data-player="1" data-control="right" aria-label="Player 2 walk right">▶</button><button class="touch-btn" type="button" data-player="1" data-control="down" aria-label="Player 2 guard">🛡</button><button class="touch-btn" type="button" data-player="1" data-control="punch" aria-label="Player 2 punch">👊</button><button class="touch-btn" type="button" data-player="1" data-control="kick" aria-label="Player 2 kick">🦶</button><button class="touch-btn" type="button" data-player="1" data-control="special" aria-label="Player 2 special move">✦</button></div>
+  </div>
+
+  <!-- ===== Main menu ===== -->
+  <section id="screen-menu" class="screen active">
+    <div class="card">
+      <button class="icon-btn sound-btn" type="button" title="Sound (M)" aria-label="Sound">🔊</button>
+      <p class="kicker">Game 74 · My Game Collection</p>
+      <h1>Dojo Rivals</h1>
+      <p>Ten rivals of the valley dojo. Punch, kick, guard and jump your way to the master.</p>
+      <p id="total-stars">0 / 30 ★</p>
+      <button id="play-btn" class="btn primary" type="button" data-focus>Play</button>
+      <button id="levels-btn" class="btn" type="button">Levels</button>
+      <button id="extra-btn" class="btn" type="button">Two players</button>
+      <p id="extra-best" class="hidden"></p>
+      <div class="help"><b>You</b> <kbd>A</kbd><kbd>D</kbd> walk · <kbd>W</kbd> jump · <kbd>S</kbd> guard · <kbd>F</kbd> punch · <kbd>G</kbd> kick · <kbd>H</kbd> special<br><b>Player 2</b> arrows · <kbd>J</kbd> punch · <kbd>K</kbd> kick · <kbd>L</kbd> special<br>Or use the buttons below the picture.<br><kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>Esc</kbd> back · <kbd>M</kbd> sound</div>
+    </div>
+  </section>
+
+  <!-- ===== Level select ===== -->
+  <section id="screen-levels" class="screen">
+    <div class="card wide">
+      <h2>Levels</h2>
+      <div id="level-grid" class="level-grid"></div>
+      <button id="levels-back" class="btn" type="button">Menu</button>
+    </div>
+  </section>
+
+  <!-- ===== Level intro ===== -->
+  <section id="screen-intro" class="screen">
+    <div class="card">
+      <p id="intro-number" class="kicker"></p>
+      <h2 id="intro-title"></h2>
+      <p id="intro-text"></p>
+      <ul id="intro-stars"></ul>
+      <button id="intro-start" class="btn primary" type="button" data-focus>Start</button>
+      <button id="intro-back" class="btn" type="button">Levels</button>
+    </div>
+  </section>
+
+  <!-- ===== Pause ===== -->
+  <section id="screen-paused" class="screen">
+    <div class="card">
+      <h2>Paused</h2>
+      <button id="resume-btn" class="btn primary" type="button" data-focus>Resume</button>
+      <button id="restart-btn" class="btn" type="button">Restart</button>
+      <button id="quit-btn" class="btn" type="button">Quit</button>
+    </div>
+  </section>
+
+  <!-- ===== Result ===== -->
+  <section id="screen-result" class="screen">
+    <div class="card">
+      <h2 id="result-title"></h2>
+      <p id="result-reason"></p>
+      <div id="result-stars" role="img"></div>
+      <p id="result-score"></p>
+      <p id="result-record" class="hidden">★ New best score! ★</p>
+      <button id="next-btn" class="btn primary" type="button" data-focus>Next level</button>
+      <button id="retry-btn" class="btn" type="button" data-focus>Play again</button>
+      <button id="result-back" class="btn" type="button">Back</button>
+    </div>
+  </section>
+
+  <script src="game.js"></script>
+</body>
+</html>
