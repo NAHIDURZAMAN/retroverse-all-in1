@@ -20,7 +20,10 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Maze Serpent](assets/screenshots/22-maze-serpent.png)](games/22-maze-serpent/) **22 · Maze Serpent** | [![Marble Descent](assets/screenshots/23-marble-descent.png)](games/23-marble-descent/) **23 · Marble Descent** | [![Cloud Hopper](assets/screenshots/24-cloud-hopper.png)](games/24-cloud-hopper/) **24 · Cloud Hopper** |
 | [![Moon Garrison](assets/screenshots/25-moon-garrison.png)](games/25-moon-garrison/) **25 · Moon Garrison** | [![Swarm Garden](assets/screenshots/26-swarm-garden.png)](games/26-swarm-garden/) **26 · Swarm Garden** | [![Nebula Runner](assets/screenshots/27-nebula-runner.png)](games/27-nebula-runner/) **27 · Nebula Runner** |
 | [![Galactic Henhouse](assets/screenshots/28-galactic-henhouse.png)](games/28-galactic-henhouse/) **28 · Galactic Henhouse** | [![Fjord Falcon](assets/screenshots/29-fjord-falcon.png)](games/29-fjord-falcon/) **29 · Fjord Falcon** | [![Kaleido Break](assets/screenshots/30-kaleido-break.png)](games/30-kaleido-break/) **30 · Kaleido Break** |
-| [![Pip’s Crossing](assets/screenshots/31-pips-crossing.png)](games/31-pips-crossing/) **31 · Pip’s Crossing** |  |  |
+| [![Pip’s Crossing](assets/screenshots/31-pips-crossing.png)](games/31-pips-crossing/) **31 · Pip’s Crossing** | [![Gemfall Foundry](assets/screenshots/32-gemfall-foundry.png)](games/32-gemfall-foundry/) **32 · Gemfall Foundry** | [![Skyline Stacker](assets/screenshots/33-skyline-stacker.png)](games/33-skyline-stacker/) **33 · Skyline Stacker** |
+| [![Orchard Gems](assets/screenshots/34-orchard-gems.png)](games/34-orchard-gems/) **34 · Orchard Gems** | [![Big Top Dash](assets/screenshots/35-big-top-dash.png)](games/35-big-top-dash/) **35 · Big Top Dash** | [![Reef Riser](assets/screenshots/36-reef-riser.png)](games/36-reef-riser/) **36 · Reef Riser** |
+| [![Lamplight Solitaire](assets/screenshots/37-lamplight-solitaire.png)](games/37-lamplight-solitaire/) **37 · Lamplight Solitaire** | [![Silkweaver](assets/screenshots/38-silkweaver.png)](games/38-silkweaver/) **38 · Silkweaver** | [![Harbor FreeCell](assets/screenshots/39-harbor-freecell.png)](games/39-harbor-freecell/) **39 · Harbor FreeCell** |
+| [![Teahouse Checkers](assets/screenshots/40-teahouse-checkers.png)](games/40-teahouse-checkers/) **40 · Teahouse Checkers** | [![Bubble Bakery](assets/screenshots/41-bubble-bakery.png)](games/41-bubble-bakery/) **41 · Bubble Bakery** |  |
 
 ---
 
@@ -59,6 +62,16 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 29 | [**Fjord Falcon**](games/29-fjord-falcon/) | ⭐⭐ | Old paper atlas | Two layers (air and ground), map-to-screen coordinates, leading a moving target, aiming with `atan2` | ✅ |
 | 30 | [**Kaleido Break**](games/30-kaleido-break/) | ⭐⭐ | Stained glass and mirrors | Mirrored levels from half a map, circle-vs-rectangle bounces, chain reactions by recursion, timed power-ups | ✅ |
 | 31 | [**Pip’s Crossing**](games/31-pips-crossing/) | ⭐⭐ | Wooden toy landscape | Traffic as a formula of time, levels as words, an input buffer, a robot that searches the future | ✅ |
+| 32 | [**Gemfall Foundry**](games/32-gemfall-foundry/) | ⭐⭐ | Falling-block puzzle | Levels, stars, saved progress | ✅ |
+| 33 | [**Skyline Stacker**](games/33-skyline-stacker/) | ⭐⭐ | Timing tower builder | Levels, stars, saved progress | ✅ |
+| 34 | [**Orchard Gems**](games/34-orchard-gems/) | ⭐⭐ | Match-3 puzzle | Levels, stars, saved progress | ✅ |
+| 35 | [**Big Top Dash**](games/35-big-top-dash/) | ⭐⭐ | Circus runner | Levels, stars, saved progress | ✅ |
+| 36 | [**Reef Riser**](games/36-reef-riser/) | ⭐⭐ | Eat smaller fish and grow | Levels, stars, saved progress | ✅ |
+| 37 | [**Lamplight Solitaire**](games/37-lamplight-solitaire/) | ⭐⭐ | Klondike solitaire | Levels, stars, saved progress | ✅ |
+| 38 | [**Silkweaver**](games/38-silkweaver/) | ⭐⭐⭐ | Spider solitaire | Levels, stars, saved progress | ✅ |
+| 39 | [**Harbor FreeCell**](games/39-harbor-freecell/) | ⭐⭐⭐ | FreeCell | Levels, stars, saved progress | ✅ |
+| 40 | [**Teahouse Checkers**](games/40-teahouse-checkers/) | ⭐⭐⭐ | Checkers with AI | Levels, stars, saved progress | ✅ |
+| 41 | [**Bubble Bakery**](games/41-bubble-bakery/) | ⭐⭐ | Bubble shooter | Levels, stars, saved progress | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -184,6 +197,36 @@ Break ten mirrored windows of coloured glass with a ball of light. Thick panes, 
 Help a small hedgehog hop home over roads, rivers, lily ponds and railways, and pick up the strawberries on the way. Ten levels and an endless walk.
 **Controls:** arrows/WASD · tap or swipe · `P` pause · `R` restart · `M` sound. [Guide →](games/31-pips-crossing/README.md)
 
+### 32 · Gemfall Foundry
+Falling-block puzzle. [Guide →](games/32-gemfall-foundry/README.md)
+
+### 33 · Skyline Stacker
+Timing tower builder. [Guide →](games/33-skyline-stacker/README.md)
+
+### 34 · Orchard Gems
+Match-3 puzzle. [Guide →](games/34-orchard-gems/README.md)
+
+### 35 · Big Top Dash
+Circus runner. [Guide →](games/35-big-top-dash/README.md)
+
+### 36 · Reef Riser
+Eat smaller fish and grow. [Guide →](games/36-reef-riser/README.md)
+
+### 37 · Lamplight Solitaire
+Klondike solitaire. [Guide →](games/37-lamplight-solitaire/README.md)
+
+### 38 · Silkweaver
+Spider solitaire. [Guide →](games/38-silkweaver/README.md)
+
+### 39 · Harbor FreeCell
+FreeCell. [Guide →](games/39-harbor-freecell/README.md)
+
+### 40 · Teahouse Checkers
+Checkers with AI. [Guide →](games/40-teahouse-checkers/README.md)
+
+### 41 · Bubble Bakery
+Bubble shooter. [Guide →](games/41-bubble-bakery/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -232,6 +275,16 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 29 Fjord Falcon: two layers (air and ground), map-to-screen coordinates, leading a moving target, aiming with `atan2`
 - [x] 30 Kaleido Break: mirrored levels from half a map, circle-vs-rectangle bounces, chain reactions by recursion, timed power-ups
 - [x] 31 Pip’s Crossing: traffic as a formula of time, levels as words, an input buffer, a robot that searches the future
+- [x] 32 Gemfall Foundry: falling-block puzzle
+- [x] 33 Skyline Stacker: timing tower builder
+- [x] 34 Orchard Gems: match-3 puzzle
+- [x] 35 Big Top Dash: circus runner
+- [x] 36 Reef Riser: eat smaller fish and grow
+- [x] 37 Lamplight Solitaire: klondike solitaire
+- [x] 38 Silkweaver: spider solitaire
+- [x] 39 Harbor FreeCell: freecell
+- [x] 40 Teahouse Checkers: checkers with ai
+- [x] 41 Bubble Bakery: bubble shooter
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -282,7 +335,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 31-pips-crossing/   same four files each
+│   ├── 06-rock-paper-scissors/ … 41-bubble-bakery/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -343,9 +396,19 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 29 Fjord Falcon
 - [x] 30 Kaleido Break
 - [x] 31 Pip’s Crossing
+- [x] 32 Gemfall Foundry
+- [x] 33 Skyline Stacker
+- [x] 34 Orchard Gems
+- [x] 35 Big Top Dash
+- [x] 36 Reef Riser
+- [x] 37 Lamplight Solitaire
+- [x] 38 Silkweaver
+- [x] 39 Harbor FreeCell
+- [x] 40 Teahouse Checkers
+- [x] 41 Bubble Bakery
 - [ ] Rest of Stage 4
 
-**31 games complete.** Games 06–31 have 10–12 levels each, with stars and saved progress. All 31 games are tested with an automated script in real Chrome and Firefox (1784 checks per browser, run with `npm test`).
+**41 games complete.** Games 06–41 have levels, stars and saved progress. `npm test` passes 2365 checks in Chrome (games 32–41 have not yet been run in Firefox).
 
 ## 📄 License
 

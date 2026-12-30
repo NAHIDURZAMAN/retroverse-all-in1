@@ -104,4 +104,4 @@ The rules always move in steps of 1/120 second, however fast the screen is. A sl
 
 ---
 
-**Previous:** [30 · Kaleido Break](../30-kaleido-break/README.md) · [Back to the collection](../../README.md)
+**Previous:** [30 · Kaleido Break](../30-kaleido-break/README.md) · **Next:** [32 · Gemfall Foundry](../32-gemfall-foundry/README.md) · [Back to the collection](../../README.md)
