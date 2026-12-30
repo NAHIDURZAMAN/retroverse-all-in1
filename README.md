@@ -57,6 +57,9 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Frost Puck](assets/screenshots/133-frost-puck.png)](games/133-frost-puck/) **133 · Frost Puck** | [![Rally Table](assets/screenshots/134-rally-table.png)](games/134-rally-table/) **134 · Rally Table** | [![Hoop Yard](assets/screenshots/135-hoop-yard.png)](games/135-hoop-yard/) **135 · Hoop Yard** |
 | [![Bullseye Meadow](assets/screenshots/136-bullseye-meadow.png)](games/136-bullseye-meadow/) **136 · Bullseye Meadow** | [![Tavern Darts](assets/screenshots/137-tavern-darts.png)](games/137-tavern-darts/) **137 · Tavern Darts** | [![Windmill Greens](assets/screenshots/138-windmill-greens.png)](games/138-windmill-greens/) **138 · Windmill Greens** |
 | [![Powder Slalom](assets/screenshots/139-powder-slalom.png)](games/139-powder-slalom/) **139 · Powder Slalom** | [![Wave Rider](assets/screenshots/140-wave-rider.png)](games/140-wave-rider/) **140 · Wave Rider** | [![Willow Pond Fishing](assets/screenshots/141-willow-pond-fishing.png)](games/141-willow-pond-fishing/) **141 · Willow Pond Fishing** |
+| [![Gully Cricket](assets/screenshots/142-gully-cricket.png)](games/142-gully-cricket/) **142 · Gully Cricket** | [![Shuttle Court](assets/screenshots/143-shuttle-court.png)](games/143-shuttle-court/) **143 · Shuttle Court** | [![River Regatta](assets/screenshots/144-river-regatta.png)](games/144-river-regatta/) **144 · River Regatta** |
+| [![Cave Copter](assets/screenshots/145-cave-copter.png)](games/145-cave-copter/) **145 · Cave Copter** | [![Balloon Fiesta](assets/screenshots/146-balloon-fiesta.png)](games/146-balloon-fiesta/) **146 · Balloon Fiesta** | [![Anthill Trails](assets/screenshots/147-anthill-trails.png)](games/147-anthill-trails/) **147 · Anthill Trails** |
+| [![Brigade Heroes](assets/screenshots/148-brigade-heroes.png)](games/148-brigade-heroes/) **148 · Brigade Heroes** | [![Green Acre](assets/screenshots/149-green-acre.png)](games/149-green-acre/) **149 · Green Acre** | [![Star Prospector](assets/screenshots/150-star-prospector.png)](games/150-star-prospector/) **150 · Star Prospector** |
 
 ---
 
@@ -205,6 +208,15 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 139 | [**Powder Slalom**](games/139-powder-slalom/) | ⭐⭐ | Downhill skiing | Levels, stars, saved progress | ✅ |
 | 140 | [**Wave Rider**](games/140-wave-rider/) | ⭐⭐⭐ | Surfing | Levels, stars, saved progress | ✅ |
 | 141 | [**Willow Pond Fishing**](games/141-willow-pond-fishing/) | ⭐⭐ | Fishing | Levels, stars, saved progress | ✅ |
+| 142 | [**Gully Cricket**](games/142-gully-cricket/) | ⭐⭐⭐ | Street cricket | Levels, stars, saved progress | ✅ |
+| 143 | [**Shuttle Court**](games/143-shuttle-court/) | ⭐⭐⭐ | Badminton | Levels, stars, saved progress | ✅ |
+| 144 | [**River Regatta**](games/144-river-regatta/) | ⭐⭐ | Boat race | Levels, stars, saved progress | ✅ |
+| 145 | [**Cave Copter**](games/145-cave-copter/) | ⭐⭐ | Helicopter cave flyer | Levels, stars, saved progress | ✅ |
+| 146 | [**Balloon Fiesta**](games/146-balloon-fiesta/) | ⭐⭐ | Balloon-popping puzzle | Levels, stars, saved progress | ✅ |
+| 147 | [**Anthill Trails**](games/147-anthill-trails/) | ⭐⭐ | Ant colony management | Levels, stars, saved progress | ✅ |
+| 148 | [**Brigade Heroes**](games/148-brigade-heroes/) | ⭐⭐⭐ | Fire rescue | Levels, stars, saved progress | ✅ |
+| 149 | [**Green Acre**](games/149-green-acre/) | ⭐⭐ | Farm management | Levels, stars, saved progress | ✅ |
+| 150 | [**Star Prospector**](games/150-star-prospector/) | ⭐⭐⭐ | Space mining | Levels, stars, saved progress | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -660,6 +672,33 @@ Surfing. [Guide →](games/140-wave-rider/README.md)
 ### 141 · Willow Pond Fishing
 Fishing. [Guide →](games/141-willow-pond-fishing/README.md)
 
+### 142 · Gully Cricket
+Street cricket. [Guide →](games/142-gully-cricket/README.md)
+
+### 143 · Shuttle Court
+Badminton. [Guide →](games/143-shuttle-court/README.md)
+
+### 144 · River Regatta
+Boat race. [Guide →](games/144-river-regatta/README.md)
+
+### 145 · Cave Copter
+Helicopter cave flyer. [Guide →](games/145-cave-copter/README.md)
+
+### 146 · Balloon Fiesta
+Balloon-popping puzzle. [Guide →](games/146-balloon-fiesta/README.md)
+
+### 147 · Anthill Trails
+Ant colony management. [Guide →](games/147-anthill-trails/README.md)
+
+### 148 · Brigade Heroes
+Fire rescue. [Guide →](games/148-brigade-heroes/README.md)
+
+### 149 · Green Acre
+Farm management. [Guide →](games/149-green-acre/README.md)
+
+### 150 · Star Prospector
+Space mining. [Guide →](games/150-star-prospector/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -696,7 +735,7 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 19 Mancala: minimax on a circular board
 - [x] 20 Lantern Keys: a rhythm game with songs written as text
 
-**Stage 4: Arcade action** *(in progress)*
+**Stage 4: Arcade action** ✅
 - [x] 21 Kite Drift: gravity, circle-vs-rectangle collision, fair random gates, parallax
 - [x] 22 Maze Serpent: cells as numbers in a `Set`, wrap-around, a turn queue, breadth-first search
 - [x] 23 Marble Descent: landing on moving ledges, fair level generation, weighted random choices
@@ -818,6 +857,15 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 139 Powder Slalom: downhill skiing
 - [x] 140 Wave Rider: surfing
 - [x] 141 Willow Pond Fishing: fishing
+- [x] 142 Gully Cricket: street cricket
+- [x] 143 Shuttle Court: badminton
+- [x] 144 River Regatta: boat race
+- [x] 145 Cave Copter: helicopter cave flyer
+- [x] 146 Balloon Fiesta: balloon-popping puzzle
+- [x] 147 Anthill Trails: ant colony management
+- [x] 148 Brigade Heroes: fire rescue
+- [x] 149 Green Acre: farm management
+- [x] 150 Star Prospector: space mining
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -868,7 +916,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 141-willow-pond-fishing/   same four files each
+│   ├── 06-rock-paper-scissors/ … 150-star-prospector/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -1039,9 +1087,17 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 139 Powder Slalom
 - [x] 140 Wave Rider
 - [x] 141 Willow Pond Fishing
-- [ ] Rest of Stage 4
+- [x] 142 Gully Cricket
+- [x] 143 Shuttle Court
+- [x] 144 River Regatta
+- [x] 145 Cave Copter
+- [x] 146 Balloon Fiesta
+- [x] 147 Anthill Trails
+- [x] 148 Brigade Heroes
+- [x] 149 Green Acre
+- [x] 150 Star Prospector
 
-**141 games complete.** Games 06–141 have levels, stars and saved progress. `npm test` passes 8031 checks in Chrome (games 32–141 have not yet been run in Firefox).
+**150 games complete.** Games 06–150 have levels, stars and saved progress. `npm test` passes 8535 checks in Chrome (games 32–150 have not yet been run in Firefox).
 
 ## 📄 License
 
