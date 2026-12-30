@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gadget Garage: bolt wheels, rockets and balloons onto a grid, then drive your contraption to the flag. 10 levels. Game 68 of My Game Collection.">
+  <meta name="theme-color" content="#3d405b">
+  <title>Gadget Garage · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-state="menu">
+  <!-- ===== Bar above the game ===== -->
+  <header id="hud">
+    <div id="hud-level"></div>
+    <div class="hud-item" id="hud-0"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-1"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-2"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-3"><span></span><strong></strong></div>
+    <button class="icon-btn sound-btn" type="button" title="Sound (M)" aria-label="Sound">🔊</button>
+    <button id="pause-btn" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause">❚❚</button>
+  </header>
+
+  <!-- ===== The game is drawn here ===== -->
+  <main><canvas id="game" aria-label="Workshop and driving game. Arrows and Space place parts on the grid, G starts; left and right drive, Space fires rockets, down pops a balloon."></canvas></main>
+
+  <!-- ===== Touch buttons (shown on touch screens) ===== -->
+  <div id="touch"><div><button class="touch-btn" type="button" data-control="left" aria-label="Drive left">◀</button><button class="touch-btn" type="button" data-control="right" aria-label="Drive right">▶</button></div><div><button class="touch-btn" type="button" data-control="down" aria-label="Pop a balloon">POP</button><button class="touch-btn" type="button" data-control="fire" aria-label="Fire rockets">🚀</button></div></div>
+
+  <!-- ===== Main menu ===== -->
+  <section id="screen-menu" class="screen active">
+    <div class="card">
+      <button class="icon-btn sound-btn" type="button" title="Sound (M)" aria-label="Sound">🔊</button>
+      <p class="kicker">Game 68 · My Game Collection</p>
+      <h1>Gadget Garage</h1>
+      <p>Bolt wheels, rockets and balloons together. Then find out if it drives.</p>
+      <p id="total-stars">0 / 30 ★</p>
+      <button id="play-btn" class="btn primary" type="button" data-focus>Play</button>
+      <button id="levels-btn" class="btn" type="button">Levels</button>
+      <div class="help"><b>Workshop:</b> tap a part, tap a square · or <kbd>1</kbd>–<kbd>7</kbd>, arrows and <kbd>Space</kbd> · <kbd>X</kbd> remove · <kbd>H</kbd> hint · <kbd>G</kbd> go<br><b>Driving:</b> <kbd>←</kbd><kbd>→</kbd> drive and lean · <kbd>Space</kbd> rocket · <kbd>↓</kbd> pop a balloon · <kbd>E</kbd> rebuild<br><kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>Esc</kbd> back · <kbd>M</kbd> sound</div>
+    </div>
+  </section>
+
+  <!-- ===== Level select ===== -->
+  <section id="screen-levels" class="screen">
+    <div class="card wide">
+      <h2>Levels</h2>
+      <div id="level-grid" class="level-grid"></div>
+      <button id="levels-back" class="btn" type="button">Menu</button>
+    </div>
+  </section>
+
+  <!-- ===== Level intro ===== -->
+  <section id="screen-intro" class="screen">
+    <div class="card">
+      <p id="intro-number" class="kicker"></p>
+      <h2 id="intro-title"></h2>
+      <p id="intro-text"></p>
+      <ul id="intro-stars"></ul>
+      <button id="intro-start" class="btn primary" type="button" data-focus>Start</button>
+      <button id="intro-back" class="btn" type="button">Levels</button>
+    </div>
+  </section>
+
+  <!-- ===== Pause ===== -->
+  <section id="screen-paused" class="screen">
+    <div class="card">
+      <h2>Paused</h2>
+      <button id="resume-btn" class="btn primary" type="button" data-focus>Resume</button>
+      <button id="restart-btn" class="btn" type="button">Restart</button>
+      <button id="quit-btn" class="btn" type="button">Quit</button>
+    </div>
+  </section>
+
+  <!-- ===== Result ===== -->
+  <section id="screen-result" class="screen">
+    <div class="card">
+      <h2 id="result-title"></h2>
+      <p id="result-reason"></p>
+      <div id="result-stars" role="img"></div>
+      <p id="result-score"></p>
+      <p id="result-record" class="hidden">★ New best score! ★</p>
+      <button id="next-btn" class="btn primary" type="button" data-focus>Next level</button>
+      <button id="retry-btn" class="btn" type="button" data-focus>Play again</button>
+      <button id="result-back" class="btn" type="button">Back</button>
+    </div>
+  </section>
+
+  <script src="game.js"></script>
+</body>
+</html>

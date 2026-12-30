@@ -30,7 +30,10 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Little Fair](assets/screenshots/52-little-fair.png)](games/52-little-fair/) **52 · Little Fair** | [![Tiny Builders](assets/screenshots/53-tiny-builders.png)](games/53-tiny-builders/) **53 · Tiny Builders** | [![Garage Encore](assets/screenshots/54-garage-encore.png)](games/54-garage-encore/) **54 · Garage Encore** |
 | [![Duckling Parade](assets/screenshots/55-duckling-parade.png)](games/55-duckling-parade/) **55 · Duckling Parade** | [![Pocket Sprout](assets/screenshots/56-pocket-sprout.png)](games/56-pocket-sprout/) **56 · Pocket Sprout** | [![Cellar Explorer](assets/screenshots/57-cellar-explorer.png)](games/57-cellar-explorer/) **57 · Cellar Explorer** |
 | [![Meadow Leaper](assets/screenshots/58-meadow-leaper.png)](games/58-meadow-leaper/) **58 · Meadow Leaper** | [![Frost Tumble](assets/screenshots/59-frost-tumble.png)](games/59-frost-tumble/) **59 · Frost Tumble** | [![Jewel Delver](assets/screenshots/60-jewel-delver.png)](games/60-jewel-delver/) **60 · Jewel Delver** |
-| [![Goldvein Mine](assets/screenshots/61-goldvein-mine.png)](games/61-goldvein-mine/) **61 · Goldvein Mine** |  |  |
+| [![Goldvein Mine](assets/screenshots/61-goldvein-mine.png)](games/61-goldvein-mine/) **61 · Goldvein Mine** | [![Comet Pinball](assets/screenshots/62-comet-pinball.png)](games/62-comet-pinball/) **62 · Comet Pinball** | [![Tilt Orb](assets/screenshots/63-tilt-orb.png)](games/63-tilt-orb/) **63 · Tilt Orb** |
+| [![Ridge Rover](assets/screenshots/64-ridge-rover.png)](games/64-ridge-rover/) **64 · Ridge Rover** | [![Parking School](assets/screenshots/65-parking-school.png)](games/65-parking-school/) **65 · Parking School** | [![Snip & Snack](assets/screenshots/66-snip-and-snack.png)](games/66-snip-and-snack/) **66 · Snip & Snack** |
+| [![Thirsty Garden](assets/screenshots/67-thirsty-garden.png)](games/67-thirsty-garden/) **67 · Thirsty Garden** | [![Gadget Garage](assets/screenshots/68-gadget-garage.png)](games/68-gadget-garage/) **68 · Gadget Garage** | [![Ruin Sprinter](assets/screenshots/69-ruin-sprinter.png)](games/69-ruin-sprinter/) **69 · Ruin Sprinter** |
+| [![Tramline Dash](assets/screenshots/70-tramline-dash.png)](games/70-tramline-dash/) **70 · Tramline Dash** | [![Iron Sparrow](assets/screenshots/71-iron-sparrow.png)](games/71-iron-sparrow/) **71 · Iron Sparrow** |  |
 
 ---
 
@@ -99,6 +102,16 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 59 | [**Frost Tumble**](games/59-frost-tumble/) | ⭐⭐⭐ | Snowball platformer | Levels, stars, saved progress | ✅ |
 | 60 | [**Jewel Delver**](games/60-jewel-delver/) | ⭐⭐⭐ | Cave puzzle adventure | Levels, stars, saved progress | ✅ |
 | 61 | [**Goldvein Mine**](games/61-goldvein-mine/) | ⭐⭐ | Claw gold grabber | Levels, stars, saved progress | ✅ |
+| 62 | [**Comet Pinball**](games/62-comet-pinball/) | ⭐⭐⭐ | Pinball | Levels, stars, saved progress | ✅ |
+| 63 | [**Tilt Orb**](games/63-tilt-orb/) | ⭐⭐ | Rolling-ball maze | Levels, stars, saved progress | ✅ |
+| 64 | [**Ridge Rover**](games/64-ridge-rover/) | ⭐⭐⭐ | Hill-climb driving | Levels, stars, saved progress | ✅ |
+| 65 | [**Parking School**](games/65-parking-school/) | ⭐⭐ | Driving skill test | Levels, stars, saved progress | ✅ |
+| 66 | [**Snip & Snack**](games/66-snip-and-snack/) | ⭐⭐⭐ | Rope-cutting puzzle | Levels, stars, saved progress | ✅ |
+| 67 | [**Thirsty Garden**](games/67-thirsty-garden/) | ⭐⭐ | Water-flow puzzle | Levels, stars, saved progress | ✅ |
+| 68 | [**Gadget Garage**](games/68-gadget-garage/) | ⭐⭐⭐ | Vehicle-building physics puzzle | Levels, stars, saved progress | ✅ |
+| 69 | [**Ruin Sprinter**](games/69-ruin-sprinter/) | ⭐⭐⭐ | Pseudo-3D endless runner | Levels, stars, saved progress | ✅ |
+| 70 | [**Tramline Dash**](games/70-tramline-dash/) | ⭐⭐⭐ | Three-lane city runner | Levels, stars, saved progress | ✅ |
+| 71 | [**Iron Sparrow**](games/71-iron-sparrow/) | ⭐⭐⭐ | Run-and-gun | Levels, stars, saved progress | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -314,6 +327,36 @@ Cave puzzle adventure. [Guide →](games/60-jewel-delver/README.md)
 ### 61 · Goldvein Mine
 Claw gold grabber. [Guide →](games/61-goldvein-mine/README.md)
 
+### 62 · Comet Pinball
+Pinball. [Guide →](games/62-comet-pinball/README.md)
+
+### 63 · Tilt Orb
+Rolling-ball maze. [Guide →](games/63-tilt-orb/README.md)
+
+### 64 · Ridge Rover
+Hill-climb driving. [Guide →](games/64-ridge-rover/README.md)
+
+### 65 · Parking School
+Driving skill test. [Guide →](games/65-parking-school/README.md)
+
+### 66 · Snip & Snack
+Rope-cutting puzzle. [Guide →](games/66-snip-and-snack/README.md)
+
+### 67 · Thirsty Garden
+Water-flow puzzle. [Guide →](games/67-thirsty-garden/README.md)
+
+### 68 · Gadget Garage
+Vehicle-building physics puzzle. [Guide →](games/68-gadget-garage/README.md)
+
+### 69 · Ruin Sprinter
+Pseudo-3D endless runner. [Guide →](games/69-ruin-sprinter/README.md)
+
+### 70 · Tramline Dash
+Three-lane city runner. [Guide →](games/70-tramline-dash/README.md)
+
+### 71 · Iron Sparrow
+Run-and-gun. [Guide →](games/71-iron-sparrow/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -392,6 +435,16 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 59 Frost Tumble: snowball platformer
 - [x] 60 Jewel Delver: cave puzzle adventure
 - [x] 61 Goldvein Mine: claw gold grabber
+- [x] 62 Comet Pinball: pinball
+- [x] 63 Tilt Orb: rolling-ball maze
+- [x] 64 Ridge Rover: hill-climb driving
+- [x] 65 Parking School: driving skill test
+- [x] 66 Snip & Snack: rope-cutting puzzle
+- [x] 67 Thirsty Garden: water-flow puzzle
+- [x] 68 Gadget Garage: vehicle-building physics puzzle
+- [x] 69 Ruin Sprinter: pseudo-3d endless runner
+- [x] 70 Tramline Dash: three-lane city runner
+- [x] 71 Iron Sparrow: run-and-gun
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -442,7 +495,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 61-goldvein-mine/   same four files each
+│   ├── 06-rock-paper-scissors/ … 71-iron-sparrow/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -533,9 +586,19 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 59 Frost Tumble
 - [x] 60 Jewel Delver
 - [x] 61 Goldvein Mine
+- [x] 62 Comet Pinball
+- [x] 63 Tilt Orb
+- [x] 64 Ridge Rover
+- [x] 65 Parking School
+- [x] 66 Snip & Snack
+- [x] 67 Thirsty Garden
+- [x] 68 Gadget Garage
+- [x] 69 Ruin Sprinter
+- [x] 70 Tramline Dash
+- [x] 71 Iron Sparrow
 - [ ] Rest of Stage 4
 
-**61 games complete.** Games 06–61 have levels, stars and saved progress. `npm test` passes 3419 checks in Chrome (games 32–61 have not yet been run in Firefox).
+**71 games complete.** Games 06–71 have levels, stars and saved progress. `npm test` passes 3973 checks in Chrome (games 32–71 have not yet been run in Firefox).
 
 ## 📄 License
 
