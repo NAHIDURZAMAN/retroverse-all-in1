@@ -23,7 +23,10 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Pip’s Crossing](assets/screenshots/31-pips-crossing.png)](games/31-pips-crossing/) **31 · Pip’s Crossing** | [![Gemfall Foundry](assets/screenshots/32-gemfall-foundry.png)](games/32-gemfall-foundry/) **32 · Gemfall Foundry** | [![Skyline Stacker](assets/screenshots/33-skyline-stacker.png)](games/33-skyline-stacker/) **33 · Skyline Stacker** |
 | [![Orchard Gems](assets/screenshots/34-orchard-gems.png)](games/34-orchard-gems/) **34 · Orchard Gems** | [![Big Top Dash](assets/screenshots/35-big-top-dash.png)](games/35-big-top-dash/) **35 · Big Top Dash** | [![Reef Riser](assets/screenshots/36-reef-riser.png)](games/36-reef-riser/) **36 · Reef Riser** |
 | [![Lamplight Solitaire](assets/screenshots/37-lamplight-solitaire.png)](games/37-lamplight-solitaire/) **37 · Lamplight Solitaire** | [![Silkweaver](assets/screenshots/38-silkweaver.png)](games/38-silkweaver/) **38 · Silkweaver** | [![Harbor FreeCell](assets/screenshots/39-harbor-freecell.png)](games/39-harbor-freecell/) **39 · Harbor FreeCell** |
-| [![Teahouse Checkers](assets/screenshots/40-teahouse-checkers.png)](games/40-teahouse-checkers/) **40 · Teahouse Checkers** | [![Bubble Bakery](assets/screenshots/41-bubble-bakery.png)](games/41-bubble-bakery/) **41 · Bubble Bakery** |  |
+| [![Teahouse Checkers](assets/screenshots/40-teahouse-checkers.png)](games/40-teahouse-checkers/) **40 · Teahouse Checkers** | [![Bubble Bakery](assets/screenshots/41-bubble-bakery.png)](games/41-bubble-bakery/) **41 · Bubble Bakery** | [![Lantern Maze](assets/screenshots/42-lantern-maze.png)](games/42-lantern-maze/) **42 · Lantern Maze** |
+| [![Quarry Blasters](assets/screenshots/43-quarry-blasters.png)](games/43-quarry-blasters/) **43 · Quarry Blasters** | [![River Pearls](assets/screenshots/44-river-pearls.png)](games/44-river-pearls/) **44 · River Pearls** | [![Clubhouse Pool](assets/screenshots/45-clubhouse-pool.png)](games/45-clubhouse-pool/) **45 · Clubhouse Pool** |
+| [![Moonlight Bowling](assets/screenshots/46-moonlight-bowling.png)](games/46-moonlight-bowling/) **46 · Moonlight Bowling** | [![Market Slicer](assets/screenshots/47-market-slicer.png)](games/47-market-slicer/) **47 · Market Slicer** | [![Rocket Postman](assets/screenshots/48-rocket-postman.png)](games/48-rocket-postman/) **48 · Rocket Postman** |
+| [![Royal Courtyard](assets/screenshots/49-royal-courtyard.png)](games/49-royal-courtyard/) **49 · Royal Courtyard** | [![Catapult Castaways](assets/screenshots/50-catapult-castaways.png)](games/50-catapult-castaways/) **50 · Catapult Castaways** | [![Bouncy Burrow](assets/screenshots/51-bouncy-burrow.png)](games/51-bouncy-burrow/) **51 · Bouncy Burrow** |
 
 ---
 
@@ -72,6 +75,16 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 39 | [**Harbor FreeCell**](games/39-harbor-freecell/) | ⭐⭐⭐ | FreeCell | Levels, stars, saved progress | ✅ |
 | 40 | [**Teahouse Checkers**](games/40-teahouse-checkers/) | ⭐⭐⭐ | Checkers with AI | Levels, stars, saved progress | ✅ |
 | 41 | [**Bubble Bakery**](games/41-bubble-bakery/) | ⭐⭐ | Bubble shooter | Levels, stars, saved progress | ✅ |
+| 42 | [**Lantern Maze**](games/42-lantern-maze/) | ⭐⭐ | Maze chase with four chasers | Levels, stars, saved progress | ✅ |
+| 43 | [**Quarry Blasters**](games/43-quarry-blasters/) | ⭐⭐⭐ | Grid bomber | Levels, stars, saved progress | ✅ |
+| 44 | [**River Pearls**](games/44-river-pearls/) | ⭐⭐⭐ | Marble chain shooter | Levels, stars, saved progress | ✅ |
+| 45 | [**Clubhouse Pool**](games/45-clubhouse-pool/) | ⭐⭐⭐ | Billiards with AI | Levels, stars, saved progress | ✅ |
+| 46 | [**Moonlight Bowling**](games/46-moonlight-bowling/) | ⭐⭐ | Ten-pin bowling | Levels, stars, saved progress | ✅ |
+| 47 | [**Market Slicer**](games/47-market-slicer/) | ⭐⭐ | Swipe slicing arcade | Levels, stars, saved progress | ✅ |
+| 48 | [**Rocket Postman**](games/48-rocket-postman/) | ⭐⭐ | Jetpack runner | Levels, stars, saved progress | ✅ |
+| 49 | [**Royal Courtyard**](games/49-royal-courtyard/) | ⭐⭐⭐ | Chess with AI | Levels, stars, saved progress | ✅ |
+| 50 | [**Catapult Castaways**](games/50-catapult-castaways/) | ⭐⭐⭐ | Slingshot physics puzzle | Levels, stars, saved progress | ✅ |
+| 51 | [**Bouncy Burrow**](games/51-bouncy-burrow/) | ⭐⭐ | Bouncing-ball platformer | Levels, stars, saved progress | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -227,6 +240,36 @@ Checkers with AI. [Guide →](games/40-teahouse-checkers/README.md)
 ### 41 · Bubble Bakery
 Bubble shooter. [Guide →](games/41-bubble-bakery/README.md)
 
+### 42 · Lantern Maze
+Maze chase with four chasers. [Guide →](games/42-lantern-maze/README.md)
+
+### 43 · Quarry Blasters
+Grid bomber. [Guide →](games/43-quarry-blasters/README.md)
+
+### 44 · River Pearls
+Marble chain shooter. [Guide →](games/44-river-pearls/README.md)
+
+### 45 · Clubhouse Pool
+Billiards with AI. [Guide →](games/45-clubhouse-pool/README.md)
+
+### 46 · Moonlight Bowling
+Ten-pin bowling. [Guide →](games/46-moonlight-bowling/README.md)
+
+### 47 · Market Slicer
+Swipe slicing arcade. [Guide →](games/47-market-slicer/README.md)
+
+### 48 · Rocket Postman
+Jetpack runner. [Guide →](games/48-rocket-postman/README.md)
+
+### 49 · Royal Courtyard
+Chess with AI. [Guide →](games/49-royal-courtyard/README.md)
+
+### 50 · Catapult Castaways
+Slingshot physics puzzle. [Guide →](games/50-catapult-castaways/README.md)
+
+### 51 · Bouncy Burrow
+Bouncing-ball platformer. [Guide →](games/51-bouncy-burrow/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -285,6 +328,16 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 39 Harbor FreeCell: freecell
 - [x] 40 Teahouse Checkers: checkers with ai
 - [x] 41 Bubble Bakery: bubble shooter
+- [x] 42 Lantern Maze: maze chase with four chasers
+- [x] 43 Quarry Blasters: grid bomber
+- [x] 44 River Pearls: marble chain shooter
+- [x] 45 Clubhouse Pool: billiards with ai
+- [x] 46 Moonlight Bowling: ten-pin bowling
+- [x] 47 Market Slicer: swipe slicing arcade
+- [x] 48 Rocket Postman: jetpack runner
+- [x] 49 Royal Courtyard: chess with ai
+- [x] 50 Catapult Castaways: slingshot physics puzzle
+- [x] 51 Bouncy Burrow: bouncing-ball platformer
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -335,7 +388,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 41-bubble-bakery/   same four files each
+│   ├── 06-rock-paper-scissors/ … 51-bouncy-burrow/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -406,9 +459,19 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 39 Harbor FreeCell
 - [x] 40 Teahouse Checkers
 - [x] 41 Bubble Bakery
+- [x] 42 Lantern Maze
+- [x] 43 Quarry Blasters
+- [x] 44 River Pearls
+- [x] 45 Clubhouse Pool
+- [x] 46 Moonlight Bowling
+- [x] 47 Market Slicer
+- [x] 48 Rocket Postman
+- [x] 49 Royal Courtyard
+- [x] 50 Catapult Castaways
+- [x] 51 Bouncy Burrow
 - [ ] Rest of Stage 4
 
-**41 games complete.** Games 06–41 have levels, stars and saved progress. `npm test` passes 2365 checks in Chrome (games 32–41 have not yet been run in Firefox).
+**51 games complete.** Games 06–51 have levels, stars and saved progress. `npm test` passes 2916 checks in Chrome (games 32–51 have not yet been run in Firefox).
 
 ## 📄 License
 
