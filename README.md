@@ -50,7 +50,10 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Firefly Switch](assets/screenshots/112-firefly-switch.png)](games/112-firefly-switch/) **112 · Firefly Switch** | [![Mosaic Clues](assets/screenshots/113-mosaic-clues.png)](games/113-mosaic-clues/) **113 · Mosaic Clues** | [![Sum Gardens](assets/screenshots/114-sum-gardens.png)](games/114-sum-gardens/) **114 · Sum Gardens** |
 | [![Lantern Loops](assets/screenshots/115-lantern-loops.png)](games/115-lantern-loops/) **115 · Lantern Loops** | [![Ribbon Link](assets/screenshots/116-ribbon-link.png)](games/116-ribbon-link/) **116 · Ribbon Link** | [![Pipe Works](assets/screenshots/117-pipe-works.png)](games/117-pipe-works/) **117 · Pipe Works** |
 | [![Prism Paths](assets/screenshots/118-prism-paths.png)](games/118-prism-paths/) **118 · Prism Paths** | [![Patchwork Jigsaw](assets/screenshots/119-patchwork-jigsaw.png)](games/119-patchwork-jigsaw/) **119 · Patchwork Jigsaw** | [![Letter Loom](assets/screenshots/120-letter-loom.png)](games/120-letter-loom/) **120 · Letter Loom** |
-| [![Morning Crossword](assets/screenshots/121-morning-crossword.png)](games/121-morning-crossword/) **121 · Morning Crossword** |  |  |
+| [![Morning Crossword](assets/screenshots/121-morning-crossword.png)](games/121-morning-crossword/) **121 · Morning Crossword** | [![Keyboard Knights](assets/screenshots/122-keyboard-knights.png)](games/122-keyboard-knights/) **122 · Keyboard Knights** | [![Number Rockets](assets/screenshots/123-number-rockets.png)](games/123-number-rockets/) **123 · Number Rockets** |
+| [![Echo Chimes](assets/screenshots/124-echo-chimes.png)](games/124-echo-chimes/) **124 · Echo Chimes** | [![Quick Spark](assets/screenshots/125-quick-spark.png)](games/125-quick-spark/) **125 · Quick Spark** | [![Crater Lander](assets/screenshots/126-crater-lander.png)](games/126-crater-lander/) **126 · Crater Lander** |
+| [![Rock Drifter](assets/screenshots/127-rock-drifter.png)](games/127-rock-drifter/) **127 · Rock Drifter** | [![Sky Shield](assets/screenshots/128-sky-shield.png)](games/128-sky-shield/) **128 · Sky Shield** | [![Beetle Bramble](assets/screenshots/129-beetle-bramble.png)](games/129-beetle-bramble/) **129 · Beetle Bramble** |
+| [![Mole Miner](assets/screenshots/130-mole-miner.png)](games/130-mole-miner/) **130 · Mole Miner** | [![Penguin Push](assets/screenshots/131-penguin-push.png)](games/131-penguin-push/) **131 · Penguin Push** |  |
 
 ---
 
@@ -179,6 +182,16 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 119 | [**Patchwork Jigsaw**](games/119-patchwork-jigsaw/) | ⭐⭐ | Jigsaw puzzle | Levels, stars, saved progress | ✅ |
 | 120 | [**Letter Loom**](games/120-letter-loom/) | ⭐⭐ | Anagram word game | Levels, stars, saved progress | ✅ |
 | 121 | [**Morning Crossword**](games/121-morning-crossword/) | ⭐⭐ | Crossword | Levels, stars, saved progress | ✅ |
+| 122 | [**Keyboard Knights**](games/122-keyboard-knights/) | ⭐⭐ | Typing defense | Levels, stars, saved progress | ✅ |
+| 123 | [**Number Rockets**](games/123-number-rockets/) | ⭐ | Maths blaster | Levels, stars, saved progress | ✅ |
+| 124 | [**Echo Chimes**](games/124-echo-chimes/) | ⭐ | Sequence memory | Levels, stars, saved progress | ✅ |
+| 125 | [**Quick Spark**](games/125-quick-spark/) | ⭐ | Reaction tests | Levels, stars, saved progress | ✅ |
+| 126 | [**Crater Lander**](games/126-crater-lander/) | ⭐⭐ | Lunar lander | Levels, stars, saved progress | ✅ |
+| 127 | [**Rock Drifter**](games/127-rock-drifter/) | ⭐⭐⭐ | Asteroid field shooter | Levels, stars, saved progress | ✅ |
+| 128 | [**Sky Shield**](games/128-sky-shield/) | ⭐⭐ | Meteor defense | Levels, stars, saved progress | ✅ |
+| 129 | [**Beetle Bramble**](games/129-beetle-bramble/) | ⭐⭐ | Segmented-crawler shooter | Levels, stars, saved progress | ✅ |
+| 130 | [**Mole Miner**](games/130-mole-miner/) | ⭐⭐ | Digging arcade | Levels, stars, saved progress | ✅ |
+| 131 | [**Penguin Push**](games/131-penguin-push/) | ⭐⭐ | Ice-block arcade | Levels, stars, saved progress | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -574,6 +587,36 @@ Anagram word game. [Guide →](games/120-letter-loom/README.md)
 ### 121 · Morning Crossword
 Crossword. [Guide →](games/121-morning-crossword/README.md)
 
+### 122 · Keyboard Knights
+Typing defense. [Guide →](games/122-keyboard-knights/README.md)
+
+### 123 · Number Rockets
+Maths blaster. [Guide →](games/123-number-rockets/README.md)
+
+### 124 · Echo Chimes
+Sequence memory. [Guide →](games/124-echo-chimes/README.md)
+
+### 125 · Quick Spark
+Reaction tests. [Guide →](games/125-quick-spark/README.md)
+
+### 126 · Crater Lander
+Lunar lander. [Guide →](games/126-crater-lander/README.md)
+
+### 127 · Rock Drifter
+Asteroid field shooter. [Guide →](games/127-rock-drifter/README.md)
+
+### 128 · Sky Shield
+Meteor defense. [Guide →](games/128-sky-shield/README.md)
+
+### 129 · Beetle Bramble
+Segmented-crawler shooter. [Guide →](games/129-beetle-bramble/README.md)
+
+### 130 · Mole Miner
+Digging arcade. [Guide →](games/130-mole-miner/README.md)
+
+### 131 · Penguin Push
+Ice-block arcade. [Guide →](games/131-penguin-push/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -712,6 +755,16 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 119 Patchwork Jigsaw: jigsaw puzzle
 - [x] 120 Letter Loom: anagram word game
 - [x] 121 Morning Crossword: crossword
+- [x] 122 Keyboard Knights: typing defense
+- [x] 123 Number Rockets: maths blaster
+- [x] 124 Echo Chimes: sequence memory
+- [x] 125 Quick Spark: reaction tests
+- [x] 126 Crater Lander: lunar lander
+- [x] 127 Rock Drifter: asteroid field shooter
+- [x] 128 Sky Shield: meteor defense
+- [x] 129 Beetle Bramble: segmented-crawler shooter
+- [x] 130 Mole Miner: digging arcade
+- [x] 131 Penguin Push: ice-block arcade
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -762,7 +815,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 121-morning-crossword/   same four files each
+│   ├── 06-rock-paper-scissors/ … 131-penguin-push/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -913,9 +966,19 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 119 Patchwork Jigsaw
 - [x] 120 Letter Loom
 - [x] 121 Morning Crossword
+- [x] 122 Keyboard Knights
+- [x] 123 Number Rockets
+- [x] 124 Echo Chimes
+- [x] 125 Quick Spark
+- [x] 126 Crater Lander
+- [x] 127 Rock Drifter
+- [x] 128 Sky Shield
+- [x] 129 Beetle Bramble
+- [x] 130 Mole Miner
+- [x] 131 Penguin Push
 - [ ] Rest of Stage 4
 
-**121 games complete.** Games 06–121 have levels, stars and saved progress. `npm test` passes 6926 checks in Chrome (games 32–121 have not yet been run in Firefox).
+**131 games complete.** Games 06–131 have levels, stars and saved progress. `npm test` passes 7463 checks in Chrome (games 32–131 have not yet been run in Firefox).
 
 ## 📄 License
 
