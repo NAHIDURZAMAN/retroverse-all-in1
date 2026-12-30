@@ -43,7 +43,10 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Harbor Hero](assets/screenshots/91-harbor-hero.png)](games/91-harbor-hero/) **91 · Harbor Hero** | [![Frontier Banners](assets/screenshots/92-frontier-banners.png)](games/92-frontier-banners/) **92 · Frontier Banners** | [![Castle Keepers](assets/screenshots/93-castle-keepers.png)](games/93-castle-keepers/) **93 · Castle Keepers** |
 | [![Card Citadel](assets/screenshots/94-card-citadel.png)](games/94-card-citadel/) **94 · Card Citadel** | [![Pebble Flip](assets/screenshots/95-pebble-flip.png)](games/95-pebble-flip/) **95 · Pebble Flip** | [![Five Stones](assets/screenshots/96-five-stones.png)](games/96-five-stones/) **96 · Five Stones** |
 | [![Ink Boxes](assets/screenshots/97-ink-boxes.png)](games/97-ink-boxes/) **97 · Ink Boxes** | [![Mill Masters](assets/screenshots/98-mill-masters.png)](games/98-mill-masters/) **98 · Mill Masters** | [![Sunset Backgammon](assets/screenshots/99-sunset-backgammon.png)](games/99-sunset-backgammon/) **99 · Sunset Backgammon** |
-| [![Courtyard Ludo](assets/screenshots/100-courtyard-ludo.png)](games/100-courtyard-ludo/) **100 · Courtyard Ludo** | [![Carrom Club](assets/screenshots/101-carrom-club.png)](games/101-carrom-club/) **101 · Carrom Club** |  |
+| [![Courtyard Ludo](assets/screenshots/100-courtyard-ludo.png)](games/100-courtyard-ludo/) **100 · Courtyard Ludo** | [![Carrom Club](assets/screenshots/101-carrom-club.png)](games/101-carrom-club/) **101 · Carrom Club** | [![Bamboo Dominoes](assets/screenshots/102-bamboo-dominoes.png)](games/102-bamboo-dominoes/) **102 · Bamboo Dominoes** |
+| [![Lucky Pips](assets/screenshots/103-lucky-pips.png)](games/103-lucky-pips/) **103 · Lucky Pips** | [![Velvet Hearts](assets/screenshots/104-velvet-hearts.png)](games/104-velvet-hearts/) **104 · Velvet Hearts** | [![Spade Society](assets/screenshots/105-spade-society.png)](games/105-spade-society/) **105 · Spade Society** |
+| [![Twenty-One Tides](assets/screenshots/106-twentyone-tides.png)](games/106-twentyone-tides/) **106 · Twenty-One Tides** | [![Desert Pyramids](assets/screenshots/107-desert-pyramids.png)](games/107-desert-pyramids/) **107 · Desert Pyramids** | [![Three Summits](assets/screenshots/108-three-summits.png)](games/108-three-summits/) **108 · Three Summits** |
+| [![Jade Tiles](assets/screenshots/109-jade-tiles.png)](games/109-jade-tiles/) **109 · Jade Tiles** | [![Picture Slide](assets/screenshots/110-picture-slide.png)](games/110-picture-slide/) **110 · Picture Slide** | [![Warehouse Wombat](assets/screenshots/111-warehouse-wombat.png)](games/111-warehouse-wombat/) **111 · Warehouse Wombat** |
 
 ---
 
@@ -152,6 +155,16 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 99 | [**Sunset Backgammon**](games/99-sunset-backgammon/) | ⭐⭐⭐ | Backgammon | Levels, stars, saved progress | ✅ |
 | 100 | [**Courtyard Ludo**](games/100-courtyard-ludo/) | ⭐⭐ | Ludo | Levels, stars, saved progress | ✅ |
 | 101 | [**Carrom Club**](games/101-carrom-club/) | ⭐⭐⭐ | Carrom | Levels, stars, saved progress | ✅ |
+| 102 | [**Bamboo Dominoes**](games/102-bamboo-dominoes/) | ⭐⭐ | Dominoes | Levels, stars, saved progress | ✅ |
+| 103 | [**Lucky Pips**](games/103-lucky-pips/) | ⭐⭐ | Five-dice scorecard | Levels, stars, saved progress | ✅ |
+| 104 | [**Velvet Hearts**](games/104-velvet-hearts/) | ⭐⭐⭐ | Hearts | Levels, stars, saved progress | ✅ |
+| 105 | [**Spade Society**](games/105-spade-society/) | ⭐⭐⭐ | Spades | Levels, stars, saved progress | ✅ |
+| 106 | [**Twenty-One Tides**](games/106-twentyone-tides/) | ⭐⭐ | Card-sum puzzle | Levels, stars, saved progress | ✅ |
+| 107 | [**Desert Pyramids**](games/107-desert-pyramids/) | ⭐⭐ | Pyramid solitaire | Levels, stars, saved progress | ✅ |
+| 108 | [**Three Summits**](games/108-three-summits/) | ⭐⭐ | Tri-peaks solitaire | Levels, stars, saved progress | ✅ |
+| 109 | [**Jade Tiles**](games/109-jade-tiles/) | ⭐⭐ | Tile-matching solitaire | Levels, stars, saved progress | ✅ |
+| 110 | [**Picture Slide**](games/110-picture-slide/) | ⭐ | Sliding puzzle | Levels, stars, saved progress | ✅ |
+| 111 | [**Warehouse Wombat**](games/111-warehouse-wombat/) | ⭐⭐⭐ | Crate-pushing puzzle | Levels, stars, saved progress | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -487,6 +500,36 @@ Ludo. [Guide →](games/100-courtyard-ludo/README.md)
 ### 101 · Carrom Club
 Carrom. [Guide →](games/101-carrom-club/README.md)
 
+### 102 · Bamboo Dominoes
+Dominoes. [Guide →](games/102-bamboo-dominoes/README.md)
+
+### 103 · Lucky Pips
+Five-dice scorecard. [Guide →](games/103-lucky-pips/README.md)
+
+### 104 · Velvet Hearts
+Hearts. [Guide →](games/104-velvet-hearts/README.md)
+
+### 105 · Spade Society
+Spades. [Guide →](games/105-spade-society/README.md)
+
+### 106 · Twenty-One Tides
+Card-sum puzzle. [Guide →](games/106-twentyone-tides/README.md)
+
+### 107 · Desert Pyramids
+Pyramid solitaire. [Guide →](games/107-desert-pyramids/README.md)
+
+### 108 · Three Summits
+Tri-peaks solitaire. [Guide →](games/108-three-summits/README.md)
+
+### 109 · Jade Tiles
+Tile-matching solitaire. [Guide →](games/109-jade-tiles/README.md)
+
+### 110 · Picture Slide
+Sliding puzzle. [Guide →](games/110-picture-slide/README.md)
+
+### 111 · Warehouse Wombat
+Crate-pushing puzzle. [Guide →](games/111-warehouse-wombat/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -605,6 +648,16 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 99 Sunset Backgammon: backgammon
 - [x] 100 Courtyard Ludo: ludo
 - [x] 101 Carrom Club: carrom
+- [x] 102 Bamboo Dominoes: dominoes
+- [x] 103 Lucky Pips: five-dice scorecard
+- [x] 104 Velvet Hearts: hearts
+- [x] 105 Spade Society: spades
+- [x] 106 Twenty-One Tides: card-sum puzzle
+- [x] 107 Desert Pyramids: pyramid solitaire
+- [x] 108 Three Summits: tri-peaks solitaire
+- [x] 109 Jade Tiles: tile-matching solitaire
+- [x] 110 Picture Slide: sliding puzzle
+- [x] 111 Warehouse Wombat: crate-pushing puzzle
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -655,7 +708,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 101-carrom-club/   same four files each
+│   ├── 06-rock-paper-scissors/ … 111-warehouse-wombat/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -786,9 +839,19 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 99 Sunset Backgammon
 - [x] 100 Courtyard Ludo
 - [x] 101 Carrom Club
+- [x] 102 Bamboo Dominoes
+- [x] 103 Lucky Pips
+- [x] 104 Velvet Hearts
+- [x] 105 Spade Society
+- [x] 106 Twenty-One Tides
+- [x] 107 Desert Pyramids
+- [x] 108 Three Summits
+- [x] 109 Jade Tiles
+- [x] 110 Picture Slide
+- [x] 111 Warehouse Wombat
 - [ ] Rest of Stage 4
 
-**101 games complete.** Games 06–101 have levels, stars and saved progress. `npm test` passes 5699 checks in Chrome (games 32–101 have not yet been run in Firefox).
+**111 games complete.** Games 06–111 have levels, stars and saved progress. `npm test` passes 6295 checks in Chrome (games 32–111 have not yet been run in Firefox).
 
 ## 📄 License
 
