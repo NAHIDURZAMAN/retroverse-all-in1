@@ -27,6 +27,10 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Quarry Blasters](assets/screenshots/43-quarry-blasters.png)](games/43-quarry-blasters/) **43 · Quarry Blasters** | [![River Pearls](assets/screenshots/44-river-pearls.png)](games/44-river-pearls/) **44 · River Pearls** | [![Clubhouse Pool](assets/screenshots/45-clubhouse-pool.png)](games/45-clubhouse-pool/) **45 · Clubhouse Pool** |
 | [![Moonlight Bowling](assets/screenshots/46-moonlight-bowling.png)](games/46-moonlight-bowling/) **46 · Moonlight Bowling** | [![Market Slicer](assets/screenshots/47-market-slicer.png)](games/47-market-slicer/) **47 · Market Slicer** | [![Rocket Postman](assets/screenshots/48-rocket-postman.png)](games/48-rocket-postman/) **48 · Rocket Postman** |
 | [![Royal Courtyard](assets/screenshots/49-royal-courtyard.png)](games/49-royal-courtyard/) **49 · Royal Courtyard** | [![Catapult Castaways](assets/screenshots/50-catapult-castaways.png)](games/50-catapult-castaways/) **50 · Catapult Castaways** | [![Bouncy Burrow](assets/screenshots/51-bouncy-burrow.png)](games/51-bouncy-burrow/) **51 · Bouncy Burrow** |
+| [![Little Fair](assets/screenshots/52-little-fair.png)](games/52-little-fair/) **52 · Little Fair** | [![Tiny Builders](assets/screenshots/53-tiny-builders.png)](games/53-tiny-builders/) **53 · Tiny Builders** | [![Garage Encore](assets/screenshots/54-garage-encore.png)](games/54-garage-encore/) **54 · Garage Encore** |
+| [![Duckling Parade](assets/screenshots/55-duckling-parade.png)](games/55-duckling-parade/) **55 · Duckling Parade** | [![Pocket Sprout](assets/screenshots/56-pocket-sprout.png)](games/56-pocket-sprout/) **56 · Pocket Sprout** | [![Cellar Explorer](assets/screenshots/57-cellar-explorer.png)](games/57-cellar-explorer/) **57 · Cellar Explorer** |
+| [![Meadow Leaper](assets/screenshots/58-meadow-leaper.png)](games/58-meadow-leaper/) **58 · Meadow Leaper** | [![Frost Tumble](assets/screenshots/59-frost-tumble.png)](games/59-frost-tumble/) **59 · Frost Tumble** | [![Jewel Delver](assets/screenshots/60-jewel-delver.png)](games/60-jewel-delver/) **60 · Jewel Delver** |
+| [![Goldvein Mine](assets/screenshots/61-goldvein-mine.png)](games/61-goldvein-mine/) **61 · Goldvein Mine** |  |  |
 
 ---
 
@@ -85,6 +89,16 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 49 | [**Royal Courtyard**](games/49-royal-courtyard/) | ⭐⭐⭐ | Chess with AI | Levels, stars, saved progress | ✅ |
 | 50 | [**Catapult Castaways**](games/50-catapult-castaways/) | ⭐⭐⭐ | Slingshot physics puzzle | Levels, stars, saved progress | ✅ |
 | 51 | [**Bouncy Burrow**](games/51-bouncy-burrow/) | ⭐⭐ | Bouncing-ball platformer | Levels, stars, saved progress | ✅ |
+| 52 | [**Little Fair**](games/52-little-fair/) | ⭐ | Kids’ mini-games | Levels, stars, saved progress | ✅ |
+| 53 | [**Tiny Builders**](games/53-tiny-builders/) | ⭐⭐ | Construction puzzle | Levels, stars, saved progress | ✅ |
+| 54 | [**Garage Encore**](games/54-garage-encore/) | ⭐⭐ | Rhythm guitar | Levels, stars, saved progress | ✅ |
+| 55 | [**Duckling Parade**](games/55-duckling-parade/) | ⭐⭐ | Growing-crowd runner | Levels, stars, saved progress | ✅ |
+| 56 | [**Pocket Sprout**](games/56-pocket-sprout/) | ⭐⭐ | Virtual pet | Levels, stars, saved progress | ✅ |
+| 57 | [**Cellar Explorer**](games/57-cellar-explorer/) | ⭐⭐ | Tile platformer | Levels, stars, saved progress | ✅ |
+| 58 | [**Meadow Leaper**](games/58-meadow-leaper/) | ⭐⭐⭐ | Run-and-jump platformer | Levels, stars, saved progress | ✅ |
+| 59 | [**Frost Tumble**](games/59-frost-tumble/) | ⭐⭐⭐ | Snowball platformer | Levels, stars, saved progress | ✅ |
+| 60 | [**Jewel Delver**](games/60-jewel-delver/) | ⭐⭐⭐ | Cave puzzle adventure | Levels, stars, saved progress | ✅ |
+| 61 | [**Goldvein Mine**](games/61-goldvein-mine/) | ⭐⭐ | Claw gold grabber | Levels, stars, saved progress | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -270,6 +284,36 @@ Slingshot physics puzzle. [Guide →](games/50-catapult-castaways/README.md)
 ### 51 · Bouncy Burrow
 Bouncing-ball platformer. [Guide →](games/51-bouncy-burrow/README.md)
 
+### 52 · Little Fair
+Kids’ mini-games. [Guide →](games/52-little-fair/README.md)
+
+### 53 · Tiny Builders
+Construction puzzle. [Guide →](games/53-tiny-builders/README.md)
+
+### 54 · Garage Encore
+Rhythm guitar. [Guide →](games/54-garage-encore/README.md)
+
+### 55 · Duckling Parade
+Growing-crowd runner. [Guide →](games/55-duckling-parade/README.md)
+
+### 56 · Pocket Sprout
+Virtual pet. [Guide →](games/56-pocket-sprout/README.md)
+
+### 57 · Cellar Explorer
+Tile platformer. [Guide →](games/57-cellar-explorer/README.md)
+
+### 58 · Meadow Leaper
+Run-and-jump platformer. [Guide →](games/58-meadow-leaper/README.md)
+
+### 59 · Frost Tumble
+Snowball platformer. [Guide →](games/59-frost-tumble/README.md)
+
+### 60 · Jewel Delver
+Cave puzzle adventure. [Guide →](games/60-jewel-delver/README.md)
+
+### 61 · Goldvein Mine
+Claw gold grabber. [Guide →](games/61-goldvein-mine/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -338,6 +382,16 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 49 Royal Courtyard: chess with ai
 - [x] 50 Catapult Castaways: slingshot physics puzzle
 - [x] 51 Bouncy Burrow: bouncing-ball platformer
+- [x] 52 Little Fair: kids’ mini-games
+- [x] 53 Tiny Builders: construction puzzle
+- [x] 54 Garage Encore: rhythm guitar
+- [x] 55 Duckling Parade: growing-crowd runner
+- [x] 56 Pocket Sprout: virtual pet
+- [x] 57 Cellar Explorer: tile platformer
+- [x] 58 Meadow Leaper: run-and-jump platformer
+- [x] 59 Frost Tumble: snowball platformer
+- [x] 60 Jewel Delver: cave puzzle adventure
+- [x] 61 Goldvein Mine: claw gold grabber
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -388,7 +442,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 51-bouncy-burrow/   same four files each
+│   ├── 06-rock-paper-scissors/ … 61-goldvein-mine/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -469,9 +523,19 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 49 Royal Courtyard
 - [x] 50 Catapult Castaways
 - [x] 51 Bouncy Burrow
+- [x] 52 Little Fair
+- [x] 53 Tiny Builders
+- [x] 54 Garage Encore
+- [x] 55 Duckling Parade
+- [x] 56 Pocket Sprout
+- [x] 57 Cellar Explorer
+- [x] 58 Meadow Leaper
+- [x] 59 Frost Tumble
+- [x] 60 Jewel Delver
+- [x] 61 Goldvein Mine
 - [ ] Rest of Stage 4
 
-**51 games complete.** Games 06–51 have levels, stars and saved progress. `npm test` passes 2916 checks in Chrome (games 32–51 have not yet been run in Firefox).
+**61 games complete.** Games 06–61 have levels, stars and saved progress. `npm test` passes 3419 checks in Chrome (games 32–61 have not yet been run in Firefox).
 
 ## 📄 License
 
