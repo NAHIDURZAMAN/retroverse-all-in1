@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Castle Keepers: a base builder. Lay out walls, arrow towers, spike pits, mills and mangonels, then survive the night raids. 10 levels. Game 93 of My Game Collection.">
+  <meta name="theme-color" content="#161a2e">
+  <title>Castle Keepers · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-state="menu">
+  <!-- ===== Bar above the game ===== -->
+  <header id="hud">
+    <div id="hud-level"></div>
+    <div class="hud-item" id="hud-0"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-1"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-2"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-3"><span></span><strong></strong></div>
+    <button class="icon-btn sound-btn" type="button" title="Sound (M)" aria-label="Sound">🔊</button>
+    <button id="pause-btn" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause">❚❚</button>
+  </header>
+
+  <!-- ===== The game is drawn here ===== -->
+  <main><canvas id="game" aria-label="Castle grounds. Arrows move the cursor, Space places a piece, number keys choose it, N rings the bell."></canvas></main>
+
+  <!-- ===== Touch buttons (shown on touch screens) ===== -->
+  <div id="touch"></div>
+
+  <!-- ===== Main menu ===== -->
+  <section id="screen-menu" class="screen active">
+    <div class="card">
+      <button class="icon-btn sound-btn" type="button" title="Sound (M)" aria-label="Sound">🔊</button>
+      <p class="kicker">Game 93 · My Game Collection</p>
+      <h1>Castle Keepers</h1>
+      <p>Lay out walls, towers and traps by moonlight. Then ring the bell and hold the keep.</p>
+      <p id="total-stars">0 / 30 ★</p>
+      <button id="play-btn" class="btn primary" type="button" data-focus>Play</button>
+      <button id="levels-btn" class="btn" type="button">Levels</button>
+      <div class="help"><kbd>1</kbd>–<kbd>5</kbd> choose a piece · <kbd>X</kbd> remove · <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>WASD</kbd> move · <kbd>Space</kbd> place<br><kbd>N</kbd> ring the bell · <kbd>F</kbd> fast · or use the mouse / a finger<br><kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>Esc</kbd> back · <kbd>M</kbd> sound</div>
+    </div>
+  </section>
+
+  <!-- ===== Level select ===== -->
+  <section id="screen-levels" class="screen">
+    <div class="card wide">
+      <h2>Levels</h2>
+      <div id="level-grid" class="level-grid"></div>
+      <button id="levels-back" class="btn" type="button">Menu</button>
+    </div>
+  </section>
+
+  <!-- ===== Level intro ===== -->
+  <section id="screen-intro" class="screen">
+    <div class="card">
+      <p id="intro-number" class="kicker"></p>
+      <h2 id="intro-title"></h2>
+      <p id="intro-text"></p>
+      <ul id="intro-stars"></ul>
+      <button id="intro-start" class="btn primary" type="button" data-focus>Start</button>
+      <button id="intro-back" class="btn" type="button">Levels</button>
+    </div>
+  </section>
+
+  <!-- ===== Pause ===== -->
+  <section id="screen-paused" class="screen">
+    <div class="card">
+      <h2>Paused</h2>
+      <button id="resume-btn" class="btn primary" type="button" data-focus>Resume</button>
+      <button id="restart-btn" class="btn" type="button">Restart</button>
+      <button id="quit-btn" class="btn" type="button">Quit</button>
+    </div>
+  </section>
+
+  <!-- ===== Result ===== -->
+  <section id="screen-result" class="screen">
+    <div class="card">
+      <h2 id="result-title"></h2>
+      <p id="result-reason"></p>
+      <div id="result-stars" role="img"></div>
+      <p id="result-score"></p>
+      <p id="result-record" class="hidden">★ New best score! ★</p>
+      <button id="next-btn" class="btn primary" type="button" data-focus>Next level</button>
+      <button id="retry-btn" class="btn" type="button" data-focus>Play again</button>
+      <button id="result-back" class="btn" type="button">Back</button>
+    </div>
+  </section>
+
+  <script src="game.js"></script>
+</body>
+</html>

@@ -40,7 +40,10 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Relic Warden](assets/screenshots/82-relic-warden.png)](games/82-relic-warden/) **82 · Relic Warden** | [![Village Football](assets/screenshots/83-village-football.png)](games/83-village-football/) **83 · Village Football** | [![Spot Kick Hero](assets/screenshots/84-spot-kick-hero.png)](games/84-spot-kick-hero/) **84 · Spot Kick Hero** |
 | [![Scrapyard Bikers](assets/screenshots/85-scrapyard-bikers.png)](games/85-scrapyard-bikers/) **85 · Scrapyard Bikers** | [![Dusk Drag](assets/screenshots/86-dusk-drag.png)](games/86-dusk-drag/) **86 · Dusk Drag** | [![Monsoon Rally](assets/screenshots/87-monsoon-rally.png)](games/87-monsoon-rally/) **87 · Monsoon Rally** |
 | [![City Cabbie](assets/screenshots/88-city-cabbie.png)](games/88-city-cabbie/) **88 · City Cabbie** | [![Island Errands](assets/screenshots/89-island-errands.png)](games/89-island-errands/) **89 · Island Errands** | [![Siren Chase](assets/screenshots/90-siren-chase.png)](games/90-siren-chase/) **90 · Siren Chase** |
-| [![Harbor Hero](assets/screenshots/91-harbor-hero.png)](games/91-harbor-hero/) **91 · Harbor Hero** |  |  |
+| [![Harbor Hero](assets/screenshots/91-harbor-hero.png)](games/91-harbor-hero/) **91 · Harbor Hero** | [![Frontier Banners](assets/screenshots/92-frontier-banners.png)](games/92-frontier-banners/) **92 · Frontier Banners** | [![Castle Keepers](assets/screenshots/93-castle-keepers.png)](games/93-castle-keepers/) **93 · Castle Keepers** |
+| [![Card Citadel](assets/screenshots/94-card-citadel.png)](games/94-card-citadel/) **94 · Card Citadel** | [![Pebble Flip](assets/screenshots/95-pebble-flip.png)](games/95-pebble-flip/) **95 · Pebble Flip** | [![Five Stones](assets/screenshots/96-five-stones.png)](games/96-five-stones/) **96 · Five Stones** |
+| [![Ink Boxes](assets/screenshots/97-ink-boxes.png)](games/97-ink-boxes/) **97 · Ink Boxes** | [![Mill Masters](assets/screenshots/98-mill-masters.png)](games/98-mill-masters/) **98 · Mill Masters** | [![Sunset Backgammon](assets/screenshots/99-sunset-backgammon.png)](games/99-sunset-backgammon/) **99 · Sunset Backgammon** |
+| [![Courtyard Ludo](assets/screenshots/100-courtyard-ludo.png)](games/100-courtyard-ludo/) **100 · Courtyard Ludo** | [![Carrom Club](assets/screenshots/101-carrom-club.png)](games/101-carrom-club/) **101 · Carrom Club** |  |
 
 ---
 
@@ -139,6 +142,16 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 89 | [**Island Errands**](games/89-island-errands/) | ⭐⭐ | Mini open world | Levels, stars, saved progress | ✅ |
 | 90 | [**Siren Chase**](games/90-siren-chase/) | ⭐⭐⭐ | Police pursuit | Levels, stars, saved progress | ✅ |
 | 91 | [**Harbor Hero**](games/91-harbor-hero/) | ⭐⭐⭐ | Rescue action | Levels, stars, saved progress | ✅ |
+| 92 | [**Frontier Banners**](games/92-frontier-banners/) | ⭐⭐⭐ | Real-time strategy | Levels, stars, saved progress | ✅ |
+| 93 | [**Castle Keepers**](games/93-castle-keepers/) | ⭐⭐⭐ | Base builder | Levels, stars, saved progress | ✅ |
+| 94 | [**Card Citadel**](games/94-card-citadel/) | ⭐⭐⭐ | Card-battle arena | Levels, stars, saved progress | ✅ |
+| 95 | [**Pebble Flip**](games/95-pebble-flip/) | ⭐⭐ | Reversi | Levels, stars, saved progress | ✅ |
+| 96 | [**Five Stones**](games/96-five-stones/) | ⭐⭐ | Gomoku | Levels, stars, saved progress | ✅ |
+| 97 | [**Ink Boxes**](games/97-ink-boxes/) | ⭐⭐ | Dots and boxes | Levels, stars, saved progress | ✅ |
+| 98 | [**Mill Masters**](games/98-mill-masters/) | ⭐⭐⭐ | Nine men’s morris | Levels, stars, saved progress | ✅ |
+| 99 | [**Sunset Backgammon**](games/99-sunset-backgammon/) | ⭐⭐⭐ | Backgammon | Levels, stars, saved progress | ✅ |
+| 100 | [**Courtyard Ludo**](games/100-courtyard-ludo/) | ⭐⭐ | Ludo | Levels, stars, saved progress | ✅ |
+| 101 | [**Carrom Club**](games/101-carrom-club/) | ⭐⭐⭐ | Carrom | Levels, stars, saved progress | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -444,6 +457,36 @@ Police pursuit. [Guide →](games/90-siren-chase/README.md)
 ### 91 · Harbor Hero
 Rescue action. [Guide →](games/91-harbor-hero/README.md)
 
+### 92 · Frontier Banners
+Real-time strategy. [Guide →](games/92-frontier-banners/README.md)
+
+### 93 · Castle Keepers
+Base builder. [Guide →](games/93-castle-keepers/README.md)
+
+### 94 · Card Citadel
+Card-battle arena. [Guide →](games/94-card-citadel/README.md)
+
+### 95 · Pebble Flip
+Reversi. [Guide →](games/95-pebble-flip/README.md)
+
+### 96 · Five Stones
+Gomoku. [Guide →](games/96-five-stones/README.md)
+
+### 97 · Ink Boxes
+Dots and boxes. [Guide →](games/97-ink-boxes/README.md)
+
+### 98 · Mill Masters
+Nine men’s morris. [Guide →](games/98-mill-masters/README.md)
+
+### 99 · Sunset Backgammon
+Backgammon. [Guide →](games/99-sunset-backgammon/README.md)
+
+### 100 · Courtyard Ludo
+Ludo. [Guide →](games/100-courtyard-ludo/README.md)
+
+### 101 · Carrom Club
+Carrom. [Guide →](games/101-carrom-club/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -552,6 +595,16 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 89 Island Errands: mini open world
 - [x] 90 Siren Chase: police pursuit
 - [x] 91 Harbor Hero: rescue action
+- [x] 92 Frontier Banners: real-time strategy
+- [x] 93 Castle Keepers: base builder
+- [x] 94 Card Citadel: card-battle arena
+- [x] 95 Pebble Flip: reversi
+- [x] 96 Five Stones: gomoku
+- [x] 97 Ink Boxes: dots and boxes
+- [x] 98 Mill Masters: nine men’s morris
+- [x] 99 Sunset Backgammon: backgammon
+- [x] 100 Courtyard Ludo: ludo
+- [x] 101 Carrom Club: carrom
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -602,7 +655,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 91-harbor-hero/   same four files each
+│   ├── 06-rock-paper-scissors/ … 101-carrom-club/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -723,9 +776,19 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 89 Island Errands
 - [x] 90 Siren Chase
 - [x] 91 Harbor Hero
+- [x] 92 Frontier Banners
+- [x] 93 Castle Keepers
+- [x] 94 Card Citadel
+- [x] 95 Pebble Flip
+- [x] 96 Five Stones
+- [x] 97 Ink Boxes
+- [x] 98 Mill Masters
+- [x] 99 Sunset Backgammon
+- [x] 100 Courtyard Ludo
+- [x] 101 Carrom Club
 - [ ] Rest of Stage 4
 
-**91 games complete.** Games 06–91 have levels, stars and saved progress. `npm test` passes 5099 checks in Chrome (games 32–91 have not yet been run in Firefox).
+**101 games complete.** Games 06–101 have levels, stars and saved progress. `npm test` passes 5699 checks in Chrome (games 32–101 have not yet been run in Firefox).
 
 ## 📄 License
 
