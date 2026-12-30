@@ -37,6 +37,10 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Canal Brawlers](assets/screenshots/73-canal-brawlers.png)](games/73-canal-brawlers/) **73 · Canal Brawlers** | [![Dojo Rivals](assets/screenshots/74-dojo-rivals.png)](games/74-dojo-rivals/) **74 · Dojo Rivals** | [![Silhouette Duel](assets/screenshots/75-silhouette-duel.png)](games/75-silhouette-duel/) **75 · Silhouette Duel** |
 | [![Carnival Gallery](assets/screenshots/76-carnival-gallery.png)](games/76-carnival-gallery/) **76 · Carnival Gallery** | [![Pumpkin Patrol](assets/screenshots/77-pumpkin-patrol.png)](games/77-pumpkin-patrol/) **77 · Pumpkin Patrol** | [![Hedgerow Defense](assets/screenshots/78-hedgerow-defense.png)](games/78-hedgerow-defense/) **78 · Hedgerow Defense** |
 | [![Sandglass Palace](assets/screenshots/79-sandglass-palace.png)](games/79-sandglass-palace/) **79 · Sandglass Palace** | [![Rooftop Courier](assets/screenshots/80-rooftop-courier.png)](games/80-rooftop-courier/) **80 · Rooftop Courier** | [![Museum Shadows](assets/screenshots/81-museum-shadows.png)](games/81-museum-shadows/) **81 · Museum Shadows** |
+| [![Relic Warden](assets/screenshots/82-relic-warden.png)](games/82-relic-warden/) **82 · Relic Warden** | [![Village Football](assets/screenshots/83-village-football.png)](games/83-village-football/) **83 · Village Football** | [![Spot Kick Hero](assets/screenshots/84-spot-kick-hero.png)](games/84-spot-kick-hero/) **84 · Spot Kick Hero** |
+| [![Scrapyard Bikers](assets/screenshots/85-scrapyard-bikers.png)](games/85-scrapyard-bikers/) **85 · Scrapyard Bikers** | [![Dusk Drag](assets/screenshots/86-dusk-drag.png)](games/86-dusk-drag/) **86 · Dusk Drag** | [![Monsoon Rally](assets/screenshots/87-monsoon-rally.png)](games/87-monsoon-rally/) **87 · Monsoon Rally** |
+| [![City Cabbie](assets/screenshots/88-city-cabbie.png)](games/88-city-cabbie/) **88 · City Cabbie** | [![Island Errands](assets/screenshots/89-island-errands.png)](games/89-island-errands/) **89 · Island Errands** | [![Siren Chase](assets/screenshots/90-siren-chase.png)](games/90-siren-chase/) **90 · Siren Chase** |
+| [![Harbor Hero](assets/screenshots/91-harbor-hero.png)](games/91-harbor-hero/) **91 · Harbor Hero** |  |  |
 
 ---
 
@@ -125,6 +129,16 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 79 | [**Sandglass Palace**](games/79-sandglass-palace/) | ⭐⭐⭐ | Palace platformer | Levels, stars, saved progress | ✅ |
 | 80 | [**Rooftop Courier**](games/80-rooftop-courier/) | ⭐⭐⭐ | Parkour platformer | Levels, stars, saved progress | ✅ |
 | 81 | [**Museum Shadows**](games/81-museum-shadows/) | ⭐⭐⭐ | Stealth missions | Levels, stars, saved progress | ✅ |
+| 82 | [**Relic Warden**](games/82-relic-warden/) | ⭐⭐⭐ | Action adventure | Levels, stars, saved progress | ✅ |
+| 83 | [**Village Football**](games/83-village-football/) | ⭐⭐⭐ | 5-a-side football | Levels, stars, saved progress | ✅ |
+| 84 | [**Spot Kick Hero**](games/84-spot-kick-hero/) | ⭐⭐ | Penalty shootout | Levels, stars, saved progress | ✅ |
+| 85 | [**Scrapyard Bikers**](games/85-scrapyard-bikers/) | ⭐⭐⭐ | Motorbike combat race | Levels, stars, saved progress | ✅ |
+| 86 | [**Dusk Drag**](games/86-dusk-drag/) | ⭐⭐⭐ | Arcade street racing | Levels, stars, saved progress | ✅ |
+| 87 | [**Monsoon Rally**](games/87-monsoon-rally/) | ⭐⭐⭐ | Rally stages | Levels, stars, saved progress | ✅ |
+| 88 | [**City Cabbie**](games/88-city-cabbie/) | ⭐⭐ | Open city driving | Levels, stars, saved progress | ✅ |
+| 89 | [**Island Errands**](games/89-island-errands/) | ⭐⭐ | Mini open world | Levels, stars, saved progress | ✅ |
+| 90 | [**Siren Chase**](games/90-siren-chase/) | ⭐⭐⭐ | Police pursuit | Levels, stars, saved progress | ✅ |
+| 91 | [**Harbor Hero**](games/91-harbor-hero/) | ⭐⭐⭐ | Rescue action | Levels, stars, saved progress | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -400,6 +414,36 @@ Parkour platformer. [Guide →](games/80-rooftop-courier/README.md)
 ### 81 · Museum Shadows
 Stealth missions. [Guide →](games/81-museum-shadows/README.md)
 
+### 82 · Relic Warden
+Action adventure. [Guide →](games/82-relic-warden/README.md)
+
+### 83 · Village Football
+5-a-side football. [Guide →](games/83-village-football/README.md)
+
+### 84 · Spot Kick Hero
+Penalty shootout. [Guide →](games/84-spot-kick-hero/README.md)
+
+### 85 · Scrapyard Bikers
+Motorbike combat race. [Guide →](games/85-scrapyard-bikers/README.md)
+
+### 86 · Dusk Drag
+Arcade street racing. [Guide →](games/86-dusk-drag/README.md)
+
+### 87 · Monsoon Rally
+Rally stages. [Guide →](games/87-monsoon-rally/README.md)
+
+### 88 · City Cabbie
+Open city driving. [Guide →](games/88-city-cabbie/README.md)
+
+### 89 · Island Errands
+Mini open world. [Guide →](games/89-island-errands/README.md)
+
+### 90 · Siren Chase
+Police pursuit. [Guide →](games/90-siren-chase/README.md)
+
+### 91 · Harbor Hero
+Rescue action. [Guide →](games/91-harbor-hero/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -498,6 +542,16 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 79 Sandglass Palace: palace platformer
 - [x] 80 Rooftop Courier: parkour platformer
 - [x] 81 Museum Shadows: stealth missions
+- [x] 82 Relic Warden: action adventure
+- [x] 83 Village Football: 5-a-side football
+- [x] 84 Spot Kick Hero: penalty shootout
+- [x] 85 Scrapyard Bikers: motorbike combat race
+- [x] 86 Dusk Drag: arcade street racing
+- [x] 87 Monsoon Rally: rally stages
+- [x] 88 City Cabbie: open city driving
+- [x] 89 Island Errands: mini open world
+- [x] 90 Siren Chase: police pursuit
+- [x] 91 Harbor Hero: rescue action
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -548,7 +602,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 81-museum-shadows/   same four files each
+│   ├── 06-rock-paper-scissors/ … 91-harbor-hero/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -659,9 +713,19 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 79 Sandglass Palace
 - [x] 80 Rooftop Courier
 - [x] 81 Museum Shadows
+- [x] 82 Relic Warden
+- [x] 83 Village Football
+- [x] 84 Spot Kick Hero
+- [x] 85 Scrapyard Bikers
+- [x] 86 Dusk Drag
+- [x] 87 Monsoon Rally
+- [x] 88 City Cabbie
+- [x] 89 Island Errands
+- [x] 90 Siren Chase
+- [x] 91 Harbor Hero
 - [ ] Rest of Stage 4
 
-**81 games complete.** Games 06–81 have levels, stars and saved progress. `npm test` passes 4548 checks in Chrome (games 32–81 have not yet been run in Firefox).
+**91 games complete.** Games 06–91 have levels, stars and saved progress. `npm test` passes 5099 checks in Chrome (games 32–91 have not yet been run in Firefox).
 
 ## 📄 License
 

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Siren Chase: drive the patrol car and make every runaway pull over. Top-down town pursuit, 10 levels. Game 90 of My Game Collection.">
+  <meta name="theme-color" content="#101b33">
+  <title>Siren Chase · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-state="menu">
+  <!-- ===== Bar above the game ===== -->
+  <header id="hud">
+    <div id="hud-level"></div>
+    <div class="hud-item" id="hud-0"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-1"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-2"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-3"><span></span><strong></strong></div>
+    <button class="icon-btn sound-btn" type="button" title="Sound (M)" aria-label="Sound">🔊</button>
+    <button id="pause-btn" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause">❚❚</button>
+  </header>
+
+  <!-- ===== The game is drawn here ===== -->
+  <main><canvas id="game" aria-label="Town seen from above. Arrow keys or a held finger drive the patrol car. Space is turbo, X sets a roadblock."></canvas></main>
+
+  <!-- ===== Touch buttons (shown on touch screens) ===== -->
+  <div id="touch"><button class="touch-btn" type="button" data-control="block" aria-label="Set a roadblock">🚧</button><button class="touch-btn" type="button" data-control="fire" aria-label="Turbo">⚡</button></div>
+
+  <!-- ===== Main menu ===== -->
+  <section id="screen-menu" class="screen active">
+    <div class="card">
+      <button class="icon-btn sound-btn" type="button" title="Sound (M)" aria-label="Sound">🔊</button>
+      <p class="kicker">Game 90 · My Game Collection</p>
+      <h1>Siren Chase</h1>
+      <p>Blue lights on. A runaway car is loose in town: follow close and make it pull over.</p>
+      <p id="total-stars">0 / 30 ★</p>
+      <button id="play-btn" class="btn primary" type="button" data-focus>Play</button>
+      <button id="levels-btn" class="btn" type="button">Levels</button>
+      <div class="help"><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>WASD</kbd> drive · <kbd>Space</kbd> turbo · <kbd>X</kbd> roadblock · or hold a finger / the mouse where you want to go<br><kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>Esc</kbd> back · <kbd>M</kbd> sound</div>
+    </div>
+  </section>
+
+  <!-- ===== Level select ===== -->
+  <section id="screen-levels" class="screen">
+    <div class="card wide">
+      <h2>Levels</h2>
+      <div id="level-grid" class="level-grid"></div>
+      <button id="levels-back" class="btn" type="button">Menu</button>
+    </div>
+  </section>
+
+  <!-- ===== Level intro ===== -->
+  <section id="screen-intro" class="screen">
+    <div class="card">
+      <p id="intro-number" class="kicker"></p>
+      <h2 id="intro-title"></h2>
+      <p id="intro-text"></p>
+      <ul id="intro-stars"></ul>
+      <button id="intro-start" class="btn primary" type="button" data-focus>Start</button>
+      <button id="intro-back" class="btn" type="button">Levels</button>
+    </div>
+  </section>
+
+  <!-- ===== Pause ===== -->
+  <section id="screen-paused" class="screen">
+    <div class="card">
+      <h2>Paused</h2>
+      <button id="resume-btn" class="btn primary" type="button" data-focus>Resume</button>
+      <button id="restart-btn" class="btn" type="button">Restart</button>
+      <button id="quit-btn" class="btn" type="button">Quit</button>
+    </div>
+  </section>
+
+  <!-- ===== Result ===== -->
+  <section id="screen-result" class="screen">
+    <div class="card">
+      <h2 id="result-title"></h2>
+      <p id="result-reason"></p>
+      <div id="result-stars" role="img"></div>
+      <p id="result-score"></p>
+      <p id="result-record" class="hidden">★ New best score! ★</p>
+      <button id="next-btn" class="btn primary" type="button" data-focus>Next level</button>
+      <button id="retry-btn" class="btn" type="button" data-focus>Play again</button>
+      <button id="result-back" class="btn" type="button">Back</button>
+    </div>
+  </section>
+
+  <script src="game.js"></script>
+</body>
+</html>

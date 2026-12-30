@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Village Football: top-down five-a-side on a village pitch, a ten-match cup against computer teams or two players on one screen. Game 83 of My Game Collection.">
+  <meta name="theme-color" content="#35602f">
+  <title>Village Football · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-state="menu">
+  <!-- ===== Bar above the game ===== -->
+  <header id="hud">
+    <div id="hud-level"></div>
+    <div class="hud-item" id="hud-0"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-1"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-2"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-3"><span></span><strong></strong></div>
+    <button class="icon-btn sound-btn" type="button" title="Sound (M)" aria-label="Sound">🔊</button>
+    <button id="pause-btn" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause">❚❚</button>
+  </header>
+
+  <!-- ===== Touch buttons for player 2 (two-player match on a touch screen) ===== -->
+  <div id="touch2">
+    <div><button class="touch-btn" type="button" data-control="left2" aria-label="Player 2 Left">◀</button><button class="touch-btn" type="button" data-control="up2" aria-label="Player 2 Up">▲</button><button class="touch-btn" type="button" data-control="down2" aria-label="Player 2 Down">▼</button><button class="touch-btn" type="button" data-control="right2" aria-label="Player 2 Right">▶</button></div>
+    <div><button class="touch-btn" type="button" data-control="pass2" aria-label="Player 2 Pass or switch">⇪</button><button class="touch-btn" type="button" data-control="fire2" aria-label="Player 2 Shoot or tackle">⚽</button></div>
+  </div>
+
+  <!-- ===== The game is drawn here ===== -->
+  <main><canvas id="game" aria-label="Top-down football. Arrow keys run, space shoots or tackles, shift passes."></canvas></main>
+
+  <!-- ===== Touch buttons (shown on touch screens) ===== -->
+  <div id="touch">
+    <div><button class="touch-btn" type="button" data-control="left" aria-label="Left">◀</button><button class="touch-btn" type="button" data-control="up" aria-label="Up">▲</button><button class="touch-btn" type="button" data-control="down" aria-label="Down">▼</button><button class="touch-btn" type="button" data-control="right" aria-label="Right">▶</button></div>
+    <div><button class="touch-btn" type="button" data-control="pass" aria-label="Pass or switch">⇪</button><button class="touch-btn" type="button" data-control="fire" aria-label="Shoot or tackle">⚽</button></div>
+  </div>
+
+  <!-- ===== Main menu ===== -->
+  <section id="screen-menu" class="screen active">
+    <div class="card">
+      <button class="icon-btn sound-btn" type="button" title="Sound (M)" aria-label="Sound">🔊</button>
+      <p class="kicker">Game 83 · My Game Collection</p>
+      <h1>Village Football</h1>
+      <p>Five a side on the village pitch. Lead the Shapla Rovers through ten matches and lift the cup.</p>
+      <p id="total-stars">0 / 30 ★</p>
+      <button id="play-btn" class="btn primary" type="button" data-focus>Play</button>
+      <button id="levels-btn" class="btn" type="button">Levels</button>
+      <button id="extra-btn" class="btn" type="button">2 players</button>
+      <p id="extra-best"></p>
+      <div class="help"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> run · <kbd>Space</kbd> shoot (hold for power) or tackle · <kbd>Shift</kbd> pass or switch · or click / tap to run and kick<br><b>2 players:</b> <kbd>WASD</kbd> <kbd>Space</kbd> <kbd>E</kbd> against <kbd>←↑↓→</kbd> <kbd>Enter</kbd> <kbd>/</kbd><br><kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>Esc</kbd> back · <kbd>M</kbd> sound</div>
+    </div>
+  </section>
+
+  <!-- ===== Level select ===== -->
+  <section id="screen-levels" class="screen">
+    <div class="card wide">
+      <h2>Levels</h2>
+      <div id="level-grid" class="level-grid"></div>
+      <button id="levels-back" class="btn" type="button">Menu</button>
+    </div>
+  </section>
+
+  <!-- ===== Level intro ===== -->
+  <section id="screen-intro" class="screen">
+    <div class="card">
+      <p id="intro-number" class="kicker"></p>
+      <h2 id="intro-title"></h2>
+      <p id="intro-text"></p>
+      <ul id="intro-stars"></ul>
+      <button id="intro-start" class="btn primary" type="button" data-focus>Start</button>
+      <button id="intro-back" class="btn" type="button">Levels</button>
+    </div>
+  </section>
+
+  <!-- ===== Pause ===== -->
+  <section id="screen-paused" class="screen">
+    <div class="card">
+      <h2>Paused</h2>
+      <button id="resume-btn" class="btn primary" type="button" data-focus>Resume</button>
+      <button id="restart-btn" class="btn" type="button">Restart</button>
+      <button id="quit-btn" class="btn" type="button">Quit</button>
+    </div>
+  </section>
+
+  <!-- ===== Result ===== -->
+  <section id="screen-result" class="screen">
+    <div class="card">
+      <h2 id="result-title"></h2>
+      <p id="result-reason"></p>
+      <div id="result-stars" role="img"></div>
+      <p id="result-score"></p>
+      <p id="result-record" class="hidden">★ New best score! ★</p>
+      <button id="next-btn" class="btn primary" type="button" data-focus>Next level</button>
+      <button id="retry-btn" class="btn" type="button" data-focus>Play again</button>
+      <button id="result-back" class="btn" type="button">Back</button>
+    </div>
+  </section>
+
+  <script src="game.js"></script>
+</body>
+</html>
