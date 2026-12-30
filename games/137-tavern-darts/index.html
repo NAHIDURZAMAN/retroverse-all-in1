@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tavern Darts: 301, 501, Cricket, Round the Clock and Count-Up against tavern regulars or a friend. 10 levels. Game 137 of My Game Collection.">
+  <meta name="theme-color" content="#3b2113">
+  <title>Tavern Darts · My Game Collection</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-state="menu">
+  <!-- ===== Bar above the game ===== -->
+  <header id="hud">
+    <div id="hud-level"></div>
+    <div class="hud-item" id="hud-0"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-1"><span></span><strong></strong></div>
+    <div class="hud-item" id="hud-2"><span></span><strong></strong></div>
+    <button class="icon-btn sound-btn" type="button" title="Sound (M)" aria-label="Sound">🔊</button>
+    <button id="pause-btn" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause">❚❚</button>
+  </header>
+
+  <!-- ===== The game is drawn here ===== -->
+  <main><canvas id="game" aria-label="Dartboard. Arrow keys move the sight, hold Space and let go to throw."></canvas></main>
+
+  <!-- ===== Touch buttons (shown on touch screens) ===== -->
+  <div id="touch">
+    <div><button type="button" class="touch-btn" data-control="left" aria-label="Aim left">◀</button><button type="button" class="touch-btn" data-control="up" aria-label="Aim up">▲</button><button type="button" class="touch-btn" data-control="down" aria-label="Aim down">▼</button><button type="button" class="touch-btn" data-control="right" aria-label="Aim right">▶</button></div>
+    <div><button type="button" class="touch-btn" data-control="fire" aria-label="Throw (hold, then let go)">🎯</button></div>
+  </div>
+
+  <!-- ===== Main menu ===== -->
+  <section id="screen-menu" class="screen active">
+    <div class="card">
+      <button class="icon-btn sound-btn" type="button" title="Sound (M)" aria-label="Sound">🔊</button>
+      <p class="kicker">Game 137 · My Game Collection</p>
+      <h1>Tavern Darts</h1>
+      <p>Pull up a stool: beat the regulars at 301, Cricket and more, or challenge a friend.</p>
+      <p id="total-stars">0 / 30 ★</p>
+      <button id="play-btn" class="btn primary" type="button" data-focus>Play</button>
+      <button id="levels-btn" class="btn" type="button">Levels</button>
+      <button id="extra-btn" class="btn" type="button">Free match / 2 players</button>
+      <p id="extra-best"></p>
+      <div class="help">Point, hold, and let go when the ring is small · on touch, hold and drag to move the sight<br><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> aim · hold <kbd>Space</kbd> and let go to throw<br><kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>Esc</kbd> back · <kbd>M</kbd> sound</div>
+    </div>
+  </section>
+
+  <!-- ===== Level select ===== -->
+  <section id="screen-levels" class="screen">
+    <div class="card wide">
+      <h2>Levels</h2>
+      <div id="level-grid" class="level-grid"></div>
+      <button id="levels-back" class="btn" type="button">Menu</button>
+    </div>
+  </section>
+
+  <!-- ===== Free match setup ===== -->
+  <section id="screen-setup" class="screen">
+    <div class="card">
+      <h2>Free match</h2>
+      <p class="kicker">Game</p>
+      <div id="choose-mode" class="chips" role="group" aria-label="Game"></div>
+      <div id="row-finish">
+        <p class="kicker">Finish on</p>
+        <div id="choose-finish" class="chips" role="group" aria-label="Finish on"></div>
+      </div>
+      <p class="kicker">Against</p>
+      <div id="choose-rival" class="chips" role="group" aria-label="Against"></div>
+      <button id="setup-start" class="btn primary" type="button" data-focus>Throw!</button>
+      <button id="setup-back" class="btn" type="button">Menu</button>
+    </div>
+  </section>
+
+  <!-- ===== Level intro ===== -->
+  <section id="screen-intro" class="screen">
+    <div class="card">
+      <p id="intro-number" class="kicker"></p>
+      <h2 id="intro-title"></h2>
+      <p id="intro-text"></p>
+      <ul id="intro-stars"></ul>
+      <button id="intro-start" class="btn primary" type="button" data-focus>Start</button>
+      <button id="intro-back" class="btn" type="button">Levels</button>
+    </div>
+  </section>
+
+  <!-- ===== Pause ===== -->
+  <section id="screen-paused" class="screen">
+    <div class="card">
+      <h2>Paused</h2>
+      <button id="resume-btn" class="btn primary" type="button" data-focus>Resume</button>
+      <button id="restart-btn" class="btn" type="button">Restart</button>
+      <button id="quit-btn" class="btn" type="button">Quit</button>
+    </div>
+  </section>
+
+  <!-- ===== Result ===== -->
+  <section id="screen-result" class="screen">
+    <div class="card">
+      <h2 id="result-title"></h2>
+      <p id="result-reason"></p>
+      <div id="result-stars" role="img"></div>
+      <p id="result-score"></p>
+      <p id="result-record" class="hidden">★ New best score! ★</p>
+      <button id="next-btn" class="btn primary" type="button" data-focus>Next level</button>
+      <button id="retry-btn" class="btn" type="button" data-focus>Play again</button>
+      <button id="result-back" class="btn" type="button">Back</button>
+    </div>
+  </section>
+
+  <script src="game.js"></script>
+</body>
+</html>

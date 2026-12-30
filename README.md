@@ -53,7 +53,10 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | [![Morning Crossword](assets/screenshots/121-morning-crossword.png)](games/121-morning-crossword/) **121 · Morning Crossword** | [![Keyboard Knights](assets/screenshots/122-keyboard-knights.png)](games/122-keyboard-knights/) **122 · Keyboard Knights** | [![Number Rockets](assets/screenshots/123-number-rockets.png)](games/123-number-rockets/) **123 · Number Rockets** |
 | [![Echo Chimes](assets/screenshots/124-echo-chimes.png)](games/124-echo-chimes/) **124 · Echo Chimes** | [![Quick Spark](assets/screenshots/125-quick-spark.png)](games/125-quick-spark/) **125 · Quick Spark** | [![Crater Lander](assets/screenshots/126-crater-lander.png)](games/126-crater-lander/) **126 · Crater Lander** |
 | [![Rock Drifter](assets/screenshots/127-rock-drifter.png)](games/127-rock-drifter/) **127 · Rock Drifter** | [![Sky Shield](assets/screenshots/128-sky-shield.png)](games/128-sky-shield/) **128 · Sky Shield** | [![Beetle Bramble](assets/screenshots/129-beetle-bramble.png)](games/129-beetle-bramble/) **129 · Beetle Bramble** |
-| [![Mole Miner](assets/screenshots/130-mole-miner.png)](games/130-mole-miner/) **130 · Mole Miner** | [![Penguin Push](assets/screenshots/131-penguin-push.png)](games/131-penguin-push/) **131 · Penguin Push** |  |
+| [![Mole Miner](assets/screenshots/130-mole-miner.png)](games/130-mole-miner/) **130 · Mole Miner** | [![Penguin Push](assets/screenshots/131-penguin-push.png)](games/131-penguin-push/) **131 · Penguin Push** | [![Glow Trails](assets/screenshots/132-glow-trails.png)](games/132-glow-trails/) **132 · Glow Trails** |
+| [![Frost Puck](assets/screenshots/133-frost-puck.png)](games/133-frost-puck/) **133 · Frost Puck** | [![Rally Table](assets/screenshots/134-rally-table.png)](games/134-rally-table/) **134 · Rally Table** | [![Hoop Yard](assets/screenshots/135-hoop-yard.png)](games/135-hoop-yard/) **135 · Hoop Yard** |
+| [![Bullseye Meadow](assets/screenshots/136-bullseye-meadow.png)](games/136-bullseye-meadow/) **136 · Bullseye Meadow** | [![Tavern Darts](assets/screenshots/137-tavern-darts.png)](games/137-tavern-darts/) **137 · Tavern Darts** | [![Windmill Greens](assets/screenshots/138-windmill-greens.png)](games/138-windmill-greens/) **138 · Windmill Greens** |
+| [![Powder Slalom](assets/screenshots/139-powder-slalom.png)](games/139-powder-slalom/) **139 · Powder Slalom** | [![Wave Rider](assets/screenshots/140-wave-rider.png)](games/140-wave-rider/) **140 · Wave Rider** | [![Willow Pond Fishing](assets/screenshots/141-willow-pond-fishing.png)](games/141-willow-pond-fishing/) **141 · Willow Pond Fishing** |
 
 ---
 
@@ -192,6 +195,16 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 | 129 | [**Beetle Bramble**](games/129-beetle-bramble/) | ⭐⭐ | Segmented-crawler shooter | Levels, stars, saved progress | ✅ |
 | 130 | [**Mole Miner**](games/130-mole-miner/) | ⭐⭐ | Digging arcade | Levels, stars, saved progress | ✅ |
 | 131 | [**Penguin Push**](games/131-penguin-push/) | ⭐⭐ | Ice-block arcade | Levels, stars, saved progress | ✅ |
+| 132 | [**Glow Trails**](games/132-glow-trails/) | ⭐⭐⭐ | Light-cycle arena | Levels, stars, saved progress | ✅ |
+| 133 | [**Frost Puck**](games/133-frost-puck/) | ⭐⭐ | Air hockey | Levels, stars, saved progress | ✅ |
+| 134 | [**Rally Table**](games/134-rally-table/) | ⭐⭐⭐ | Table tennis | Levels, stars, saved progress | ✅ |
+| 135 | [**Hoop Yard**](games/135-hoop-yard/) | ⭐⭐ | Basketball shooting | Levels, stars, saved progress | ✅ |
+| 136 | [**Bullseye Meadow**](games/136-bullseye-meadow/) | ⭐⭐ | Archery | Levels, stars, saved progress | ✅ |
+| 137 | [**Tavern Darts**](games/137-tavern-darts/) | ⭐⭐ | Darts | Levels, stars, saved progress | ✅ |
+| 138 | [**Windmill Greens**](games/138-windmill-greens/) | ⭐⭐ | Mini golf | Levels, stars, saved progress | ✅ |
+| 139 | [**Powder Slalom**](games/139-powder-slalom/) | ⭐⭐ | Downhill skiing | Levels, stars, saved progress | ✅ |
+| 140 | [**Wave Rider**](games/140-wave-rider/) | ⭐⭐⭐ | Surfing | Levels, stars, saved progress | ✅ |
+| 141 | [**Willow Pond Fishing**](games/141-willow-pond-fishing/) | ⭐⭐ | Fishing | Levels, stars, saved progress | ✅ |
 
 ### 01 · Tic Tac Toe
 Neon arcade noughts and crosses. Play a friend or the CPU (Easy, Medium, or an unbeatable Hard that uses **minimax**). Animated strokes, a golden win line, confetti and saved scores.
@@ -617,6 +630,36 @@ Digging arcade. [Guide →](games/130-mole-miner/README.md)
 ### 131 · Penguin Push
 Ice-block arcade. [Guide →](games/131-penguin-push/README.md)
 
+### 132 · Glow Trails
+Light-cycle arena. [Guide →](games/132-glow-trails/README.md)
+
+### 133 · Frost Puck
+Air hockey. [Guide →](games/133-frost-puck/README.md)
+
+### 134 · Rally Table
+Table tennis. [Guide →](games/134-rally-table/README.md)
+
+### 135 · Hoop Yard
+Basketball shooting. [Guide →](games/135-hoop-yard/README.md)
+
+### 136 · Bullseye Meadow
+Archery. [Guide →](games/136-bullseye-meadow/README.md)
+
+### 137 · Tavern Darts
+Darts. [Guide →](games/137-tavern-darts/README.md)
+
+### 138 · Windmill Greens
+Mini golf. [Guide →](games/138-windmill-greens/README.md)
+
+### 139 · Powder Slalom
+Downhill skiing. [Guide →](games/139-powder-slalom/README.md)
+
+### 140 · Wave Rider
+Surfing. [Guide →](games/140-wave-rider/README.md)
+
+### 141 · Willow Pond Fishing
+Fishing. [Guide →](games/141-willow-pond-fishing/README.md)
+
 ---
 
 ## 🌌 Coming next: RetroVerse
@@ -765,6 +808,16 @@ Games get harder slowly. Each one builds on what the previous one taught.
 - [x] 129 Beetle Bramble: segmented-crawler shooter
 - [x] 130 Mole Miner: digging arcade
 - [x] 131 Penguin Push: ice-block arcade
+- [x] 132 Glow Trails: light-cycle arena
+- [x] 133 Frost Puck: air hockey
+- [x] 134 Rally Table: table tennis
+- [x] 135 Hoop Yard: basketball shooting
+- [x] 136 Bullseye Meadow: archery
+- [x] 137 Tavern Darts: darts
+- [x] 138 Windmill Greens: mini golf
+- [x] 139 Powder Slalom: downhill skiing
+- [x] 140 Wave Rider: surfing
+- [x] 141 Willow Pond Fishing: fishing
 - Full roadmap: [`docs/development-steps/06-game-production.md`](docs/development-steps/06-game-production.md)
 
 **Later: bigger projects**
@@ -815,7 +868,7 @@ my-game-collection/
 │   ├── 03-pong/            index.html · style.css · game.js · README.md
 │   ├── 04-brick-breaker/   index.html · style.css · game.js · README.md
 │   ├── 05-minesweeper/     index.html · style.css · game.js · README.md
-│   ├── 06-rock-paper-scissors/ … 131-penguin-push/   same four files each
+│   ├── 06-rock-paper-scissors/ … 141-willow-pond-fishing/   same four files each
 ├── assets/
 │   └── screenshots/        images used in the READMEs
 ├── docs/
@@ -976,9 +1029,19 @@ Tests live in `tools/test/games/<game-folder>.test.js`. Each one loads the real 
 - [x] 129 Beetle Bramble
 - [x] 130 Mole Miner
 - [x] 131 Penguin Push
+- [x] 132 Glow Trails
+- [x] 133 Frost Puck
+- [x] 134 Rally Table
+- [x] 135 Hoop Yard
+- [x] 136 Bullseye Meadow
+- [x] 137 Tavern Darts
+- [x] 138 Windmill Greens
+- [x] 139 Powder Slalom
+- [x] 140 Wave Rider
+- [x] 141 Willow Pond Fishing
 - [ ] Rest of Stage 4
 
-**131 games complete.** Games 06–131 have levels, stars and saved progress. `npm test` passes 7463 checks in Chrome (games 32–131 have not yet been run in Firefox).
+**141 games complete.** Games 06–141 have levels, stars and saved progress. `npm test` passes 8031 checks in Chrome (games 32–141 have not yet been run in Firefox).
 
 ## 📄 License
 
