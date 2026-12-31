@@ -18,7 +18,7 @@ window.RETRO_GAMES = [
   "saveKey": "retroverse:tic-tac-toe"
  },
  {
-  "challenge": false,
+  "challenge": true,
   "n": 2,
   "id": "snake-game",
   "dir": "02-snake-game",
@@ -35,7 +35,7 @@ window.RETRO_GAMES = [
   "saveKey": "retroverse:snake-game"
  },
  {
-  "challenge": false,
+  "challenge": true,
   "n": 3,
   "id": "pong",
   "dir": "03-pong",
@@ -52,7 +52,7 @@ window.RETRO_GAMES = [
   "saveKey": "retroverse:pong"
  },
  {
-  "challenge": false,
+  "challenge": true,
   "n": 4,
   "id": "brick-breaker",
   "dir": "04-brick-breaker",
@@ -69,7 +69,7 @@ window.RETRO_GAMES = [
   "saveKey": "retroverse:brick-breaker"
  },
  {
-  "challenge": false,
+  "challenge": true,
   "n": 5,
   "id": "minesweeper",
   "dir": "05-minesweeper",
@@ -86,7 +86,7 @@ window.RETRO_GAMES = [
   "saveKey": "retroverse:minesweeper"
  },
  {
-  "challenge": false,
+  "challenge": true,
   "n": 6,
   "id": "rock-paper-scissors",
   "dir": "06-rock-paper-scissors",
@@ -102,7 +102,7 @@ window.RETRO_GAMES = [
   "saveKey": "retroverse:rock-paper-scissors"
  },
  {
-  "challenge": false,
+  "challenge": true,
   "n": 7,
   "id": "memory-match",
   "dir": "07-memory-match",
@@ -118,7 +118,7 @@ window.RETRO_GAMES = [
   "saveKey": "retroverse:memory-match"
  },
  {
-  "challenge": false,
+  "challenge": true,
   "n": 8,
   "id": "hangman",
   "dir": "08-hangman",
@@ -134,7 +134,7 @@ window.RETRO_GAMES = [
   "saveKey": "retroverse:hangman"
  },
  {
-  "challenge": false,
+  "challenge": true,
   "n": 9,
   "id": "tower-of-hanoi",
   "dir": "09-tower-of-hanoi",
@@ -151,7 +151,7 @@ window.RETRO_GAMES = [
   "saveKey": "retroverse:tower-of-hanoi"
  },
  {
-  "challenge": false,
+  "challenge": true,
   "n": 10,
   "id": "whack-a-mole",
   "dir": "10-whack-a-mole",
@@ -183,7 +183,7 @@ window.RETRO_GAMES = [
   "saveKey": "retroverse:four-in-a-row"
  },
  {
-  "challenge": false,
+  "challenge": true,
   "n": 12,
   "id": "2048",
   "dir": "12-2048",
@@ -200,7 +200,7 @@ window.RETRO_GAMES = [
   "saveKey": "retroverse:2048"
  },
  {
-  "challenge": false,
+  "challenge": true,
   "n": 13,
   "id": "word-search",
   "dir": "13-word-search",
@@ -216,7 +216,7 @@ window.RETRO_GAMES = [
   "saveKey": "retroverse:word-search"
  },
  {
-  "challenge": false,
+  "challenge": true,
   "n": 14,
   "id": "snakes-and-ladders",
   "dir": "14-snakes-and-ladders",
@@ -233,7 +233,7 @@ window.RETRO_GAMES = [
   "saveKey": "retroverse:snakes-and-ladders"
  },
  {
-  "challenge": false,
+  "challenge": true,
   "n": 15,
   "id": "sudoku",
   "dir": "15-sudoku",
@@ -250,7 +250,7 @@ window.RETRO_GAMES = [
   "saveKey": "retroverse:sudoku"
  },
  {
-  "challenge": false,
+  "challenge": true,
   "n": 16,
   "id": "canyon-rider",
   "dir": "16-canyon-rider",
@@ -266,7 +266,7 @@ window.RETRO_GAMES = [
   "saveKey": "retroverse:canyon-rider"
  },
  {
-  "challenge": false,
+  "challenge": true,
   "n": 17,
   "id": "neon-moto-rush",
   "dir": "17-neon-moto-rush",
@@ -283,7 +283,7 @@ window.RETRO_GAMES = [
   "saveKey": "retroverse:neon-moto-rush"
  },
  {
-  "challenge": false,
+  "challenge": true,
   "n": 18,
   "id": "apex-circuit",
   "dir": "18-apex-circuit",

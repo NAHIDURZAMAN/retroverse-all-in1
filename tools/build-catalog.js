@@ -19,6 +19,9 @@ const CATEGORIES = {
   'Kids & Learning': '20 52 53 54 56 122 123 124 125 120 121 149',
 };
 // Checked against the code: these have a same-device two-player (or party) mode.
+// Older games with their own connector in platform/online/challenge-classic.js
+const CLASSIC = ['snake-game', 'pong', 'brick-breaker', 'minesweeper', 'rock-paper-scissors', 'memory-match', 'hangman',
+  'tower-of-hanoi', 'whack-a-mole', '2048', 'word-search', 'snakes-and-ladders', 'sudoku', 'canyon-rider', 'neon-moto-rush', 'apex-circuit'];
 const TWO_PLAYER = [1, 3, 11, 19, 40, 45, 49, 74, 83, 95, 96, 97, 98, 99, 100, 101, 102, 103, 132, 133, 137, 143];
 // Games with 50 levels; every other game has 10.
 const LEVELS = Object.assign(Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => [n, 50])), { 18: 10 });
@@ -41,7 +44,7 @@ const games = fs.readdirSync(path.join(ROOT, 'games'))
     const code = fs.readFileSync(path.join(ROOT, 'games', dir, 'game.js'), 'utf8');
     return {
       // Games built on the shared shell can be played as a room challenge.
-      challenge: /^function startLevel\((index|i|n)\b/m.test(code) && /^function endLevel\(\{ ?stars/m.test(code),
+      challenge: CLASSIC.includes(id) || /^function startLevel\((index|i|n)\b/m.test(code) && /^function endLevel\(\{ ?stars/m.test(code),
       n, id, dir, title, desc, cats: cats.length ? cats : ['Arcade'],
       difficulty: stars[n] || 2, levels: n in LEVELS ? LEVELS[n] : 10,
       twoPlayer: TWO_PLAYER.includes(n), featured: FEATURED.includes(n),

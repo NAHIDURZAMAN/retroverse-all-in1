@@ -252,6 +252,24 @@ async function main() {
   await tab(host, 'Games');
   await host.fill('[aria-label="Search games"]', '');
 
+  // The same seed deals the same tiles to everyone, also in the older games
+  const deal = async (p) => {
+    await p.goto(`${base}index.html`);
+    await p.evaluate(() => new Promise((done) => {
+      const frame = document.body.appendChild(Object.assign(document.createElement('iframe'), { name: 'deal' }));
+      window.onmessage = (e) => {
+        if (e.source !== frame.contentWindow || e.data.t !== 'loaded') return;
+        frame.contentWindow.postMessage({ rv: 1, t: 'start', seat: 1, challenge: { level: 1, seed: 99 }, room: { seats: [] } }, location.origin);
+        setTimeout(done, 500);
+      };
+      frame.src = 'games/12-2048/index.html?embedded=1&challenge=1';
+    }));
+    return p.frame('deal').evaluate(() => JSON.stringify(state.cells.map((c) => (c ? c.value : 0))));
+  };
+  const one = await player('One'), two = await player('Two');
+  const first = await deal(one), second = await deal(two);
+  check(first === second && first.includes('2'), 'challenge: the same seed deals the same tiles');
+
   // Every challenge game starts its level and reports a result inside a room
   const harness = await player('Sweep');
   await harness.goto(`${base}index.html`);
@@ -261,23 +279,39 @@ async function main() {
     const outcome = await harness.evaluate((d) => new Promise((resolve) => {
       document.querySelectorAll('iframe').forEach((f) => f.remove());
       const frame = document.body.appendChild(Object.assign(document.createElement('iframe'), { style: 'width:390px;height:700px' }));
-      const timer = setTimeout(() => { window.onmessage = null; resolve('no answer'); }, 8000);
+      const timer = setTimeout(() => { window.onmessage = null; resolve('no answer'); }, 25000);
       window.onmessage = (e) => {
         if (e.source !== frame.contentWindow) return;
         if (e.data.t === 'loaded') {
           frame.contentWindow.postMessage({ rv: 1, t: 'start', host: false, seat: 1, challenge: { level: 2, seed: 7 }, room: { code: 'RV-AAAAA', seats: [] } }, location.origin);
-          setTimeout(() => {
+          const inspect = () => {
             const w = frame.contentWindow;
+            if (d.includes('apex') && ['loading', 'menu'].includes(w.eval('window.game && game.state || "loading"'))) return setTimeout(inspect, 300);
+            if (w.RETRO_CLASSIC && w.RETRO_CLASSIC[d.replace(/^\d+-/, '')]) {
+              // The older games: check that a level is running, then end it as the game would.
+              const id = d.replace(/^\d+-/, '');
+              const running = id === 'neon-moto-rush' || id === 'apex-circuit' ? w.eval('game.state') : w.eval('state.phase');
+              if (['menu', 'loading', 'levels'].includes(running)) return resolve(`state ${running}`);
+              const end = {
+                'snake-game': 'state.level.done = "lose"; completeLevel()', pong: 'endLevel(false)', 'brick-breaker': 'finishLevel(false)',
+                minesweeper: 'lose(-1, "time")', 'rock-paper-scissors': 'finishMatch()', 'memory-match': 'endLevel(false)', hangman: 'levelFailed()',
+                'tower-of-hanoi': 'levelFailed()', 'whack-a-mole': 'finishRound()', 2048: 'gameEnded("stuck")', 'word-search': 'timeUp()',
+                'snakes-and-ladders': 'state.players[0].place = 2; finishGame()', sudoku: 'finishLevel("mistakes")', 'canyon-rider': 'finishLevel()',
+                'neon-moto-rush': 'game.endRide(false, "WRECKED")', 'apex-circuit': 'game.player.race.finishTime = 90; game.player.race.bestLap = 30; game.finishRace()',
+              }[id];
+              return w.eval(end);
+            }
             if (w.eval('game.state') !== 'playing' || w.eval('game.level') !== 1) resolve(`state ${w.eval('game.state')}`);
             else w.eval('endLevel({ stars: 1, score: 10 })');
-          }, 300);
+          };
+          setTimeout(inspect, 600);
         } else if (e.data.t === 'result') { clearTimeout(timer); resolve('ok'); }
       };
       frame.src = `games/${d}/index.html?embedded=1&challenge=1`;
     }), dir);
     if (outcome !== 'ok') bad.push(`${dir}: ${outcome}`);
   }
-  check(games.length >= 120 && !bad.length, `all ${games.length} challenge games start and report a result ${bad.slice(0, 12).join(' | ')}`);
+  check(games.length === 148 && !bad.length, `all ${games.length} challenge games start and report a result ${bad.slice(0, 12).join(' | ')}`);
 
   // ---- More than one room, and reopening ----
   const other = await player('Dipu');

@@ -15,7 +15,7 @@
 
   // A room's challenge runs any game, so the online files are added only then.
   if (/[?&]challenge/.test(location.search)) {
-    for (const file of ['online/room.js', 'online/challenge.js']) {
+    for (const file of ['online/room.js', 'online/challenge-classic.js', 'online/challenge.js']) {
       document.body.appendChild(Object.assign(document.createElement('script'), { src: '../../platform/' + file, async: false }));
     }
   }
