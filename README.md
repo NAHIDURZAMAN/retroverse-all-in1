@@ -63,6 +63,14 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 
 ---
 
+## 🏠 RetroVerse home
+
+**Play here: https://nahidurzaman.github.io/retroverse-all-in1/** (or open `index.html`).
+Home, Favourite, Game List, Multiplayer and Profile pages, built for phones first.
+All of them read one game list, `platform/catalog.js`; after adding a game run `npm run catalog`.
+Check the pages and every game's phone layout with `npm run test:platform`.
+Favourites and progress stay in your browser. Online rooms are not built yet.
+
 ## 📂 Game directory
 
 | # | Game | Level | Style | New concepts | Status |

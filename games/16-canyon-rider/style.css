@@ -730,3 +730,8 @@ kbd {
 
 
 }
+
+/* Small phones: keep the controls on screen */
+@media (max-width: 380px) {
+  .pad, .pad-group { flex-wrap: wrap; justify-content: center; }
+}

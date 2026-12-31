@@ -747,3 +747,9 @@ kbd {
     transition: none !important;
   }
 }
+
+/* Small phones: the title letters must fit */
+@media (max-width: 400px) {
+  .bunting { transform: scale(0.94); transform-origin: center; }
+  .title { overflow: hidden; }
+}

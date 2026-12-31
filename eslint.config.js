@@ -18,6 +18,12 @@ module.exports = [
     },
   },
   {
+    // The RetroVerse home pages
+    files: ['platform/**/*.js'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: globals.browser },
+    rules: { 'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }] },
+  },
+  {
     // Test files run inside the game page and use the game's globals
     files: ['tools/test/common.js', 'tools/test/games/**/*.js'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: globals.browser },
@@ -28,5 +34,10 @@ module.exports = [
     files: ['tools/*.js', 'tools/test/*.js', 'eslint.config.js'],
     ignores: ['tools/test/common.js'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: globals.node },
+  },
+  {
+    // Also runs small snippets inside the browser page
+    files: ['tools/test/platform.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 ];

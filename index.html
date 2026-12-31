@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#120f26">
+  <meta name="description" content="RetroVerse: 150 free browser games inspired by childhood classics. No download or sign-up.">
+  <title>RetroVerse — 150 free browser games</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E🕹️%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="platform/app.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="#/home">🕹️ Retro<b>Verse</b></a>
+    <nav id="nav" aria-label="Main">
+      <a href="#/home" data-route="home"><i aria-hidden="true">🏠</i><span>Home</span></a>
+      <a href="#/favourites" data-route="favourites"><i aria-hidden="true">❤️</i><span>Favourite</span></a>
+      <a href="#/games" data-route="games"><i aria-hidden="true">🎮</i><span>Game List</span></a>
+      <a href="#/multiplayer" data-route="multiplayer"><i aria-hidden="true">👥</i><span>Multiplayer</span></a>
+      <a href="#/profile" data-route="profile"><i aria-hidden="true">🙂</i><span>Profile</span></a>
+    </nav>
+  </header>
+  <main id="view" tabindex="-1"></main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript><p style="padding:2rem">RetroVerse needs JavaScript.</p></noscript>
+  <script src="platform/catalog.js"></script>
+  <script src="platform/store.js"></script>
+  <script src="platform/app.js"></script>
+</body>
+</html>
