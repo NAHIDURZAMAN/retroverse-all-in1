@@ -10,7 +10,6 @@
   const favFilters = { q: '', cat: 'All', sort: 'added' };
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const DIFFICULTY = ['', 'Easy', 'Medium', 'Hard', 'Expert'];
   const thumb = (g) => `assets/thumbs/${g.dir}.jpg`;
   const url = (g) => `games/${g.dir}/index.html`;
   const levelText = (g) => (g.levels ? `${g.levels} levels` : 'Free play');
@@ -22,10 +21,9 @@
       <a class="art" href="${url(g)}" data-play="${g.id}" tabindex="-1" aria-hidden="true"><img src="${thumb(g)}" alt="" loading="lazy" width="400" height="300"></a>
       <button class="heart${fav ? ' on' : ''}" data-fav="${g.id}" aria-pressed="${fav}" aria-label="Favourite ${esc(g.title)}">${fav ? '♥' : '♡'}</button>
       <div class="body">
-        <h3>${esc(g.title)}</h3>
-        <p class="meta">${esc(g.cats[0])} · ${DIFFICULTY[g.difficulty] || 'Medium'}</p>
-        <p class="meta">${levelText(g)}${g.twoPlayer ? ' · <span class="tag">👥 2P</span>' : ''}</p>
-        ${extra || `<p class="desc">${esc(g.desc)}</p>`}
+        <h3 title="${esc(g.title)}">${esc(g.title)}</h3>
+        <p class="meta">${esc(g.cats[0])} · ${levelText(g)}${g.twoPlayer ? ' · <span class="tag">2P</span>' : ''}</p>
+        ${extra || ''}
         <a class="btn" href="${url(g)}" data-play="${g.id}">Play<span class="sr"> ${esc(g.title)}</span></a>
       </div></article>`;
   }
@@ -75,8 +73,8 @@
 
   /* Shown until the visitor picks a name. It never blocks playing. */
   const welcome = (data) => (data.guest ? '' : `
-    <section class="panel welcome"><h2>Welcome, player!</h2>
-      <p>Pick a nickname and continue. No sign-up, no password.</p>
+    <section class="panel welcome"><h2>Make it yours</h2>
+      <p>Pick a nickname and avatar. No sign-up, no password.</p>
       <form id="guest"><input id="guest-name" maxlength="16" autocomplete="nickname" placeholder="Nickname" aria-label="Nickname" value="${data.name === 'Player' ? '' : esc(data.name)}">
       ${avatarPicker(data)}<button class="btn" type="submit">Continue as Guest</button></form></section>`);
 
@@ -92,33 +90,35 @@
     home(data) {
       const recent = recentGames(data).slice(0, 10);
       const favs = Object.keys(data.favourites).filter((id) => byId[id]).sort((a, b) => data.favourites[b] - data.favourites[a]);
+      const pick = (ids) => ids.map((id) => byId[id]).filter(Boolean);
       const d = daily();
-      return `${welcome(data)}
+      return `
       <section class="hero">
-        <h1>Childhood classics, all in one place</h1>
-        <p>${GAMES.length} original browser games. No download, no sign-up.</p>
-        <div class="actions"><a class="btn big" href="#/games">Discover games</a>
-        <a class="btn ghost" href="${ROOM}?create">Create room</a>
+        <div class="collage" aria-hidden="true">${pick(['neon-moto-rush', 'courtyard-ludo', 'apex-circuit']).map((g) => `<img src="${thumb(g)}" alt="" width="400" height="300">`).join('')}</div>
+        <p class="eyebrow">${data.guest ? `Hi, ${esc(data.name)} ${data.avatar}` : `${GAMES.length} games · free`}</p>
+        <h1>Play like it's<br>summer again</h1>
+        <p>Childhood classics, alone or with friends. No download.</p>
+        <div class="actions"><a class="btn" href="${ROOM}?create">Create room</a>
         <a class="btn ghost" href="#/multiplayer">Join room</a></div>
       </section>
+      <div class="chips" role="group" aria-label="Browse by type">${['Board', 'Racing', 'Puzzle', 'Arcade', 'Sports', 'Card', 'Classic', 'Adventure'].filter((c) => categories.includes(c))
+        .map((c) => `<button type="button" data-cat="${c}">${c}</button>`).join('')}</div>
+      ${welcome(data)}
       ${row('Continue playing', recent, data, '', (g) => {
         const p = Store.progress(g);
         return `<p class="meta">${ago(data.plays[g.id].last)}${g.levels ? ` · level ${p.current}` : ''}</p>
-          ${g.levels ? `<div class="bar" role="img" aria-label="${p.percent}% complete"><span style="width:${p.percent}%"></span></div><p class="meta">${p.percent}% complete</p>` : ''}`;
+          ${g.levels ? `<div class="bar" role="img" aria-label="${p.percent}% complete"><span style="width:${p.percent}%"></span></div>` : ''}`;
       })}
+      ${row('Play with friends', pick(['courtyard-ludo', 'carrom-club', 'royal-courtyard', 'clubhouse-pool', 'village-football', 'frost-puck', 'teahouse-checkers', 'shuttle-court', 'sunset-backgammon', 'four-in-a-row']), data, '<a href="#/multiplayer">See all</a>')}
       <section class="daily"><img src="${thumb(d.game)}" alt="" width="400" height="300">
         <div><h2>Daily challenge</h2><h3>${esc(d.game.title)}</h3>
         <p>${d.full ? 'You already have every star here. Replay it for fun.' : 'Earn at least one new star today.'}</p>
         <p class="meta">${d.done ? '✅ Done today!' : 'Reward: 1 daily badge'} · ${d.total} earned</p>
         <a class="btn" href="${url(d.game)}" data-play="${d.game.id}">Play now</a></div></section>
-      ${row('Featured <small>our picks</small>', GAMES.filter((g) => g.featured), data, '<a href="#/games">View all</a>')}
-      ${favs.length ? row('Your favourites', favs.slice(0, 10).map((id) => byId[id]), data, '<a href="#/favourites">View all</a>')
-        : '<section><h2>Your favourites</h2><div class="empty"><p>Tap ♡ on any game to keep it here.</p><a class="btn" href="#/games">Discover games</a></div></section>'}
-      ${row('Two players, one device', GAMES.filter((g) => g.twoPlayer).slice(0, 12), data, '<a href="#/multiplayer">View all</a>')}
-      ${recent.length ? `<section><h2>Recent activity</h2><ul class="list">${recent.slice(0, 5).map((g) => {
-        const p = Store.progress(g);
-        return `<li><a href="${url(g)}" data-play="${g.id}">${esc(g.title)}</a><span>${p.stars} ⭐ · ${ago(data.plays[g.id].last)}</span></li>`;
-      }).join('')}</ul></section>` : ''}`;
+      ${row('Editor\'s picks', GAMES.filter((g) => g.featured), data, '<a href="#/games">See all</a>')}
+      ${favs.length ? row('Your favourites', favs.slice(0, 10).map((id) => byId[id]), data, '<a href="#/favourites">See all</a>') : ''}
+      ${row('Fresh arrivals', GAMES.slice(-10).reverse(), data, '<a href="#/games">See all</a>')}
+      <p class="note">Tap ♡ on any game to keep it in your favourites.</p>`;
     },
 
     favourites(data) {
@@ -257,6 +257,11 @@
     const play = e.target.closest('[data-play]');
     if (play) Store.recordPlay(play.dataset.play);
     if (e.target.closest('[data-more]')) { filters.shown += PAGE; results(); }
+    const chip = e.target.closest('[data-cat]');
+    if (chip) {
+      Object.assign(filters, { q: '', cat: chip.dataset.cat, difficulty: 0, players: 'all', shown: PAGE });
+      location.hash = '#/games';
+    }
     const avatar = e.target.closest('[data-avatar]');
     if (avatar) {
       Store.update((d) => { d.avatar = avatar.dataset.avatar; });
