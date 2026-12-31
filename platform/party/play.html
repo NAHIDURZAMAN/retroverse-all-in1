@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Party game — RetroVerse</title>
+  <link rel="stylesheet" href="party.css">
+</head>
+<body class="arena">
+  <div class="title" id="title" role="status">This game is played inside a room.</div>
+  <div class="small" id="help"></div>
+  <div class="stage"><canvas id="board" aria-label="Game"></canvas></div>
+  <div class="choices" id="choices"></div>
+  <div class="choices"><button type="button" id="again" hidden>Play again</button></div>
+  <div class="pad" id="pad" hidden><div class="stick" id="stick" hidden aria-label="Move"><span></span></div><div class="acts" id="acts"></div></div>
+  <script src="../online/room.js"></script>
+  <script src="arena.js"></script>
+</body>
+</html>

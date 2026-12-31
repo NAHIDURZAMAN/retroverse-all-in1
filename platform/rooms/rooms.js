@@ -11,6 +11,9 @@
     'royal-courtyard': { title: 'Chess', icon: '♟️', url: 'games/49-royal-courtyard/index.html', min: 2, max: 2 },
     'courtyard-ludo': { title: 'Ludo', icon: '🎲', url: 'games/100-courtyard-ludo/index.html', min: 2, max: 4, bots: true },
   };
+  for (const g of window.PARTY_GAMES || []) {
+    GAMES[g.id] = { title: g.title, icon: g.icon, min: g.min, max: g.max, url: g.url || `platform/party/play.html?g=${g.id}` };
+  }
   // Two-player games shared live between the host's and the guest's phones.
   const SHARED = { mancala: '🫘', 'teahouse-checkers': '⛀', 'clubhouse-pool': '🎱', 'village-football': '⚽', 'pebble-flip': '⚫', 'five-stones': '⚪',
     'ink-boxes': '✏️', 'mill-masters': '🔘', 'sunset-backgammon': '🎲', 'carrom-club': '🎯', 'lucky-pips': '🎲', 'glow-trails': '🏍️',
@@ -23,7 +26,7 @@
   const known = (id) => !!(GAMES[id] || CHALLENGES[id]);
   const infoOf = (g) => (g.kind === 'challenge'
     ? { title: CHALLENGES[g.id].title, icon: '🏁', url: `games/${CHALLENGES[g.id].dir}/index.html?embedded=1&challenge=1`, min: 2, max: MAX_MEMBERS }
-    : Object.assign({}, GAMES[g.id], { url: `${GAMES[g.id].url}?embedded=1` }));
+    : Object.assign({}, GAMES[g.id], { url: `${GAMES[g.id].url}${GAMES[g.id].url.includes('?') ? '&' : '?'}embedded=1` }));
   const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   const PREFIX = 'retroverse-';
   const SAVED = 'retroverse:rooms';
@@ -115,7 +118,12 @@
     app.className = 'page';
     fill(app, el('h1', { textContent: 'Create a room' }),
       el('label', {}, 'Room name', name), el('label', {}, 'Password (optional)', pass),
-      button('Create room', () => openRoom({ code: 'RV-' + randomText(5), name: clean(name.value, 24) || 'My room', password: pass.value.trim() }), { className: 'primary' }),
+      button('Create room', () => {
+        // Arrived from a game's card: open the room with that game ready to pick.
+        const wanted = GAMES[params.get('game')];
+        if (wanted) Object.assign(view, { tab: 'games', q: wanted.title });
+        openRoom({ code: 'RV-' + randomText(5), name: clean(name.value, 24) || 'My room', password: pass.value.trim() });
+      }, { className: 'primary' }),
       button('Cancel', goHome));
   }
 
@@ -382,7 +390,14 @@
       statusText = clean(msg.text, 60);
       parts.status.textContent = statusText;
     } else if (msg.t === 'send') {
-      if (isHost) broadcast({ t: 'game', data: msg.data }); else send(link, { t: 'game', data: msg.data });
+      if (!isHost) send(link, { t: 'game', data: msg.data });
+      else if (Number.isInteger(msg.to)) {
+        // Something only one player may see, such as their cards.
+        const player = room.game && room.game.players[msg.to];
+        if (!player) return;
+        if (player.id === myId) toFrame({ t: 'receive', data: msg.data });
+        else if (conns.has(player.id)) send(conns.get(player.id), { t: 'game', data: msg.data });
+      } else broadcast({ t: 'game', data: msg.data });
     } else if (msg.t === 'back') {
       if (isHost) endGame(); else { view.tab = 'chat'; view.minimised = true; update(); }
     }
@@ -463,7 +478,7 @@
   /* The search box is kept between updates so typing is not interrupted. */
   function drawGames(favouritesOnly) {
     if (!parts.find) {
-      parts.find = el('input', { type: 'search', placeholder: 'Search games', ariaLabel: 'Search games', oninput: (e) => { view.q = e.target.value; drawGames(view.tab === 'favs'); } });
+      parts.find = el('input', { type: 'search', value: view.q, placeholder: 'Search games', ariaLabel: 'Search games', oninput: (e) => { view.q = e.target.value; drawGames(view.tab === 'favs'); } });
       parts.list = el('div', { className: 'list' });
     }
     if (parts.panel.firstChild !== parts.find) fill(parts.panel, parts.find, parts.list);

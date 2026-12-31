@@ -73,6 +73,12 @@ server.listen(0, '127.0.0.1', async () => {
           const now = await turn();
           if (now !== before) { taken[before]++; before = now; }
           await (now === 0 ? host : guest).evaluate((i) => {
+            /* global legalMoves, squareCenter */
+            // Checkers has too few legal squares to find by chance, so tap a real move.
+            if (location.pathname.includes('teahouse-checkers')) {
+              for (const sq of legalMoves(S.board, S.turn)[0].path) { const at = squareCenter(sq); onPointer('down', at.x, at.y, 'touch', 1); }
+              return;
+            }
             const x = Math.random() * W, y = Math.random() * H;
             onPointer('down', x, y, 'touch', 1);
             onPointer('move', x, Math.min(H - 5, y + 70), 'touch', 1);

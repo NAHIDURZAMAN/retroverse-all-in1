@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Colour Clash — RetroVerse</title>
+  <link rel="stylesheet" href="party.css">
+</head>
+<body>
+  <div class="people" id="people"></div>
+  <div class="title" id="title" role="status">Colour Clash is played inside a room.</div>
+  <div class="table"><button type="button" class="card back" id="draw" aria-label="Draw a card">DRAW</button><div class="card" id="top"></div><div class="now" id="now"></div></div>
+  <div class="choose" id="choose" hidden></div>
+  <div class="choose"><button type="button" class="ghost" id="pass" hidden>Pass</button><button type="button" id="again" hidden>Play again</button></div>
+  <div class="hand" id="hand"></div>
+  <script src="../online/room.js"></script>
+  <script src="cards.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: #0c0a18; color: #f6f4ff; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+button { min-height: 44px; min-width: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: linear-gradient(120deg, #7c5cff, #e2529f); color: #fff; font: 700 14px system-ui, sans-serif; cursor: pointer; }
+button:disabled { opacity: .35; cursor: default; }
+button.ghost { background: rgba(255, 255, 255, .1); }
+input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .15); background: #17142a; color: inherit; font: inherit; font-size: 16px; }
+.people { display: flex; gap: 6px; overflow-x: auto; flex: none; }
+.people span { flex: none; padding: 4px 10px; border-radius: 12px; border: 2px solid transparent; background: rgba(255, 255, 255, .07); font-size: .8rem; white-space: nowrap; }
+.people span.on { border-color: #ffd479; }
+.people b { color: #ffd479; }
+.title { flex: none; text-align: center; font-weight: 800; min-height: 1.4em; }
+
+/* Draw and Guess */
+.board { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+canvas { max-width: 100%; max-height: 100%; aspect-ratio: 1; background: #fff; border-radius: 16px; touch-action: none; }
+.tools, .say { flex: none; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.say { flex-wrap: nowrap; }
+.tools button[data-colour] { width: 44px; padding: 0; border: 3px solid transparent; }
+.tools button[aria-pressed="true"] { border-color: #fff; }
+.log { flex: none; height: 66px; margin: 0; padding: 4px 12px; list-style: none; overflow-y: auto; border-radius: 12px; background: rgba(255, 255, 255, .05); font-size: .82rem; }
+.log .good { color: #5ee7a0; font-weight: 700; }
+
+/* Colour Clash */
+.table { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 22px; border-radius: 22px; background: radial-gradient(circle, #24204a, #141128); }
+.card { flex: none; width: 66px; height: 98px; min-width: 66px; padding: 0; display: grid; place-items: center; border-radius: 12px; border: 3px solid #fff; font: 900 26px system-ui, sans-serif; color: #fff; text-shadow: 0 2px 3px rgba(0, 0, 0, .4); }
+.card.red { background: #e5484d; } .card.blue { background: #3b82f6; } .card.green { background: #22a55a; } .card.yellow { background: #e0a400; }
+.card.wild { background: conic-gradient(#e5484d, #e0a400, #22a55a, #3b82f6, #e5484d); }
+.card.back { background: repeating-linear-gradient(45deg, #2d2760, #2d2760 8px, #3a3280 8px, #3a3280 16px); font-size: 13px; }
+.now { font-size: .8rem; text-align: center; }
+.hand { flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px; }
+.hand .card:disabled { opacity: .45; }
+.hand .card:not(:disabled) { transform: translateY(-6px); }
+.choose { flex: none; display: flex; gap: 8px; justify-content: center; }
+.choose .red { background: #e5484d; } .choose .blue { background: #3b82f6; } .choose .green { background: #22a55a; } .choose .yellow { background: #e0a400; }
+
+/* The party engine (play.html) */
+body.arena { -webkit-user-select: none; user-select: none; touch-action: none; }
+.small { flex: none; text-align: center; font-size: .76rem; color: #a9a4c6; }
+.stage { flex: 1; min-height: 0; position: relative; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; background: transparent; border-radius: 0; }
+.choices { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-height: 30vh; overflow-y: auto; touch-action: pan-y; }
+.choices:empty { display: none; }
+.choices button.on { outline: 3px solid #ffd479; }
+.pad { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 8px 4px; }
+.stick { width: 118px; height: 118px; border-radius: 50%; background: rgba(255, 255, 255, .07); border: 2px solid rgba(255, 255, 255, .15); display: grid; place-items: center; touch-action: none; }
+.stick span { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(120deg, #7c5cff, #e2529f); pointer-events: none; }
+.acts { display: flex; gap: 10px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+.acts .act { width: 74px; height: 74px; padding: 0; border-radius: 50%; touch-action: none; }

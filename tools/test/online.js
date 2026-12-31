@@ -233,6 +233,44 @@ async function main() {
   check(true, 'Carrom in a room: both phones show whose turn it is');
   await finishGame();
 
+  // ---- Party games: private cards and words travel through the room ----
+  for (const title of ['Draw and Guess', 'Colour Clash']) {
+    await tab(host, 'Games');
+    await host.locator('.item', { hasText: title }).getByRole('button', { name: 'Play', exact: true }).click();
+    await guest.click("text=Yes, I'm ready");
+    await host.click('text=Start game');
+    const [h, g] = [await board(host), await board(guest)];
+    if (title === 'Colour Clash') {
+      await g.waitForFunction(() => document.querySelectorAll('#hand .card').length === 7, null, { timeout: 30000 });
+      check(await h.locator('#hand .card').count() === 7, 'Colour Clash in a room: each phone gets its own cards');
+    } else {
+      await g.waitForFunction(() => document.querySelector('#title').textContent.includes('Asha is drawing'), null, { timeout: 30000 });
+      check((await h.textContent('#title')).startsWith('Draw: '), 'Draw and Guess in a room: the drawer gets the word');
+    }
+    await finishGame();
+  }
+
+  // ---- A party game on the engine, and arriving from a game's card ----
+  await tab(host, 'Games');
+  await host.fill('[aria-label="Search games"]', 'snake arena');
+  await host.locator('.item', { hasText: 'Snake Arena' }).getByRole('button', { name: 'Play', exact: true }).click();
+  await guest.click("text=Yes, I'm ready");
+  await host.click('text=Start game');
+  const [sh, sg] = [await board(host), await board(guest)];
+  await sg.waitForFunction(() => /length/.test(document.getElementById('title').textContent), null, { timeout: 30000 });
+  check(/length/.test(await sh.textContent('#title')), 'Snake Arena in a room: both phones play');
+  if (shots) await guest.screenshot({ path: `${shots}/room-arena.png` });
+  await finishGame();
+  await tab(host, 'Games');
+  await host.fill('[aria-label="Search games"]', '');
+  if (shots) await host.screenshot({ path: `${shots}/room-games.png` });
+  const fromCard = await player('Card');
+  await fromCard.goto(`${base}room.html?create&game=kart-dash`);
+  await fromCard.click('button:has-text("Create room")');
+  await fromCard.waitForSelector('.item:has-text("Kart Dash")', { timeout: 30000 });
+  check(await fromCard.locator('.item').count() === 1, "a game's card opens a room with that game ready to pick");
+  await fromCard.close();
+
   // ---- Challenge: any other game, same level for everyone ----
   await tab(host, 'Games');
   await host.fill('[aria-label="Search games"]', 'sudok');

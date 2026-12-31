@@ -2,30 +2,32 @@
 (function () {
   'use strict';
   const GAMES = window.RETRO_GAMES, Store = window.RetroStore;
-  const byId = Object.fromEntries(GAMES.map((g) => [g.id, g]));
+  // Party games are only played together, so opening one starts a room.
+  const PARTY = (window.PARTY_GAMES || []).map((g, i) => ({ id: g.id, title: g.title, desc: g.desc, cats: [g.cat], n: GAMES.length + i + 1,
+    dir: `party-${g.id}`, party: true, levels: 0, twoPlayer: true, difficulty: 2, max: g.max }));
+  const ALL = [...GAMES, ...PARTY];
+  const byId = Object.fromEntries(ALL.map((g) => [g.id, g]));
+  const ONLINE = [...PARTY, ...(window.ONLINE_GAMES || []).map((id) => byId[id]).filter(Boolean)];
+  const isOnline = new Set(ONLINE.map((g) => g.id));
   const view = document.getElementById('view');
   const PAGE = 24;
   const ROOM = 'room.html';
-  const filters = { q: '', cat: 'All', difficulty: 0, players: 'all', sort: 'number', shown: PAGE };
+  const filters = { q: '', cat: 'All', sort: 'number', shown: PAGE };
   const favFilters = { q: '', cat: 'All', sort: 'added' };
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const thumb = (g) => `assets/thumbs/${g.dir}.jpg`;
-  const url = (g) => `games/${g.dir}/index.html`;
-  const levelText = (g) => (g.levels ? `${g.levels} levels` : 'Free play');
-  const categories = [...new Set(GAMES.flatMap((g) => g.cats))].sort();
+  const url = (g) => (g.party ? `${ROOM}?create&game=${g.id}` : `games/${g.dir}/index.html`);
+  const categories = [...new Set(ALL.flatMap((g) => g.cats))].sort();
+  const ICONS = { Action: '💥', Adventure: '🗺️', Arcade: '👾', Board: '♟️', Card: '🃏', Classic: '🕹️', 'Kids & Learning': '🧸', Puzzle: '🧩', Racing: '🏎️', Sports: '⚽', Strategy: '🏰', Word: '🔤', Social: '🕵️' };
 
   function card(g, data, extra) {
     const fav = !!data.favourites[g.id];
     return `<article class="card">
-      <a class="art" href="${url(g)}" data-play="${g.id}" tabindex="-1" aria-hidden="true"><img src="${thumb(g)}" alt="" loading="lazy" width="400" height="300"></a>
+      <a class="art" href="${url(g)}" data-play="${g.id}" tabindex="-1" aria-hidden="true"><img src="${thumb(g)}" alt="" loading="lazy" width="400" height="300">${isOnline.has(g.id) ? '<span class="badge">Online</span>' : ''}</a>
       <button class="heart${fav ? ' on' : ''}" data-fav="${g.id}" aria-pressed="${fav}" aria-label="Favourite ${esc(g.title)}">${fav ? '♥' : '♡'}</button>
-      <div class="body">
-        <h3 title="${esc(g.title)}">${esc(g.title)}</h3>
-        <p class="meta">${esc(g.cats[0])} · ${levelText(g)}${g.twoPlayer ? ' · <span class="tag">2P</span>' : ''}</p>
-        ${extra || ''}
-        <a class="btn" href="${url(g)}" data-play="${g.id}">Play<span class="sr"> ${esc(g.title)}</span></a>
-      </div></article>`;
+      <a class="name" href="${url(g)}" data-play="${g.id}"><h3>${esc(g.title)}</h3>
+        <p class="meta">${esc(g.cats[0])}${g.party ? ` · 2–${g.max}` : g.twoPlayer ? ' · <span class="tag">2P</span>' : ''}</p>${extra || ''}</a></article>`;
   }
   const row = (title, list, data, more, extra) => (list.length ? `
     <section><div class="head"><h2>${title}</h2>${more || ''}</div>
@@ -93,32 +95,35 @@
       const pick = (ids) => ids.map((id) => byId[id]).filter(Boolean);
       const d = daily();
       return `
+      <form class="find" id="find" role="search"><input type="search" id="find-q" placeholder="Search ${ALL.length} games" aria-label="Search games" autocomplete="off" enterkeyhint="search"></form>
+      <div id="found"></div>
+      <div id="home-body">
       <section class="hero">
         <div class="collage" aria-hidden="true">${pick(['neon-moto-rush', 'courtyard-ludo', 'apex-circuit']).map((g) => `<img src="${thumb(g)}" alt="" width="400" height="300">`).join('')}</div>
-        <p class="eyebrow">${data.guest ? `Hi, ${esc(data.name)} ${data.avatar}` : `${GAMES.length} games · free`}</p>
-        <h1>Play like it's<br>summer again</h1>
-        <p>Childhood classics, alone or with friends. No download.</p>
+        <p class="eyebrow">${data.guest ? `Hi, ${esc(data.name)} ${data.avatar}` : `${ALL.length} games · free`}</p>
+        <h1>Play with friends</h1>
         <div class="actions"><a class="btn" href="${ROOM}?create">Create room</a>
         <a class="btn ghost" href="#/multiplayer">Join room</a></div>
       </section>
-      <div class="chips" role="group" aria-label="Browse by type">${['Board', 'Racing', 'Puzzle', 'Arcade', 'Sports', 'Card', 'Classic', 'Adventure'].filter((c) => categories.includes(c))
-        .map((c) => `<button type="button" data-cat="${c}">${c}</button>`).join('')}</div>
-      ${welcome(data)}
+      <section><div class="head"><h2>Browse</h2><a href="#/games">All games</a></div>
+        <div class="tiles">${[['Online', '🌐', ONLINE.length], ...categories.map((c) => [c, ICONS[c] || '🎮', ALL.filter((g) => g.cats.includes(c)).length])]
+          .map(([c, icon, n]) => `<button type="button" data-cat="${esc(c)}"><i aria-hidden="true">${icon}</i><span>${esc(c === 'Kids & Learning' ? 'Kids' : c)}</span><small>${n}</small></button>`).join('')}</div></section>
       ${row('Continue playing', recent, data, '', (g) => {
         const p = Store.progress(g);
         return `<p class="meta">${ago(data.plays[g.id].last)}${g.levels ? ` · level ${p.current}` : ''}</p>
           ${g.levels ? `<div class="bar" role="img" aria-label="${p.percent}% complete"><span style="width:${p.percent}%"></span></div>` : ''}`;
       })}
-      ${row('Play with friends', pick(['courtyard-ludo', 'carrom-club', 'royal-courtyard', 'clubhouse-pool', 'village-football', 'frost-puck', 'teahouse-checkers', 'shuttle-court', 'sunset-backgammon', 'four-in-a-row']), data, '<a href="#/multiplayer">See all</a>')}
+      ${favs.length ? row('Your favourites', favs.slice(0, 10).map((id) => byId[id]), data, '<a href="#/favourites">See all</a>') : ''}
+      ${row('Party games', PARTY, data, '<a href="#/multiplayer">See all</a>')}
+      ${row('Board and table games, online', ONLINE.filter((g) => !g.party), data, '<a href="#/multiplayer">See all</a>')}
+      ${welcome(data)}
       <section class="daily"><img src="${thumb(d.game)}" alt="" width="400" height="300">
         <div><h2>Daily challenge</h2><h3>${esc(d.game.title)}</h3>
         <p>${d.full ? 'You already have every star here. Replay it for fun.' : 'Earn at least one new star today.'}</p>
         <p class="meta">${d.done ? '✅ Done today!' : 'Reward: 1 daily badge'} · ${d.total} earned</p>
         <a class="btn" href="${url(d.game)}" data-play="${d.game.id}">Play now</a></div></section>
       ${row('Editor\'s picks', GAMES.filter((g) => g.featured), data, '<a href="#/games">See all</a>')}
-      ${favs.length ? row('Your favourites', favs.slice(0, 10).map((id) => byId[id]), data, '<a href="#/favourites">See all</a>') : ''}
-      ${row('Fresh arrivals', GAMES.slice(-10).reverse(), data, '<a href="#/games">See all</a>')}
-      <p class="note">Tap ♡ on any game to keep it in your favourites.</p>`;
+      </div>`;
     },
 
     favourites(data) {
@@ -134,19 +139,11 @@
         <div id="results"></div>`;
     },
 
-    games(data) {
-      const most = Object.keys(data.plays).filter((id) => byId[id]).sort((a, b) => data.plays[b].count - data.plays[a].count).slice(0, 10);
-      return `<h1>Game list <small>${GAMES.length}</small></h1>
-        ${row('Featured <small>our picks, not a popularity ranking</small>', GAMES.filter((g) => g.featured), data)}
-        ${row('Your most played', most.map((id) => byId[id]), data, '', (g) => `<p class="meta">Played ${data.plays[g.id].count}×</p>`)}
-        ${row('Recently added', GAMES.slice(-10).reverse(), data)}
-        <p class="note">Popular, Trending and Top Rated lists need real player data, which RetroVerse does not collect yet.</p>
-        <h2>All games</h2>
-        <div class="filters">${search(filters, 'Search by name, category or type')}
-        ${select('cat', 'Category', ['All', ...categories].map((c) => [c, c]), filters.cat)}
-        ${select('players', 'Players', [['all', 'Any'], ['single', 'Single player'], ['two', 'Two players'], ['fav', 'Favourites']], filters.players)}
-        ${select('difficulty', 'Difficulty', [[0, 'Any'], [1, 'Easy'], [2, 'Medium'], [3, 'Hard'], [4, 'Expert']], filters.difficulty)}
-        ${select('sort', 'Sort', [['number', 'Collection order'], ['new', 'Recently added'], ['az', 'A to Z'], ['played', 'Most played by you']], filters.sort)}</div>
+    games() {
+      return `<h1>All games <small>${ALL.length}</small></h1>
+        <div class="finder">${search(filters, 'Search games')}
+        <div class="chips" role="group" aria-label="Type of game">${['All', 'Online', ...categories].map((c) => `<button type="button" data-chip="${esc(c)}" aria-pressed="${filters.cat === c}">${c === 'All' ? '' : `${c === 'Online' ? '🌐' : ICONS[c] || ''} `}${esc(c)}</button>`).join('')}</div></div>
+        <div class="filters one">${select('sort', 'Sort', [['number', 'Collection order'], ['az', 'A to Z'], ['new', 'Recently added'], ['played', 'Most played by you']], filters.sort)}</div>
         <div id="results"></div>`;
     },
 
@@ -160,8 +157,10 @@
             <button class="btn" type="submit">Join room</button></form><p id="code-error" role="alert"></p></section>
         </div>
         ${myRooms()}
-        <h2>Same device</h2><p class="note">These games can be played by two or more people on one screen. In a room, play Ludo, Chess, Carrom, Pool and more against each other, or challenge friends in all the other games.</p>
-        <div class="grid">${GAMES.filter((g) => g.twoPlayer).map((g) => card(g, data)).join('')}</div>`;
+        <h2 class="gap">Party games</h2><p class="note">Made for rooms, 2 to 10 players.</p>
+        <div class="grid">${PARTY.map((g) => card(g, data)).join('')}</div>
+        <h2 class="gap">Against each other</h2><p class="note">In a room you can also challenge friends in any other game.</p>
+        <div class="grid">${ONLINE.filter((g) => !g.party).map((g) => card(g, data)).join('')}</div>`;
     },
 
     profile(data) {
@@ -193,7 +192,7 @@
   function matches(g, f) {
     const q = f.q.trim().toLowerCase();
     const text = `${g.title} ${g.cats.join(' ')} ${g.desc} ${g.twoPlayer ? 'two player multiplayer' : 'single player'}`.toLowerCase();
-    return (!q || text.includes(q)) && (f.cat === 'All' || g.cats.includes(f.cat));
+    return (!q || text.includes(q)) && (f.cat === 'All' || (f.cat === 'Online' ? isOnline.has(g.id) : g.cats.includes(f.cat)));
   }
 
   /* Only the results are redrawn while typing, so the keyboard stays open. */
@@ -203,15 +202,16 @@
     const data = Store.load(), isFav = route() === 'favourites', f = isFav ? favFilters : filters;
     const count = (g) => (data.plays[g.id] ? data.plays[g.id].count : 0);
     const last = (g) => (data.plays[g.id] ? data.plays[g.id].last : 0);
-    const list = GAMES.filter((g) => matches(g, f) && (isFav ? data.favourites[g.id] : (
-      (!+f.difficulty || g.difficulty === +f.difficulty)
-      && (f.players === 'all' || (f.players === 'two' ? g.twoPlayer : f.players === 'fav' ? data.favourites[g.id] : !g.twoPlayer)))));
+    const list = ALL.filter((g) => matches(g, f) && (!isFav || data.favourites[g.id]));
+    // Names that begin with what was typed come first.
+    const q = f.q.trim().toLowerCase();
+    const rank = (g) => (!q ? 0 : g.title.toLowerCase().startsWith(q) ? 0 : g.title.toLowerCase().includes(q) ? 1 : 2);
     const sorts = {
       az: (a, b) => a.title.localeCompare(b.title), new: (a, b) => b.n - a.n, number: (a, b) => a.n - b.n,
       added: (a, b) => data.favourites[b.id] - data.favourites[a.id],
       played: (a, b) => (isFav ? last(b) - last(a) : count(b) - count(a)) || a.n - b.n,
     };
-    list.sort(sorts[f.sort]);
+    list.sort((a, b) => rank(a) - rank(b) || sorts[f.sort](a, b));
     const shown = isFav ? list : list.slice(0, f.shown);
     box.innerHTML = `<p class="meta" role="status">${list.length} game${list.length === 1 ? '' : 's'}</p>
       ${list.length ? `<div class="grid">${shown.map((g) => card(g, data)).join('')}</div>` : '<div class="empty"><p>No games match. Try another search or filter.</p></div>'}
@@ -259,8 +259,14 @@
     if (e.target.closest('[data-more]')) { filters.shown += PAGE; results(); }
     const chip = e.target.closest('[data-cat]');
     if (chip) {
-      Object.assign(filters, { q: '', cat: chip.dataset.cat, difficulty: 0, players: 'all', shown: PAGE });
+      Object.assign(filters, { q: '', cat: chip.dataset.cat, shown: PAGE });
       location.hash = '#/games';
+    }
+    const filter = e.target.closest('[data-chip]');
+    if (filter) {
+      Object.assign(filters, { cat: filter.dataset.chip, shown: PAGE });
+      document.querySelectorAll('[data-chip]').forEach((b) => b.setAttribute('aria-pressed', String(b === filter)));
+      results();
     }
     const avatar = e.target.closest('[data-avatar]');
     if (avatar) {
@@ -272,6 +278,17 @@
     }
   });
   document.addEventListener('input', (e) => {
+    if (e.target.id === 'find-q') {
+      // Results appear under the box on the home page, without leaving it.
+      const q = e.target.value.trim();
+      const hits = q ? ALL.filter((g) => matches(g, { q, cat: 'All' }))
+        .sort((a, b) => Number(!a.title.toLowerCase().startsWith(q.toLowerCase())) - Number(!b.title.toLowerCase().startsWith(q.toLowerCase())) || a.n - b.n) : [];
+      document.getElementById('home-body').hidden = !!q;
+      document.getElementById('found').innerHTML = !q ? '' : hits.length
+        ? `<p class="meta" role="status">${hits.length} found</p><div class="grid">${hits.slice(0, 30).map((g) => card(g, Store.load())).join('')}</div>`
+        : '<div class="empty" role="status"><p>No game has that name. Try “car”, “ludo” or “puzzle”.</p></div>';
+      return;
+    }
     if (e.target.id === 'nick') Store.update((d) => { d.name = e.target.value.trim() || 'Player'; });
     const name = e.target.dataset.filter;
     if (!name) return;
@@ -281,6 +298,7 @@
     results();
   });
   document.addEventListener('submit', (e) => {
+    if (e.target.id === 'find') { e.preventDefault(); document.getElementById('find-q').blur(); return; }
     if (e.target.id === 'guest') {
       e.preventDefault();
       const name = document.getElementById('guest-name').value.trim();

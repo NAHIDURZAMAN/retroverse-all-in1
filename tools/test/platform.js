@@ -35,8 +35,8 @@ async function main() {
       await page.goto(`${base}#/${route}`);
       const layout = await page.evaluate(() => {
         const nav = document.getElementById('nav').getBoundingClientRect();
-        const cut = [...document.querySelectorAll('.card h3, .btn, #nav span')].filter((e) => e.scrollWidth > e.clientWidth + 1).length;
-        const small = [...document.querySelectorAll('.btn, .heart, #nav a, select, input')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43).length;
+        const cut = [...document.querySelectorAll('.card h3, .btn, #nav span, .tiles span')].filter((e) => e.scrollWidth > e.clientWidth + 1).length;
+        const small = [...document.querySelectorAll('.btn, .heart, #nav a, select, input, .name, .tiles button, .chips button')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43).length;
         return { overflow: document.documentElement.scrollWidth - window.innerWidth, navIn: nav.left >= 0 && nav.right <= window.innerWidth + 1 && nav.bottom <= window.innerHeight + 1, cut, small };
       });
       const at = `${route} ${size.join('x')}`;
@@ -68,9 +68,16 @@ async function main() {
   check(await page.locator('#results .card').count() >= 1, 'search finds ludo');
   check(await page.evaluate(() => document.activeElement.dataset.filter === 'q'), 'search keeps focus while typing');
   await page.fill('[data-filter="q"]', '');
-  await page.selectOption('[data-filter="cat"]', 'Racing');
+  await page.click('[data-chip="Racing"]');
   check((await page.locator('#results .card .meta').allTextContents()).length > 0, 'category filter returns games');
-  await page.selectOption('[data-filter="cat"]', 'All');
+  await page.click('[data-chip="All"]');
+  check(await page.locator('#results .card').count() === 24, 'the All chip brings every game back');
+  await page.goto(base);
+  await page.fill('#find-q', 'carr');
+  check((await page.textContent('#found')).includes('Carrom Club') && !(await page.isVisible('#home-body')), 'searching on the home page shows results there');
+  await page.fill('#find-q', '');
+  check(await page.isVisible('#home-body'), 'clearing the search brings the home page back');
+  await page.goto(`${base}#/games`);
   await page.locator('#results [data-fav="snake-game"]').click();
   await page.reload();
   await page.goto(`${base}#/favourites`);

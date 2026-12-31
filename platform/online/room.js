@@ -21,7 +21,7 @@
         if (msg.t === 'start' && !started) {
           started = true;
           document.querySelectorAll('.rv-home').forEach((a) => a.remove());
-          game.start({ room: msg.room, seat: msg.seat, host: msg.host, bots: msg.bots, challenge: msg.challenge, send: (data) => post({ t: 'send', data }) });
+          game.start({ room: msg.room, seat: msg.seat, host: msg.host, bots: msg.bots, challenge: msg.challenge, send: (data, to) => post({ t: 'send', data, to }) });
         } else if (!started) return;
         else if (msg.t === 'receive') game.receive(msg.data);
         else if (msg.t === 'receive-host') game.hostReceive(msg.seat, msg.data);

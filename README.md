@@ -80,6 +80,10 @@ Games 01–10 have 50 levels each, in eight tiers from Beginner to Ultimate; the
    back in the same room.
 
 You can create or join several rooms (**My rooms**), and each has its own favourite games.
+**Party games** (made for rooms, 2–10 players): Draw and Guess, Colour Clash, Snake Arena, Blob Feast, Foam Frenzy,
+Tank Tussle, Fizz Bombers, Sky Bouncers, Kart Dash, Moto Hills, Obstacle Rush, Noggin Kick, Putt Party, Super Over,
+Night Visitor, Hill Poppers, Toy Box Clash, Dance Beat, Dungeon Crew and Word Bluff. They live in `platform/party/`.
+
 **Play together** on one board: Ludo, Chess, Checkers, Carrom, Pool, Backgammon, Mancala, Football, Badminton,
 Darts and more (19 games). **Challenge**: in every other
 game everyone plays the same level on their own device and the room ranks the results.
