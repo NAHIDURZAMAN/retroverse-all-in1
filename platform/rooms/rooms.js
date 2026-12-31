@@ -11,6 +11,13 @@
     'royal-courtyard': { title: 'Chess', icon: '♟️', url: 'games/49-royal-courtyard/index.html', min: 2, max: 2 },
     'courtyard-ludo': { title: 'Ludo', icon: '🎲', url: 'games/100-courtyard-ludo/index.html', min: 2, max: 4, bots: true },
   };
+  // Two-player games shared live between the host's and the guest's phones.
+  const SHARED = { mancala: '🫘', 'teahouse-checkers': '⛀', 'clubhouse-pool': '🎱', 'village-football': '⚽', 'pebble-flip': '⚫', 'five-stones': '⚪',
+    'ink-boxes': '✏️', 'mill-masters': '🔘', 'sunset-backgammon': '🎲', 'carrom-club': '🎯', 'lucky-pips': '🎲', 'glow-trails': '🏍️',
+    'frost-puck': '🏒', 'tavern-darts': '🎯', 'shuttle-court': '🏸' };
+  for (const g of window.RETRO_GAMES || []) {
+    if (SHARED[g.id]) GAMES[g.id] = { title: g.title, icon: SHARED[g.id], url: `games/${g.dir}/index.html`, min: 2, max: 2 };
+  }
   // Every other game on the shared shell: same level for all, best result wins.
   const CHALLENGES = Object.fromEntries((window.RETRO_GAMES || []).filter((g) => g.challenge).map((g) => [g.id, g]));
   const known = (id) => !!(GAMES[id] || CHALLENGES[id]);

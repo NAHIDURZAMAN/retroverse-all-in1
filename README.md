@@ -80,7 +80,8 @@ Games 01–10 have 50 levels each, in eight tiers from Beginner to Ultimate; the
    back in the same room.
 
 You can create or join several rooms (**My rooms**), and each has its own favourite games.
-**Play together** on one board: Ludo, Chess, Tic Tac Toe and Connect Four. **Challenge**: in every other
+**Play together** on one board: Ludo, Chess, Checkers, Carrom, Pool, Backgammon, Mancala, Football, Badminton,
+Darts and more (19 games). **Challenge**: in every other
 game everyone plays the same level on their own device and the room ranks the results.
 
 A room is live only while its creator has it open, because their device runs it. Devices connect

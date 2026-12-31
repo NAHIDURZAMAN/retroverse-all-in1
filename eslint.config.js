@@ -37,8 +37,8 @@ module.exports = [
   },
   {
     // Also runs small snippets inside the browser page
-    files: ['tools/test/platform.js', 'tools/test/online.js'],
-    languageOptions: { globals: { ...globals.node, ...globals.browser, S: 'readonly', game: 'readonly', state: 'readonly', random: 'writable', RetroStore: 'readonly', handleHumanMove: 'readonly', humanDrop: 'readonly', choose: 'readonly', squareIndex: 'readonly', endLevel: 'readonly' } },
+    files: ['tools/test/platform.js', 'tools/test/online.js', 'tools/test/shared.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser, S: 'readonly', game: 'readonly', state: 'readonly', random: 'writable', RetroStore: 'readonly', handleHumanMove: 'readonly', humanDrop: 'readonly', choose: 'readonly', squareIndex: 'readonly', endLevel: 'readonly', onPress: 'readonly', onKey: 'readonly', onPointer: 'readonly', keys: 'readonly', H: 'readonly', W: 'readonly' } },
   },
   {
     // The service worker that makes RetroVerse installable

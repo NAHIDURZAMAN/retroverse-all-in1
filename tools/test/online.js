@@ -226,6 +226,13 @@ async function main() {
   if (shots) await guest.screenshot({ path: `${shots}/room-chess.png` });
   await finishGame();
 
+  // ---- A two-player game shared between the phones ----
+  [a, b] = await choose('Carrom Club');
+  await says(host, 'Your turn');
+  await says(guest, 'Waiting for Asha');
+  check(true, 'Carrom in a room: both phones show whose turn it is');
+  await finishGame();
+
   // ---- Challenge: any other game, same level for everyone ----
   await tab(host, 'Games');
   await host.fill('[aria-label="Search games"]', 'sudok');
