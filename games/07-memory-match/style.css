@@ -825,3 +825,134 @@ kbd {
     display: none;
   }
 }
+
+/* ---------- 15. Goal strip, special cards and the level tiers ---------- */
+.goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  max-width: 100%;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.goal b,
+.goal .turn {
+  color: var(--gold-pale);
+}
+
+.chip {
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  padding: 2px;
+  background: var(--parchment);
+  border: 2px solid var(--gold-deep);
+  border-radius: 6px;
+}
+
+.chip svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Violet ink: dark page, and a square seal so colour is not the only clue */
+.card-front.violet,
+.chip.violet {
+  background: #5b35a8;
+  border-color: #cdb4ff;
+}
+
+.two-inks .card-front::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c28a00;
+}
+
+.two-inks .card-front.violet::after {
+  border-radius: 1px;
+  background: #fff;
+}
+
+.card.matched .card-front.violet {
+  box-shadow: inset 0 0 0 3px #5b35a8, inset 0 0 0 4px var(--gold), 0 0 18px rgba(232, 198, 111, 0.85);
+}
+
+.card-front.cursed {
+  background: #e7a3ad;
+}
+
+.card.chained {
+  cursor: not-allowed;
+}
+
+.card.chained:not(.flipped) .card-back {
+  border-color: #9aa3ad;
+}
+
+.card.chained::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: 8%;
+  right: 8%;
+  top: 46%;
+  height: 9px;
+  background: repeating-linear-gradient(90deg, #c7ced6 0 7px, #5d6670 7px 10px);
+  border: 1px solid #2c3238;
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+.card.moved .card-inner {
+  animation: moved 0.9s ease-out;
+}
+
+@keyframes moved {
+  0%, 60% { box-shadow: 0 0 0 4px var(--good), 0 0 18px var(--good); border-radius: 10px; }
+  100%    { box-shadow: none; }
+}
+
+/* Fifty chapters: the list starts at the top and scrolls */
+#levels {
+  justify-content: flex-start;
+}
+
+#levels > * {
+  flex: none;
+}
+
+.tier {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border-bottom: 1px solid rgba(232, 198, 111, 0.35);
+}
+
+.btn {
+  min-height: 44px;
+}
+
+/* The narrowest phones: keep six cards a row at a full 44px each */
+@media (max-width: 340px) {
+  .app {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .stage {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+}

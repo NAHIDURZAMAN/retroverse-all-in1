@@ -41,7 +41,10 @@
             <label class="choice"><input type="radio" name="target" value="11"><span>11</span></label>
           </fieldset>
         </div>
-        <button class="btn btn-primary" id="start-btn" type="button">Start Match</button>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="start-btn" type="button">Start Match</button>
+          <button class="btn" id="levels-btn" type="button">50 Levels</button>
+        </div>
       </div>
 
       <!-- Pause -->
@@ -49,6 +52,18 @@
         <h2>Paused</h2>
         <button class="btn btn-primary" id="resume-btn" type="button">Resume</button>
         <p class="hint">P or Space to resume</p>
+      </div>
+
+      <!-- Level result -->
+      <div class="overlay" id="result" hidden>
+        <h2 id="result-title">Level Clear!</h2>
+        <p class="final" id="result-stars">★★★</p>
+        <p class="hint" id="result-text"></p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="next-btn" type="button">Next Level</button>
+          <button class="btn" id="replay-btn" type="button">Replay</button>
+          <button class="btn" id="levels-btn-2" type="button">Levels</button>
+        </div>
       </div>
 
       <!-- Match over -->
@@ -63,6 +78,17 @@
       </div>
     </div>
 
+    <p class="goal-line" id="goal-line" aria-live="polite" hidden></p>
+
+    <!-- Level select -->
+    <section class="level-screen" id="levels" aria-label="Choose a level" hidden>
+      <div class="level-head">
+        <h2>Levels</h2>
+        <button class="btn" id="levels-back" type="button">Back</button>
+      </div>
+      <div id="level-list"></div>
+    </section>
+
     <p class="rotate-hint">Tip: turn your phone sideways for a bigger table.</p>
 
     <nav class="controls" aria-label="Game controls">
@@ -76,6 +102,8 @@
       <summary>How to play</summary>
       <p>Hit the ball past your opponent's paddle to score. Where the ball hits your paddle decides the angle:
         the edges send it off steeply, the middle sends it straight. Every hit makes the ball a little faster.</p>
+      <p><b>50 Levels:</b> each level has its own goal, shown under the table. Lose no lives for 3 stars, one for 2.
+        Finishing a level unlocks the next.</p>
       <ul class="keys">
         <li><strong>Left player:</strong> <kbd>W</kbd> <kbd>S</kbd> (1P mode also <kbd>↑</kbd> <kbd>↓</kbd>), or move the mouse / drag over the table</li>
         <li><strong>Right player (2P):</strong> <kbd>↑</kbd> <kbd>↓</kbd>, or drag on the right half of the table</li>

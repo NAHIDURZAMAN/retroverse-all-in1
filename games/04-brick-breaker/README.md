@@ -40,6 +40,10 @@ Damaged bricks show cracks. Breaking several bricks before the ball comes back t
 | Pause / resume | `P` (resume also with `Space`) or the **Pause** button |
 | Restart · Menu · Sound | `R` · `Esc` · `M` |
 
+## 🏁 50 Levels
+
+Press **50 Levels** on the start menu (the classic 5-level run is still **Start Game**). Levels 1-5 are the classic maps; the other 45 add walls, bombs, key-and-gate locks, healing and invisible bricks, sliding rows, a falling wall, wind, gravity, portals, bumpers, fireball and new goals. Lose no balls for 3 stars, one for 2. Your best score per level is saved in your browser under `retroverse:brick-breaker`.
+
 ## ✨ Features
 
 - 5 hand-made levels (Warm-up, Pyramid, Checkers, Fortress, Big Heart), each a little faster

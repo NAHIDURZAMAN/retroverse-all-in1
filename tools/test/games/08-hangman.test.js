@@ -30,8 +30,9 @@
     press('Enter', document.body);
     ok(state.phase === 'levels' && !levelsOverlay.hidden, 'Enter on the menu opens the level select');
     const cards = document.querySelectorAll('.level-card');
-    ok(cards.length === 10 && document.querySelectorAll('.level-card.locked').length === 9 && !cards[0].disabled && cards[1].disabled,
-      'only level 1 is open, 9 levels look locked');
+    ok(cards.length === 50 && document.querySelectorAll('.level-card.locked').length === 49 && !cards[0].disabled && cards[1].disabled,
+      'only level 1 is open, 49 levels look locked');
+    ok([...document.querySelectorAll('.level-grid .tier')].map(h => h.textContent).join() === 'Beginner,Easy,Normal,Advanced,Expert,Master,Challenge,Ultimate', '8 tier headings on the level screen');
     ok(startLevel(1) === false && state.phase === 'levels', 'a locked level cannot be started');
     clickEl(cards[0]);
     ok(state.phase === 'playing' && state.levelIndex === 0 && state.words.length === 3 && levelsOverlay.hidden, 'clicking level 1 starts it with 3 words');
@@ -134,35 +135,181 @@
     ok(!document.querySelectorAll('.level-card')[1].disabled && document.querySelectorAll('.level-card')[2].disabled &&
       document.querySelectorAll('.level-card')[0].querySelectorAll('.star.on').length === 3, 'level 2 now open, level 3 locked, level 1 shows 3 stars');
 
-    // --- Last level ---
+    // --- Level 10 is unchanged and leads on to 11 ---
     state.progress.unlocked = 10;
     startLevel(9, ['JAZZ', 'QUIZ', 'JINX']);
     ok(state.balloonsLeft === 5 && state.hintsLeft === 1, 'level 10: 5 balloons, 1 hint');
     for (const w of ['JAZZ', 'QUIZ', 'JINX']) { solve(w); await waitFor(() => state.phase !== 'between'); }
     await waitFor(() => state.phase === 'result');
-    ok(document.getElementById('next-btn').hidden && document.getElementById('result-text').textContent.includes('every level') && state.progress.unlocked === 10,
-      'clearing level 10: no Next button, "cleared every level", unlock stays at 10');
+    ok(!document.getElementById('next-btn').hidden && state.progress.unlocked === 11, 'clearing level 10 opens level 11');
+    state.progress.unlocked = 50;
+    startLevel(49, ['CRYPT', 'GLYPH', 'JAZZ', 'QUIZ', 'JINX']);
+    for (let i = 0; i < 5; i++) { solve(state.word); await waitFor(() => state.phase !== 'between'); }
+    await waitFor(() => state.phase === 'result');
+    ok(document.getElementById('next-btn').hidden && document.getElementById('result-text').textContent.includes('every level') && state.progress.unlocked === 50,
+      'clearing level 50: no Next button, "cleared every level", unlock stays at 50');
 
     // --- Menu, sound, saving and loading ---
     press('Escape', document.body);
     ok(state.phase === 'menu' && !menuOverlay.hidden && Number(document.getElementById('total-stars').textContent) === totalStars() && totalStars() >= 6,
       'Esc opens the menu, which shows the total stars');
-    ok(!document.getElementById('continue-btn').hidden && document.getElementById('continue-btn').textContent === 'Continue: Level 10', 'Continue button shows the highest open level');
+    ok(!document.getElementById('continue-btn').hidden && document.getElementById('continue-btn').textContent === 'Continue: Level 50', 'Continue button shows the highest open level');
     const sound = state.soundOn;
     press('0', document.body);
     ok(state.soundOn === !sound && document.getElementById('sound-btn').textContent.includes(state.soundOn ? 'On' : 'Off') && saved().soundOn === state.soundOn, '0 toggles sound and saves it');
     press('0', document.body);
 
-    localStorage.setItem('retroverse:hangman', JSON.stringify({ version: 1, unlocked: 99, levels: { 1: { stars: 7, best: 120 }, 2: { stars: 2, best: 80 }, 44: { stars: 3, best: 1 }, x: 5 }, soundOn: false }));
+    localStorage.setItem('retroverse:hangman', JSON.stringify({ version: 1, unlocked: 99, levels: { 1: { stars: 7, best: 120 }, 2: { stars: 2, best: 80 }, 77: { stars: 3, best: 1 }, x: 5 }, soundOn: false }));
     state.progress = { unlocked: 1, levels: {} }; state.soundOn = true;
     loadProgress();
-    ok(state.progress.unlocked === 10 && state.progress.levels['1'].stars === 3 && state.progress.levels['2'].best === 80 && !state.progress.levels['44'] && !state.progress.levels.x && state.soundOn === false,
+    ok(state.progress.unlocked === 50 && state.progress.levels['1'].stars === 3 && state.progress.levels['2'].best === 80 && !state.progress.levels['77'] && !state.progress.levels.x && state.soundOn === false,
       'loading clamps bad values and skips unknown levels');
     localStorage.setItem('retroverse:hangman', '{not json');
     state.progress = { unlocked: 1, levels: {} };
     let threw = false; try { loadProgress(); } catch (e) { threw = true; }
     ok(!threw && state.progress.unlocked === 1, 'broken saved data does not crash the game');
     state.soundOn = true; saveProgress();
+
+
+    // --- A robot proves every level can be won ---
+    // It sees what a player sees (category, blanks, jumbled letters, keys) and
+    // guesses the most likely letter among the words that still fit.
+    const fits = (word, level) => {
+      if (word.length !== state.word.length) return false;
+      if (level.spell) {
+        const sorted = w => w.split(' ').map(p => p.split('').sort().join('')).join(' ');
+        if (sorted(word) !== sorted(state.word)) return false;
+      }
+      for (let i = 0; i < word.length; i++) {
+        if (state.revealed[i] ? word[i] !== state.word[i] : word[i] === ' ' || state.guessed.has(word[i])) return false;
+      }
+      return true;
+    };
+    const robotWord = () => {
+      const level = LEVELS[state.levelIndex];
+      const index = state.wordIndex;
+      const missed = new Set();
+      let notNext = new Set();     // letters that were not the next one (spelling levels)
+      for (let turn = 0; turn < 60 && state.phase === 'playing' && state.wordIndex === index; turn++) {
+        const candidates = wordsForLevel(state.levelIndex)
+          .filter(w => fits(w, level) && ![...missed].some(l => w.includes(l)) &&
+            !(level.spell && notNext.has(w[state.revealed.indexOf(false)])));
+        const score = {};
+        candidates.forEach(w => {
+          const open = level.spell ? [w[state.revealed.indexOf(false)]] : [...new Set([...w].filter((c, i) => !state.revealed[i]))];
+          open.filter(l => !vowelBlocked(l)).forEach(l => { score[l] = (score[l] || 0) + (VOWELS.includes(l) && level.vowels ? 0.5 : 1); });
+        });
+        const letter = Object.keys(score).sort((a, b) => score[b] - score[a] || (a < b ? -1 : 1))[0];
+        if (!letter) return false;
+        // Like a player, spend a hint when the balloons run low
+        if (state.balloonsLeft <= 3 && state.hintsLeft > 0 && useHint()) { notNext = new Set(); continue; }
+        if (guessLetter(letter) !== 'wrong') notNext = new Set();
+        else if (!state.word.includes(letter)) missed.add(letter);
+        else notNext.add(letter);
+      }
+      return state.phase === 'between';
+    };
+    const realRandom = Math.random;
+    let seed = 7;
+    Math.random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    state.soundOn = false;
+    state.progress.unlocked = 50;
+    TIMING.wordWon = 1e7; TIMING.wordLost = 1e7;   // the robot moves on by itself
+    const stuck = [];
+    let played = 0;
+    for (let n = 0; n < LEVELS.length; n++) {
+      const level = LEVELS[n];
+      // First try every word on its own, counting how much it costs
+      const cost = wordsForLevel(n).map(word => {
+        startLevel(n, [word]);
+        const solved = robotWord();
+        played++;
+        if (!solved) stuck.push((n + 1) + ':' + word + ' (' + state.lossReason + ')');
+        return { word, pops: level.balloons - state.balloonsLeft };
+      });
+      // Then a whole level made of the most expensive words
+      const worst = cost.sort((a, b) => b.pops - a.pops).slice(0, wordCount(n)).map(c => c.word);
+      startLevel(n, worst);
+      let cleared = 0;
+      for (let k = 0; k < worst.length; k++) {
+        if (!robotWord()) break;
+        cleared++;
+        if (k < worst.length - 1) { clearTimeout(pendingTimer); state.wordIndex++; startWord(); }
+      }
+      if (cleared !== worst.length) stuck.push((n + 1) + ': hardest set, stopped at ' + state.word + ' (' + state.lossReason + ')');
+      else { clearTimeout(pendingTimer); levelComplete(); if (!state.progress.levels[n + 1]) stuck.push((n + 1) + ': not saved'); }
+    }
+    Math.random = realRandom;
+    ok(!stuck.length, 'a letter-counting robot wins all 50 levels, every word and the hardest set (' + played + ' words) ' + stuck.slice(0, 12).join(' | '));
+
+    // --- Each new rule ---
+    TIMING.wordWon = 60; TIMING.wordLost = 60;
+    const start = (n, words) => startLevel(n - 1, words);
+    start(13, ['MANGO', 'LEMON', 'PEACH']);
+    ok(guessLetter('A') === 'wrong' && shownWord() === '_____' && !key('A').disabled && guessLetter('M') === 'correct' && guessLetter('A') === 'correct',
+      'spell: only the next letter counts, and it can be used when its turn comes');
+    ok(document.getElementById('rules-line').textContent.includes('AGMNO'), 'spell: the jumbled letters are shown');
+    start(15, ['BANANA', 'PANDA', 'CAMEL']);
+    guessLetter('A');
+    ok(shownWord() === '_A____' && !key('A').disabled && key('A').classList.contains('right'), 'one copy: only the first A is written and the key stays');
+    guessLetter('A'); guessLetter('A');
+    ok(shownWord() === '_A_A_A' && key('A').disabled, 'one copy: the key closes after the last A');
+    start(16, wordsForLevel(15).slice(0, 5));
+    guessLetter([...ALPHABET].find(l => !state.word.includes(l)));
+    solve(state.word);
+    await waitFor(() => state.phase === 'playing');
+    ok(state.wordIndex === 1 && state.balloonsLeft === 8 && document.getElementById('hud-word').textContent === '2/5', 'marathon: balloons carry over to the next word');
+    start(17, ['STORM', 'FLOOD', 'HUMID']);
+    const places = () => [...ALPHABET].map(l => key(l).style.order).join();
+    const firstPlaces = places(); guessLetter('S');
+    ok(places() !== firstPlaces, 'wandering keys move after a guess');
+    start(18, ['KNEE', 'CHIN', 'SKIN']);
+    guessLetter('A'); guessLetter('O');
+    ok(guessLetter('E') === 'blocked' && key('E').disabled, 'two vowels: a third vowel cannot be guessed');
+    start(20, ['SPARROW', 'PIGEON', 'EAGLE']);
+    ['S', 'P', 'A', 'R'].forEach(guessLetter);
+    ok(state.balloonsLeft === 6 && state.wrong === 0, 'crow: pecks a balloon on the 4th guess');
+    start(21, ['TRAIN', 'TRUCK', 'FERRY']);
+    tickTimer(10);
+    ok(document.getElementById('rules-line').textContent.includes('35 s'), 'timer: counts down on the board');
+    press(' ', document.body); tickTimer(100);
+    ok(state.phase === 'paused' && state.timeLeft === 35, 'timer: stops while paused');
+    press(' ', document.body); tickTimer(36);
+    ok(state.phase === 'falling' && state.lossReason === 'time', 'timer: running out loses the word');
+    start(23, ['GUITAR', 'FLUTE', 'DRUM']);
+    state.jinx = ['Z']; guessLetter('Z');
+    ok(state.balloonsLeft === 5 && state.wrong === 1, 'jinx: a missed jinx letter pops two balloons');
+    start(24, ['EGYPT', 'JAPAN', 'NEPAL']);
+    guessLetter('Q');
+    ok(state.revealed.filter(Boolean).length >= 1, 'parrot: writes a letter after your miss');
+    ['Z', 'X', 'V', 'W'].forEach(guessLetter);
+    ok(state.phase === 'falling' && state.lossReason === 'parrot', 'parrot: finishing the word beats you');
+    start(25, ['PURPLE', 'SILVER', 'CIRCLE']);
+    ok(wordEl.classList.contains('fading'), 'vanishing chalk: letters fade');
+    start(26, ['BAKER', 'PILOT', 'NURSE']);
+    guessLetter('Z');
+    ok(!key('Z').disabled && !key('Z').classList.contains('wrong') && guessLetter('Z') === 'wrong', 'forgetful board: a miss is not marked and can cost again');
+    start(12, ['CLOCK', 'ECHO', 'COMB']);
+    ok(document.getElementById('rules-line').textContent.includes('hands') && wordsForLevel(11).every(w => CLUES[w]), 'riddles: every riddle word has a clue on the board');
+    state.soundOn = true;
+
+    // --- Old saves from the 10-level version ---
+    const old = {}; for (let i = 1; i <= 10; i++) old[i] = { stars: 2, best: 500 };
+    localStorage.setItem('retroverse:hangman', JSON.stringify({ version: 1, unlocked: 10, levels: old }));
+    state.progress = { unlocked: 1, levels: {} };
+    loadProgress();
+    ok(state.progress.unlocked === 11 && state.progress.levels['10'].best === 500, 'a finished 10-level save keeps its stars and opens level 11');
+
+    // --- Phone layout ---
+    state.progress.unlocked = 50;
+    openLevels();
+    ok(levelsOverlay.scrollWidth <= levelsOverlay.clientWidth && [...document.querySelectorAll('.level-card')].every(c => c.offsetHeight >= 44 && c.offsetWidth >= 44 && c.scrollWidth <= c.clientWidth), 'level screen: 50 tiles, no sideways overflow');
+    const wide = LEVELS.filter((l, i) => {
+      const longest = wordsForLevel(i).sort((a, b) => b.length - a.length)[0];
+      startLevel(i, [longest]);
+      return wordEl.scrollWidth > wordEl.clientWidth + 2 || document.documentElement.scrollWidth > innerWidth;
+    }).map(l => l.name);
+    ok(!wide.length, 'the longest word of every level fits ' + wide.join());
 
     // --- Layout ---
     startLevel(0, ['PHOTOSYNTHESIS', 'APPLE', 'LEMON']);

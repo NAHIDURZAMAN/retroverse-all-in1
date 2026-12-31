@@ -116,12 +116,41 @@ const CARD_BACK_ART =
   '<polygon points="46,20 48.5,26 55,26.5 50,30.5 51.5,37 46,33.5 40.5,37 42,30.5 37,26.5 43.5,26" fill="#fbe9b7"/>' +
   '</svg>';
 
-// The 12 levels ("chapters"). cols × rows is the LANDSCAPE layout;
+// The 50 levels ("chapters"). cols × rows is the LANDSCAPE layout;
 // on tall phone screens the grid is turned around automatically.
 //   peekMs:       show every card for a moment before the start
 //   moveLimit:    lose if you run out of moves
 //   timeLimit:    seconds to clear the board (the clock starts on the first flip)
 //   shuffleEvery: after this many misses, the face-down cards swap places
+//   shape:        a picture of the table ('#' = card, '.' = gap) instead of cols × rows
+//   group: 3      cards come in threes
+//   cursed:       number of inkblot cards with no twin (flipping one costs a move)
+//   chains:       { groups, after }: that many sets stay chained until `after` sets are found
+//   order:        sets must be found in the order shown
+//   wanted:       only this many marked symbols have to be found
+//   colours:      every symbol comes in two colours: symbol AND colour must match
+//   swapEvery:    after this many misses two face-down cards visibly trade places
+//   walkEvery:    after this many misses every face-down card moves one place on
+//   missLimit:    lose after this many wrong turns
+//   rival:        { memory, recall }: a ghost takes turns with you; find more sets than it
+const SHAPES = {
+  diamond:   ['..##..', '.####.', '######', '######', '.####.', '..##..'],
+  ring:      ['######', '#....#', '#....#', '#....#', '######'],
+  cross:     ['.##.', '.##.', '####', '####', '.##.', '.##.'],
+  pyramid:   ['..##..', '.####.', '######', '######'],
+  heart:     ['.#..#.', '######', '######', '.####.', '..##..'],
+  towers:    ['##..##', '##..##', '##..##', '######', '##..##'],
+  hourglass: ['######', '.####.', '..##..', '.####.', '######'],
+  stairs:    ['#.....', '##....', '###...', '####..', '#####.', '######'],
+  lantern:   ['..##..', '.####.', '######', '######', '.####.', '.####.'],
+  globe:     ['.####.', '######', '######', '######', '######', '.####.'],
+  dome:      ['.####.', '######', '######', '######', '######', '######']
+};
+
+// Level screen headings: [name, last level of the tier]
+const TIERS = [['Beginner', 6], ['Easy', 12], ['Normal', 18], ['Advanced', 25],
+  ['Expert', 31], ['Master', 37], ['Challenge', 44], ['Ultimate', 50]];
+
 const LEVELS = [
   { name: 'First Page',      cols: 3, rows: 2,
     text: 'Flip two cards. If their symbols match, they stay open. Find all the pairs!' },
@@ -146,15 +175,108 @@ const LEVELS = [
   { name: 'Midnight Bell',   cols: 6, rows: 6, timeLimit: 150, moveLimit: 48,
     text: 'The bell is about to strike. Watch both the clock and your moves.' },
   { name: 'Forbidden Wing',  cols: 6, rows: 6, timeLimit: 200, shuffleEvery: 4,
-    text: 'The final chapter: restless cards AND a burning candle. Good luck, librarian.' }
+    text: 'The final chapter: restless cards AND a burning candle. Good luck, librarian.' },
+
+  // --- Normal ---
+  { name: 'Three of a Kind', cols: 4, rows: 3, group: 3,
+    text: 'These spell cards come in threes. Turn over three of the same symbol to keep them.' },
+  { name: 'Diamond Desk',    shape: 'diamond',
+    text: 'A diamond-shaped table. Use its corners as landmarks.' },
+  { name: 'Spilled Ink',     cols: 5, rows: 4, cursed: 2,
+    text: 'Two cards are cursed inkblots with no twin. Touching one costs an extra move: remember where they are.' },
+  { name: 'Chained Tomes',   cols: 4, rows: 4, chains: { groups: 3, after: 2 },
+    text: 'Some books are chained shut. Find two pairs elsewhere and the chains fall off.' },
+  { name: "Librarian's List", cols: 4, rows: 3, order: true,
+    text: 'Return the pairs in the order on the list. The strip above the cards shows which one is next.' },
+  { name: 'Ghostly Guest',   cols: 6, rows: 3, rival: { memory: 3, recall: 0.5 },
+    text: 'A forgetful ghost takes turns with you. A match earns another turn. Finish with more pairs than the ghost.' },
+  // --- Advanced ---
+  { name: 'Two Inks',        cols: 4, rows: 4, colours: true,
+    text: 'Each symbol comes in gold ink and in violet ink. Both the symbol and the ink must match.' },
+  { name: 'Trading Places',  cols: 5, rows: 4, swapEvery: 2,
+    text: 'After every second miss two hidden cards trade places. They glow as they move, so follow them.' },
+  { name: 'Treasure Index',  cols: 6, rows: 4, wanted: 3, moveLimit: 30,
+    text: 'Only the three pairs on the index matter. Find them before your moves run out.' },
+  { name: 'Heart of Stories', shape: 'heart', peekMs: 2000,
+    text: 'A heart of twenty cards, shown only briefly.' },
+  { name: 'Moving Walkway',  cols: 4, rows: 4, walkEvery: 3,
+    text: 'After every third miss each hidden card steps one place along, reading left to right. The last wraps to the first.' },
+  { name: 'Careful Hands',   cols: 5, rows: 4, missLimit: 14,
+    text: 'These pages are fragile. Too many wrong turns and the chapter closes.' },
+  { name: 'Triple Shelf',    cols: 6, rows: 3, group: 3, peekMs: 3500,
+    text: 'Six sets of three, with a short glance first.' },
+  // --- Expert ---
+  { name: 'Ring of Order',   shape: 'ring', order: true, peekMs: 3000,
+    text: 'A ring of books, to be returned in list order.' },
+  { name: 'Cursed Crossing', shape: 'cross', cursed: 2, timeLimit: 90,
+    text: 'A crossroads with two inkblots, lit by a single candle.' },
+  { name: 'Hourglass Duel',  shape: 'hourglass', rival: { memory: 5, recall: 0.6 },
+    text: 'The ghost remembers a little more now. Beat it on the hourglass table.' },
+  { name: 'Iron Bindings',   cols: 6, rows: 5, chains: { groups: 6, after: 6 }, moveLimit: 42,
+    text: 'Six pairs are chained until you find six others, and your moves are counted.' },
+  { name: 'Ink Alchemy',     cols: 6, rows: 4, colours: true, timeLimit: 130,
+    text: 'Two inks and one candle. Look at the colour as well as the symbol.' },
+  { name: 'Spiral Stairs',   shape: 'stairs', group: 3, moveLimit: 36,
+    text: 'Seven sets of three climb the stairs.' },
+  // --- Master ---
+  { name: 'Shifting Pyramid', shape: 'pyramid', swapEvery: 1,
+    text: 'Every miss makes two hidden cards trade places. Watch the glow.' },
+  { name: 'Twin Towers',     shape: 'towers', timeLimit: 110, peekMs: 2000,
+    text: 'Two towers of books, one short candle.' },
+  { name: 'Secret Catalogue', shape: 'globe', wanted: 4, cursed: 4, moveLimit: 44,
+    text: 'Four inkblots guard four wanted pairs.' },
+  { name: 'Triple Inks',     cols: 6, rows: 4, group: 3, colours: true,
+    text: 'Sets of three, in two inks. Gold and violet never mix.' },
+  { name: 'Endless Walk',    cols: 6, rows: 3, walkEvery: 2,
+    text: 'After every second miss all hidden cards step one place along.' },
+  { name: 'Lantern Rival',   shape: 'lantern', rival: { memory: 6, recall: 0.65 },
+    text: 'Thirteen pairs and a sharper ghost.' },
+  // --- Challenge ---
+  { name: 'The Long List',   cols: 6, rows: 4, order: true, peekMs: 3500,
+    text: 'Twelve pairs, strictly in order.' },
+  { name: 'Glass Floor',     cols: 6, rows: 5, cursed: 2, missLimit: 24, peekMs: 2000,
+    text: 'Few mistakes allowed, and two inkblots to step around.' },
+  { name: 'Blotted Triples', cols: 5, rows: 4, group: 3, cursed: 2, timeLimit: 140,
+    text: 'Six sets of three and two inkblots against the candle.' },
+  { name: 'Dancing Inks',    cols: 6, rows: 5, colours: true, swapEvery: 3,
+    text: 'Two inks, and the cards trade places.' },
+  { name: 'Chain Walk',      cols: 6, rows: 6, chains: { groups: 6, after: 6 }, walkEvery: 4,
+    text: 'Chained books on a moving floor.' },
+  { name: 'Diamond Dash',    shape: 'diamond', timeLimit: 90, moveLimit: 32,
+    text: 'The diamond again, now against both candle and counter.' },
+  { name: 'Phantom Scholar', cols: 6, rows: 5, rival: { memory: 7, recall: 0.7 },
+    text: 'The ghost has been studying. Fifteen pairs, most wins.' },
+  // --- Ultimate ---
+  { name: 'Inked Orders',    cols: 6, rows: 4, order: true, colours: true,
+    text: 'The list asks for a symbol in a certain ink. Read it closely.' },
+  { name: 'Thirty-Six Sisters', cols: 6, rows: 6, group: 3, missLimit: 48, peekMs: 4000,
+    text: 'Twelve sets of three on the biggest shelf.' },
+  { name: 'Hex of the Wing', cols: 6, rows: 6, cursed: 4, chains: { groups: 5, after: 5 }, swapEvery: 3,
+    text: 'Inkblots, chains and trading places together.' },
+  { name: 'Master Phantom',  shape: 'dome', colours: true, rival: { memory: 6, recall: 0.65 },
+    text: 'Seventeen pairs in two inks against the master ghost.' },
+  { name: 'Ordered Triples', cols: 6, rows: 5, group: 3, order: true, peekMs: 4500,
+    text: 'Ten sets of three, returned in the order on the list.' },
+  { name: 'The Last Page',   cols: 6, rows: 6, colours: true, cursed: 4, chains: { groups: 4, after: 6 }, walkEvery: 5, timeLimit: 240,
+    text: 'Everything the library knows: two inks, inkblots, chains, a walking floor and the final candle.' }
 ].map(function (level, index) {
   level.number = index + 1;
-  level.pairs = (level.cols * level.rows) / 2;
+  if (level.shape) {
+    level.mask = SHAPES[level.shape];
+    level.cols = level.mask[0].length;
+    level.rows = level.mask.length;
+  }
+  level.size = level.mask ? level.mask.join('').split('#').length - 1 : level.cols * level.rows;
+  level.group = level.group || 2;
+  level.cursed = level.cursed || 0;
+  level.pairs = (level.size - level.cursed) / level.group; // number of sets to find
+  level.tier = TIERS.find(function (tier) { return level.number <= tier[1]; })[0];
   return level;
 });
 
 const MISMATCH_MS = 850;        // how long two wrong cards stay visible
 const RESULT_DELAY_MS = 900;    // pause before the results screen
+const GHOST_MS = 750;           // pause before each card the rival ghost turns
 const MATCH_POINTS = 100;       // points for every pair
 const COMBO_POINTS = 50;        // extra points per combo step (2nd match in a row: +50, 3rd: +100…)
 const TIME_BONUS_PER_SECOND = 10;
@@ -184,7 +306,7 @@ const state = {
 
   cards: [],          // one object per card: { symbol, faceUp, matched }
   firstPick: -1,      // index of the first card turned this move (-1 = none)
-  secondPick: -1,     // index of the second card (only during a mismatch)
+  positions: [],      // grid column and row of every card
   locked: false,      // true while a wrong pair is showing: no more flips allowed
 
   moves: 0,
@@ -201,6 +323,15 @@ const state = {
   elapsedBefore: 0,
   clockRunning: false,
 
+  cardsFound: 0,      // sets cleared by anyone (opens chains)
+  rivalFound: 0,      // sets taken by the ghost
+  turn: 'you',        // 'you' | 'ghost'
+  ghostMemory: [],    // card positions the ghost still remembers
+  order: [],          // symbol ids in the order they must be found
+  wanted: [],         // symbol ids that have to be found
+  lastMoves: [],      // [from, to] for cards that just changed places
+  shuffles: 0,
+
   cursor: 0,          // keyboard focus ring
   showCursor: false,
   layout: { cols: 3, rows: 2 },
@@ -214,6 +345,7 @@ const state = {
 let mismatchTimer = null;
 let peekTimer = null;
 let resultTimer = null;
+let ghostTimer = null;
 let lastTickSecond = -1;
 
 /* =========================================================
@@ -232,19 +364,37 @@ function shuffle(list) {
   return list;
 }
 
-// Picks `pairs` different symbols, puts each in the deck twice, and shuffles
-function createDeck(pairs) {
-  const chosen = shuffle(SYMBOLS.slice()).slice(0, pairs);
-  const deck = [];
-  for (const symbol of chosen) {
-    deck.push({ symbol: symbol.id, faceUp: false, matched: false });
-    deck.push({ symbol: symbol.id, faceUp: false, matched: false });
+// Picks `sets` different symbols, puts each in the deck `group` times, and shuffles.
+// With two inks, a card's symbol is written "moon" or "moon~violet".
+function createDeck(sets, group, colours, cursed) {
+  let ids = shuffle(SYMBOLS.map(function (symbol) { return symbol.id; }));
+  if (colours) {
+    ids = [];
+    shuffle(SYMBOLS.slice()).slice(0, Math.ceil(sets / 2)).forEach(function (symbol) {
+      ids.push(symbol.id, symbol.id + '~violet');
+    });
   }
+  const deck = [];
+  ids.slice(0, sets).forEach(function (id) {
+    for (let k = 0; k < (group || 2); k++) deck.push({ symbol: id, faceUp: false, matched: false });
+  });
+  for (let k = 0; k < (cursed || 0); k++) deck.push({ symbol: 'inkblot', faceUp: false, matched: false, cursed: true });
   return shuffle(deck);
 }
 
+const INKBLOT = { id: 'inkblot', name: 'Cursed inkblot', art:
+  '<path d="M32 8c8 0 7 10 14 11s12 6 8 13 6 14-2 19-12-2-18 4-14 3-15-5-14-6-11-14 2-8 5-15 11-13 19-13z" fill="#111" />' +
+  '<circle cx="25" cy="30" r="4" fill="#ff5252" stroke="none"/><circle cx="40" cy="30" r="4" fill="#ff5252" stroke="none"/>' +
+  '<circle cx="55" cy="55" r="4" fill="#111"/>' };
+
 function symbolById(id) {
-  return SYMBOLS.find(function (symbol) { return symbol.id === id; });
+  if (id === 'inkblot') return INKBLOT;
+  return SYMBOLS.find(function (symbol) { return symbol.id === id.split('~')[0]; });
+}
+
+function symbolName(id) {
+  if (!state.level.colours || id === 'inkblot') return symbolById(id).name;
+  return (id.indexOf('~') > 0 ? 'Violet ' : 'Gold ') + symbolById(id).name;
 }
 
 // The complete <svg> for one symbol. All drawings share the dark ink outline.
@@ -295,12 +445,18 @@ function endPeek() {
 }
 
 function resetBoard() {
-  state.cards = createDeck(state.level.pairs);
+  const level = state.level;
+  state.cards = createDeck(level.pairs, level.group, level.colours, level.cursed);
   state.firstPick = -1;
-  state.secondPick = -1;
   state.locked = false;
   state.moves = 0;
   state.pairsFound = 0;
+  state.cardsFound = 0;
+  state.rivalFound = 0;
+  state.turn = 'you';
+  state.ghostMemory = [];
+  state.lastMoves = [];
+  state.shuffles = 0;
   state.misses = 0;
   state.combo = 0;
   state.bestCombo = 0;
@@ -311,113 +467,259 @@ function resetBoard() {
   state.elapsedBefore = 0;
   state.cursor = 0;
   lastTickSecond = -1;
+
+  const symbols = shuffle(Array.from(new Set(state.cards.filter(function (card) {
+    return !card.cursed;
+  }).map(function (card) { return card.symbol; }))));
+  state.order = level.order ? symbols : [];
+  state.wanted = level.wanted ? symbols.slice(0, level.wanted) : [];
+  if (level.chains) {
+    const chained = symbols.filter(function (id) { return state.wanted.indexOf(id) < 0; });
+    // In list order the chained sets must come after the chains have opened
+    (level.order ? symbols.slice(level.chains.after) : chained).slice(0, level.chains.groups).forEach(function (id) {
+      state.cards.forEach(function (card) { if (card.symbol === id) card.chained = true; });
+    });
+  }
   renderBoard();
   updateHud();
 }
 
+// How many sets have to be found to clear this level
+function goalCount() {
+  return state.level.wanted || state.level.pairs;
+}
+
+// Cards turned up but not yet kept
+function openCards() {
+  const open = [];
+  state.cards.forEach(function (card, index) { if (card.faceUp && !card.matched) open.push(index); });
+  return open;
+}
+
 // THE STATE MACHINE. A move has three stages:
 //   1. no card picked        → this card becomes firstPick
-//   2. one card picked       → this card is the second: compare them
-//   3. a wrong pair showing  → locked: ignore every click until it turns back
-// Returns true if the card was turned over.
-function flipCard(index) {
+//   2. some cards picked     → compare them with this one (a set is 2 or 3 cards)
+//   3. a wrong set showing   → locked: ignore every click until it turns back
+// Returns true if the card was turned over. `byGhost` is the rival's turn.
+function flipCard(index, byGhost) {
   if (state.phase !== 'playing' || state.locked) return false;
+  if ((state.turn === 'ghost') !== Boolean(byGhost)) return false;
   const card = state.cards[index];
-  if (!card || card.faceUp || card.matched) return false;
+  if (!card || card.faceUp || card.matched || card.chained) return false;
 
   if (!state.clockStarted) startClock();
   card.faceUp = true;
   updateCard(index);
   playSound('flip');
+  if (state.level.rival) rememberCard(index);
 
-  if (state.firstPick === -1) {         // stage 1
+  const open = openCards();
+  if (card.cursed) {                    // an inkblot: the move is wasted, and one more
+    state.moves += 2;
+    handleMismatch(open);
+  } else if (open.length === 1) {       // stage 1
     state.firstPick = index;
     return true;
-  }
-
-  // stage 2: two cards are up, that's one move
-  state.moves++;
-  const first = state.cards[state.firstPick];
-  if (first.symbol === card.symbol) {
-    handleMatch(state.firstPick, index);
-  } else {
-    handleMismatch(state.firstPick, index);
+  } else if (open.some(function (i) { return state.cards[i].symbol !== card.symbol; })) {
+    state.moves++;
+    handleMismatch(open);
+  } else if (open.length === state.level.group) {
+    state.moves++;
+    if (state.level.order && card.symbol !== state.order[state.pairsFound]) handleMismatch(open);
+    else handleMatch(open);
   }
   updateHud();
   return true;
 }
 
-function handleMatch(a, b) {
-  state.cards[a].matched = true;
-  state.cards[b].matched = true;
+function handleMatch(open) {
+  const last = open[open.length - 1];
+  const symbol = state.cards[last].symbol;
+  const ghost = state.turn === 'ghost';
+  open.forEach(function (i) { state.cards[i].matched = true; });
   state.firstPick = -1;
-  state.pairsFound++;
-  state.combo++;
-  state.bestCombo = Math.max(state.bestCombo, state.combo);
+  state.cardsFound++;
+  if (ghost) {
+    state.rivalFound++;
+    playSound('miss');
+  } else {
+    if (!state.level.wanted || state.wanted.indexOf(symbol) >= 0) state.pairsFound++;
+    state.combo++;
+    state.bestCombo = Math.max(state.bestCombo, state.combo);
+    const points = MATCH_POINTS + COMBO_POINTS * (state.combo - 1);
+    state.score += points;
+    showFloatingText(last, '+' + points + (state.combo > 1 ? '  combo ×' + state.combo : ''));
+    playSound(state.combo > 1 ? 'combo' : 'match');
+  }
+  open.forEach(updateCard);
+  openChains();
 
-  const points = MATCH_POINTS + COMBO_POINTS * (state.combo - 1);
-  state.score += points;
-  updateCard(a);
-  updateCard(b);
-  showFloatingText(b, '+' + points + (state.combo > 1 ? '  combo ×' + state.combo : ''));
-  playSound(state.combo > 1 ? 'combo' : 'match');
-
-  if (state.pairsFound === state.level.pairs) {
+  if (state.level.rival) {
+    if (state.cardsFound === state.level.pairs) {
+      const won = state.pairsFound > state.rivalFound;
+      if (!won) state.lossReason = 'rival';
+      endLevel(won);
+    } else if (ghost) {
+      scheduleGhost();
+    }
+  } else if (state.pairsFound === goalCount()) {
     endLevel(true);
   } else {
     checkMoveLimit();
   }
 }
 
-function handleMismatch(a, b) {
-  state.secondPick = b;
+function openChains() {
+  const chains = state.level.chains;
+  if (!chains || state.cardsFound < chains.after) return;
+  state.cards.forEach(function (card, index) {
+    if (!card.chained) return;
+    card.chained = false;
+    updateCard(index);
+  });
+}
+
+function handleMismatch(open) {
   state.locked = true;       // stage 3: nothing can be flipped until resolveMismatch
   state.combo = 0;
   state.misses++;
-  markWrong(a);
-  markWrong(b);
+  open.forEach(markWrong);
   playSound('miss');
   mismatchTimer = setTimeout(resolveMismatch, MISMATCH_MS);
 }
 
-// Turns a wrong pair back over and unlocks the board
+// Turns a wrong set back over and unlocks the board
 function resolveMismatch() {
   clearTimeout(mismatchTimer);
   mismatchTimer = null;
   if (!state.locked) return;
-  const a = state.firstPick;
-  const b = state.secondPick;
-  state.cards[a].faceUp = false;
-  state.cards[b].faceUp = false;
+  openCards().forEach(function (i) {
+    state.cards[i].faceUp = false;
+    updateCard(i);
+  });
   state.firstPick = -1;
-  state.secondPick = -1;
   state.locked = false;
-  updateCard(a);
-  updateCard(b);
+  state.lastMoves = [];
 
-  if (state.level.shuffleEvery && state.misses % state.level.shuffleEvery === 0) {
-    reshuffleHidden();
+  const level = state.level;
+  const every = function (n) { return n && state.misses % n === 0; };
+  if (every(level.shuffleEvery)) reshuffleHidden();
+  if (every(level.swapEvery)) swapHidden();
+  if (every(level.walkEvery)) walkHidden();
+  if (level.missLimit && state.misses >= level.missLimit && state.phase === 'playing') {
+    state.lossReason = 'misses';
+    endLevel(false);
+    return;
   }
   checkMoveLimit();
+  if (level.rival && state.phase === 'playing') {
+    state.turn = state.turn === 'you' ? 'ghost' : 'you';
+    if (state.turn === 'ghost') scheduleGhost();
+  }
+  updateHud();
+}
+
+function hiddenCards() {
+  const hidden = [];
+  state.cards.forEach(function (card, index) {
+    if (!card.matched && !card.faceUp) hidden.push(index);
+  });
+  return hidden;
 }
 
 // "Restless Books" twist: the symbols of the face-down cards swap places.
 // Matched cards stay where they are.
 function reshuffleHidden() {
-  const hidden = [];
-  state.cards.forEach(function (card, index) {
-    if (!card.matched && !card.faceUp) hidden.push(index);
-  });
-  const symbols = shuffle(hidden.map(function (index) { return state.cards[index].symbol; }));
-  hidden.forEach(function (index, i) { state.cards[index].symbol = symbols[i]; });
-  hidden.forEach(function (index) { renderCardFace(index); });
+  const hidden = hiddenCards();
+  const faces = shuffle(hidden.map(function (index) { return cardFace(index); }));
+  hidden.forEach(function (index, i) { setCardFace(index, faces[i]); });
+  state.shuffles++;
+  state.ghostMemory = [];
   playShuffleEffect();
   playSound('shuffle');
 }
 
+// The part of a card that travels when cards change places
+function cardFace(index) {
+  const card = state.cards[index];
+  return { symbol: card.symbol, cursed: Boolean(card.cursed), chained: Boolean(card.chained) };
+}
+
+function setCardFace(index, face) {
+  Object.assign(state.cards[index], face);
+  renderCardFace(index);
+  updateCard(index);
+}
+
+// Moves card faces along [from, to] pairs and shows where they went
+function moveFaces(moves) {
+  const faces = moves.map(function (move) { return cardFace(move[0]); });
+  moves.forEach(function (move, i) {
+    setCardFace(move[1], faces[i]);
+    restartAnimation(cardElements[move[1]], 'moved');
+  });
+  state.lastMoves = moves;
+  state.ghostMemory = state.ghostMemory.map(function (at) {
+    const move = moves.find(function (m) { return m[0] === at; });
+    return move ? move[1] : at;
+  });
+  playSound('shuffle');
+}
+
+function swapHidden() {
+  const hidden = shuffle(hiddenCards());
+  if (hidden.length >= 2) moveFaces([[hidden[0], hidden[1]], [hidden[1], hidden[0]]]);
+}
+
+function walkHidden() {
+  const hidden = hiddenCards();
+  if (hidden.length >= 2) {
+    moveFaces(hidden.map(function (from, i) { return [from, hidden[(i + 1) % hidden.length]]; }));
+  }
+}
+
+/* ---------- The rival ghost ---------- */
+function rememberCard(index) {
+  state.ghostMemory = state.ghostMemory.filter(function (at) { return at !== index; });
+  state.ghostMemory.push(index);
+  if (state.ghostMemory.length > state.level.rival.memory) state.ghostMemory.shift();
+}
+
+function scheduleGhost() {
+  clearTimeout(ghostTimer);
+  ghostTimer = setTimeout(ghostStep, GHOST_MS);
+}
+
+// The ghost turns one card: a remembered partner if it can recall one, otherwise any card
+function ghostStep() {
+  clearTimeout(ghostTimer);
+  ghostTimer = null;
+  if (state.phase !== 'playing' || state.turn !== 'ghost' || state.locked) return false;
+  const hidden = hiddenCards().filter(function (i) { return !state.cards[i].chained; });
+  const known = state.ghostMemory.filter(function (i) { return hidden.indexOf(i) >= 0 && !state.cards[i].cursed; });
+  const open = openCards();
+  let pick = -1;
+  if (Math.random() < state.level.rival.recall) {
+    const found = known.find(function (i) {
+      const symbol = state.cards[i].symbol;
+      return open.length ? symbol === state.cards[open[0]].symbol
+        : known.some(function (j) { return j !== i && state.cards[j].symbol === symbol; });
+    });
+    if (found !== undefined) pick = found;
+  }
+  if (pick < 0) {
+    const unknown = hidden.filter(function (i) { return state.ghostMemory.indexOf(i) < 0; });
+    const pool = unknown.length ? unknown : hidden;
+    pick = pool[Math.floor(Math.random() * pool.length)];
+  }
+  flipCard(pick, true);
+  if (state.phase === 'playing' && state.turn === 'ghost' && !state.locked && openCards().length) scheduleGhost();
+  return true;
+}
+
 function checkMoveLimit() {
   const limit = state.level.moveLimit;
-  if (limit && state.phase === 'playing' && state.moves >= limit && state.pairsFound < state.level.pairs) {
+  if (limit && state.phase === 'playing' && state.moves >= limit && state.pairsFound < goalCount()) {
     state.lossReason = 'moves';
     endLevel(false);
   }
@@ -432,11 +734,25 @@ function checkTimeLimit() {
   }
 }
 
+// The most moves that still earn `stars` (2 or 3) stars
+function starMoves(level, stars) {
+  let factor = STAR_MOVES[3 - stars];
+  if (level.group === 3) factor = stars === 3 ? 3.2 : 4.6;
+  if (level.order) factor = stars === 3 ? (level.group === 3 ? 4 : 2.4) : (level.group === 3 ? 5.5 : 3.2);
+  if (level.wanted) factor = stars === 3 ? 0.9 : 1.4;
+  return Math.round(level.pairs * factor);
+}
+
 // Stars for a finished level (1 to 3)
 function computeStars(level, moves, elapsed) {
   let stars = 1;
-  if (moves <= Math.round(level.pairs * STAR_MOVES[0])) stars = 3;
-  else if (moves <= Math.round(level.pairs * STAR_MOVES[1])) stars = 2;
+  if (moves <= starMoves(level, 3)) stars = 3;
+  else if (moves <= starMoves(level, 2)) stars = 2;
+  if (level.rival) {
+    // A duel is judged by how far ahead of the ghost you finish
+    const lead = state.pairsFound - state.rivalFound;
+    stars = lead >= Math.ceil(level.pairs * 0.4) ? 3 : lead >= 3 ? 2 : 1;
+  }
 
   if (level.timeLimit) {
     const fractionLeft = Math.max(0, level.timeLimit * 1000 - elapsed) / (level.timeLimit * 1000);
@@ -459,8 +775,10 @@ function computeBonuses(level, moves, elapsed) {
 function endLevel(won) {
   stopClock();
   clearTimeout(mismatchTimer);
+  clearTimeout(ghostTimer);
   mismatchTimer = null;
   state.locked = false;
+  state.turn = 'you';
   state.phase = won ? 'won' : 'lost';
   const elapsed = elapsedMs();
   const level = state.level;
@@ -498,6 +816,8 @@ function clearTimers() {
   clearTimeout(mismatchTimer);
   clearTimeout(peekTimer);
   clearTimeout(resultTimer);
+  clearTimeout(ghostTimer);
+  ghostTimer = null;
   mismatchTimer = null;
   peekTimer = null;
   resultTimer = null;
@@ -639,6 +959,7 @@ function createCardElement(index) {
 // Throws away the old cards and builds new ones from state.cards
 function renderBoard() {
   board.textContent = '';
+  board.classList.toggle('two-inks', Boolean(state.level.colours));
   cardElements = state.cards.map(function (card, index) {
     const element = createCardElement(index);
     board.appendChild(element);
@@ -653,8 +974,11 @@ function renderBoard() {
 
 function renderCardFace(index) {
   const front = cardElements[index].querySelector('.card-front');
-  front.innerHTML = symbolSvg(state.cards[index].symbol);
-  front.dataset.symbol = state.cards[index].symbol;
+  const id = state.cards[index].symbol;
+  front.innerHTML = symbolSvg(id);
+  front.dataset.symbol = id;
+  front.classList.toggle('violet', id.indexOf('~violet') > 0);
+  front.classList.toggle('cursed', id === 'inkblot');
 }
 
 // Makes one card element match its data
@@ -666,8 +990,9 @@ function updateCard(index) {
   element.classList.toggle('flipped', showing);
   element.classList.toggle('matched', card.matched);
   element.classList.toggle('cursor', state.showCursor && state.cursor === index);
+  element.classList.toggle('chained', Boolean(card.chained));
   element.setAttribute('aria-label', 'Card ' + (index + 1) + ': ' +
-    (card.matched ? symbolById(card.symbol).name + ', matched' : showing ? symbolById(card.symbol).name : 'face down'));
+    (card.matched ? symbolName(card.symbol) + ', matched' : showing ? symbolName(card.symbol) : card.chained ? 'chained' : 'face down'));
 }
 
 function updateAllCards() {
@@ -702,15 +1027,36 @@ function fitBoard() {
   const height = Math.max(300, Math.min(760, window.innerHeight - top - 74)) - padY;
 
   const portrait = height > width * 1.05;
-  const cols = portrait ? Math.min(level.cols, level.rows) : Math.max(level.cols, level.rows);
-  const rows = (level.cols * level.rows) / cols;
+  let cols = portrait ? Math.min(level.cols, level.rows) : Math.max(level.cols, level.rows);
+  let rows = level.size / cols;
+  state.positions = state.cards.map(function (card, i) { return { c: i % cols, r: Math.floor(i / cols) }; });
+  if (level.mask) {
+    // A shaped table is turned by swapping its rows and columns
+    const turn = portrait ? level.cols > level.rows : level.rows > level.cols;
+    cols = turn ? level.rows : level.cols;
+    rows = turn ? level.cols : level.rows;
+    const spots = [];
+    level.mask.forEach(function (line, r) {
+      for (let c = 0; c < line.length; c++) {
+        if (line[c] === '#') spots.push(turn ? { c: r, r: c } : { c: c, r: r });
+      }
+    });
+    spots.sort(function (a, b) { return a.r - b.r || a.c - b.c; });
+    state.positions = spots;
+  }
   state.layout = { cols: cols, rows: rows };
+  cardElements.forEach(function (element, i) {
+    const spot = state.positions[i];
+    element.style.gridColumn = String(spot.c + 1);
+    element.style.gridRow = String(spot.r + 1);
+  });
 
   const ASPECT = 0.74; // card width ÷ height (like a tarot card)
-  const gap = width < 420 ? 6 : 10;
+  const gap = width < 340 ? 4 : width < 420 ? 6 : 10;
   const byWidth = (width - gap * (cols - 1)) / cols;
   const byHeight = ((height - gap * (rows - 1)) / rows) * ASPECT;
-  const cardW = Math.floor(Math.max(34, Math.min(byWidth, byHeight, 128)));
+  // Never narrower than a fingertip while the width allows it (the page can scroll)
+  const cardW = Math.floor(Math.max(34, Math.min(44, byWidth), Math.min(byWidth, byHeight, 128)));
   const cardH = Math.floor(cardW / ASPECT);
 
   board.style.setProperty('--cols', String(cols));
@@ -790,13 +1136,19 @@ const CURSOR_KEYS = {
   w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0]
 };
 
+// The next card in that direction; on shaped tables gaps are stepped over
 function moveCursor(dx, dy) {
-  const cols = state.layout.cols;
-  const rows = state.layout.rows;
-  const col = Math.max(0, Math.min(cols - 1, (state.cursor % cols) + dx));
-  const row = Math.max(0, Math.min(rows - 1, Math.floor(state.cursor / cols) + dy));
+  const from = state.positions[state.cursor];
   const previous = state.cursor;
-  state.cursor = row * cols + col;
+  let best = -1;
+  let bestCost = Infinity;
+  state.positions.forEach(function (spot, i) {
+    const along = (spot.c - from.c) * dx + (spot.r - from.r) * dy;
+    const across = Math.abs((spot.c - from.c) * dy) + Math.abs((spot.r - from.r) * dx);
+    const cost = across * 10 + along;
+    if (along > 0 && (across === 0 || state.level.mask) && cost < bestCost) { best = i; bestCost = cost; }
+  });
+  if (best >= 0) state.cursor = best;
   state.showCursor = true;
   updateCard(previous);
   updateCard(state.cursor);
@@ -878,13 +1230,47 @@ function updateHud() {
   document.getElementById('hud-moves').textContent = level.moveLimit
     ? state.moves + '/' + level.moveLimit
     : String(state.moves);
-  document.getElementById('hud-pairs').textContent = state.pairsFound + '/' + level.pairs;
+  document.getElementById('hud-pairs').textContent = state.pairsFound + '/' + goalCount();
+  document.getElementById('pairs-label').textContent = level.group === 3 ? 'Sets' : 'Pairs';
+  updateGoalStrip();
   document.getElementById('hud-score').textContent = String(state.score);
   updateClockDisplay();
   const inGame = ['peek', 'playing', 'paused'].includes(state.phase);
   pauseButton.disabled = !inGame;
   pauseButton.textContent = state.phase === 'paused' ? 'Resume' : 'Pause';
   document.getElementById('restart-btn').disabled = !['peek', 'playing', 'paused', 'won', 'lost', 'intro'].includes(state.phase);
+}
+
+// The line above the cards that tells what this level asks for right now
+function updateGoalStrip() {
+  const level = state.level;
+  const strip = document.getElementById('goal');
+  const chip = function (id) {
+    return '<span class="chip' + (id.indexOf('~violet') > 0 ? ' violet' : '') + '" title="' + symbolName(id) + '">' + symbolSvg(id) + '</span>';
+  };
+  const parts = [];
+  if (level.order) {
+    parts.push('<span>Next:</span>' + state.order.slice(state.pairsFound, state.pairsFound + 4).map(chip).join(''));
+  }
+  if (level.wanted) {
+    parts.push('<span>Find:</span>' + state.wanted.filter(function (id) {
+      return !state.cards.some(function (card) { return card.matched && card.symbol === id; });
+    }).map(chip).join(''));
+  }
+  if (level.rival) {
+    parts.push('<span><b>You ' + state.pairsFound + '</b> · Ghost ' + state.rivalFound + '</span><span class="turn">' +
+      (state.turn === 'you' ? 'Your turn' : 'Ghost’s turn') + '</span>');
+  }
+  if (level.missLimit) parts.push('<span>Mistakes left: <b>' + Math.max(0, level.missLimit - state.misses) + '</b></span>');
+  if (level.chains && state.cardsFound < level.chains.after) {
+    parts.push('<span>Chains open in <b>' + (level.chains.after - state.cardsFound) + '</b></span>');
+  }
+  const html = parts.join('');
+  if (strip.dataset.html !== html) {
+    strip.dataset.html = html;
+    strip.innerHTML = html;
+  }
+  strip.hidden = !parts.length;
 }
 
 function updateClockDisplay() {
@@ -915,13 +1301,23 @@ function totalStars() {
 }
 
 function twistLabel(level) {
-  if (level.shuffleEvery && level.timeLimit) return 'Restless · Timed';
-  if (level.timeLimit && level.moveLimit) return 'Timed · Moves';
-  if (level.shuffleEvery) return 'Restless';
-  if (level.timeLimit) return 'Timed';
-  if (level.moveLimit) return 'Moves';
-  if (level.peekMs) return 'Peek';
-  return '';
+  const tags = [];
+  if (level.rival) tags.push('Duel');
+  if (level.group === 3) tags.push('Triples');
+  if (level.order) tags.push('Order');
+  if (level.wanted) tags.push('Hunt');
+  if (level.colours) tags.push('Inks');
+  if (level.cursed) tags.push('Blots');
+  if (level.chains) tags.push('Chains');
+  if (level.swapEvery) tags.push('Swaps');
+  if (level.walkEvery) tags.push('Walk');
+  if (level.shuffleEvery) tags.push('Restless');
+  if (level.missLimit) tags.push('Fragile');
+  if (level.timeLimit) tags.push('Timed');
+  if (level.moveLimit) tags.push('Moves');
+  if (level.peekMs) tags.push('Peek');
+  if (level.shape) tags.push('Shape');
+  return tags.slice(0, 2).join(' · ');
 }
 
 // --- Screens ---
@@ -948,14 +1344,25 @@ function openLevels() {
   updateHud();
   playSound('click');
   const current = document.querySelector('.level-tile[data-level="' + Math.min(state.progress.unlocked, LEVELS.length) + '"]');
-  if (current) current.focus({ preventScroll: true });
+  if (current) {
+    current.focus({ preventScroll: true });
+    levelsOverlay.scrollTop = Math.max(0, current.offsetTop - levelsOverlay.clientHeight / 2);
+  }
 }
 
 // The level select grid, built from the LEVELS array and saved progress
 function buildLevelGrid() {
   const grid = document.getElementById('level-grid');
   grid.textContent = '';
+  let tier = '';
   for (const level of LEVELS) {
+    if (level.tier !== tier) {
+      tier = level.tier;
+      const heading = document.createElement('h3');
+      heading.className = 'tier';
+      heading.textContent = tier;
+      grid.appendChild(heading);
+    }
     const locked = level.number > state.progress.unlocked;
     const saved = state.progress.levels[level.number];
     const tile = document.createElement('button');
@@ -987,12 +1394,24 @@ function showIntro() {
   document.getElementById('intro-eyebrow').textContent = 'Chapter ' + level.number + ' of ' + LEVELS.length;
   document.getElementById('intro-title').textContent = level.name;
   document.getElementById('intro-text').textContent = level.text;
-  const rules = ['<li><b>' + level.cols * level.rows + '</b> cards · <b>' + level.pairs + '</b> pairs</li>'];
+  const sets = level.group === 3 ? 'sets of three' : 'pairs';
+  const rules = ['<li><b>' + level.size + '</b> cards · <b>' + level.pairs + '</b> ' + sets + '</li>'];
+  if (level.cursed) rules.push('<li><b>' + level.cursed + '</b> cursed inkblots: each costs <b>2</b> moves</li>');
+  if (level.wanted) rules.push('<li>Find the <b>' + level.wanted + '</b> marked pairs</li>');
+  if (level.order) rules.push('<li>Collect them in the <b>listed order</b></li>');
+  if (level.colours) rules.push('<li>Symbol <b>and</b> ink colour must match</li>');
+  if (level.chains) rules.push('<li>Chains open after <b>' + level.chains.after + '</b> ' + sets + '</li>');
+  if (level.rival) rules.push('<li>Beat the ghost: take <b>more pairs</b></li>');
+  if (level.swapEvery) rules.push('<li>Two cards trade places every <b>' + level.swapEvery + '</b> miss' + (level.swapEvery > 1 ? 'es' : '') + '</li>');
+  if (level.walkEvery) rules.push('<li>Hidden cards step along every <b>' + level.walkEvery + '</b> misses</li>');
+  if (level.missLimit) rules.push('<li>The chapter closes at <b>' + level.missLimit + '</b> mistakes</li>');
   if (level.peekMs) rules.push('<li>A <b>' + (level.peekMs / 1000).toFixed(1) + ' s</b> peek at the start</li>');
   if (level.moveLimit) rules.push('<li>Only <b>' + level.moveLimit + '</b> moves</li>');
   if (level.timeLimit) rules.push('<li><b>' + formatTime(level.timeLimit * 1000) + '</b> of candle light (starts on your first flip)</li>');
   if (level.shuffleEvery) rules.push('<li>Cards swap places after every <b>' + level.shuffleEvery + '</b> misses</li>');
-  rules.push('<li>3 stars: <b>' + Math.round(level.pairs * STAR_MOVES[0]) + '</b> moves or fewer</li>');
+  rules.push(level.rival
+    ? '<li>3 stars: finish <b>' + Math.ceil(level.pairs * 0.4) + '</b> pairs ahead</li>'
+    : '<li>3 stars: <b>' + starMoves(level, 3) + '</b> moves or fewer</li>');
   document.getElementById('intro-rules').innerHTML = rules.join('');
   introOverlay.hidden = false;
   updateHud();
@@ -1004,13 +1423,13 @@ function showResult(result) {
   const level = LEVELS[result.level - 1];
   document.getElementById('result-title').textContent = result.won
     ? (result.level === LEVELS.length ? 'The Library Is Yours!' : 'Chapter Complete!')
-    : (state.lossReason === 'time' ? 'The Candle Burned Out' : 'Out of Moves');
+    : { time: 'The Candle Burned Out', moves: 'Out of Moves', misses: 'Too Many Mistakes', rival: 'The Ghost Wins' }[state.lossReason];
   document.getElementById('result-stars').innerHTML = starsHtml(result.stars, 3).replace(/class="star/g, 'class="star big');
   document.getElementById('result-score').textContent = String(result.total);
   document.getElementById('new-best').hidden = !result.newBest;
 
   const rows = [
-    ['Pairs', state.pairsFound + ' / ' + level.pairs],
+    [level.group === 3 ? 'Sets' : 'Pairs', state.pairsFound + ' / ' + (level.wanted || level.pairs)],
     ['Moves', String(state.moves)],
     ['Best combo', '×' + state.bestCombo],
     ['Matches + combos', String(result.matchPoints)]
@@ -1049,6 +1468,7 @@ function togglePause() {
     if (state.locked) resolveMismatch();
     if (state.phase !== 'playing') return; // that may have ended the level
     stopClock();
+    clearTimeout(ghostTimer);
     state.phase = 'paused';
     pauseOverlay.hidden = false;
     document.getElementById('resume-btn').focus({ preventScroll: true });
@@ -1059,6 +1479,7 @@ function togglePause() {
     }
     state.phase = 'playing';
     pauseOverlay.hidden = true;
+    if (state.turn === 'ghost') scheduleGhost();
   } else {
     return;
   }
@@ -1101,6 +1522,9 @@ function loadProgress() {
       state.progress.unlocked = Math.max(1, Math.min(LEVELS.length, saved.unlocked));
     }
     if (saved.levels && typeof saved.levels === 'object') state.progress.levels = saved.levels;
+    // Saves from when there were fewer chapters: a cleared last chapter opens the next one
+    const last = state.progress.levels[state.progress.unlocked];
+    if (last && last.stars > 0) state.progress.unlocked = Math.min(LEVELS.length, state.progress.unlocked + 1);
     if (typeof saved.soundOn === 'boolean') state.soundOn = saved.soundOn;
   } catch (error) { /* start fresh */ }
 }

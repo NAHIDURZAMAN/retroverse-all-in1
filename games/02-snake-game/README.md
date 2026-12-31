@@ -153,3 +153,13 @@ Automated test script run in real Chrome and Firefox (40 checks, no console erro
 ---
 
 **Previous:** [01 · Tic Tac Toe](../01-tic-tac-toe/README.md) · **Next:** 03 · Pong · [Back to the collection](../../README.md)
+
+## 50 Levels mode
+
+Choose **50 Levels** in the menu. The levels run in eight tiers (Beginner to Ultimate) and add walls, portals, keys and
+doors, gates, ice, arrows, poison, guards, a hunter, closing walls, darkness, numbered apples and survival goals.
+
+- A level starts when you first steer.
+- Winning opens the next level. Stars come from the number of steps (survival levels count apples).
+- Progress is saved under `retroverse:snake-game`. The classic best scores are stored separately, as before.
+- The test file replays a winning run for every level.

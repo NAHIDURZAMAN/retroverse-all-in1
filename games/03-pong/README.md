@@ -28,6 +28,10 @@ Move your paddle up and down to return the ball. If it gets past your opponent, 
 
 `P` / `Space` pause · `R` restart · `Enter` start / rematch · `Esc` menu · `M` sound. The game pauses itself if the window loses focus.
 
+## 🏁 50 Levels
+
+Press **50 Levels** on the start menu. Levels are grouped in eight tiers (Beginner to Ultimate) and unlock one at a time. Each has its own goal (score points, keep a rally going, hit targets, survive) and its own mix of walls, bumpers, portals, wind, gravity wells, speed zones, fog, mirrored keys, extra balls and opponents. Lose no lives for 3 stars, one for 2. Your fastest time is saved in your browser under `retroverse:pong`; the quick match and its settings work as before.
+
 ## ✨ Features
 
 - 1P vs CPU (Easy / Normal / Hard) or 2 players, with matches to 5, 7 or 11 points

@@ -395,6 +395,82 @@ body {
   gap: 10px;
 }
 
+/* ---------- 8b. Level mode ---------- */
+.btn { min-height: 44px; }
+
+.level-bar {
+  width: min(100%, 520px);
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  white-space: pre-line;
+  color: var(--sand);
+}
+
+.levels {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 10px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--abyss);
+}
+
+.levels h2 {
+  margin: 0;
+  font-family: var(--display);
+  color: var(--sand);
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 8px;
+  width: min(100%, 520px);
+}
+
+.level-grid h3 {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--kelp);
+}
+
+.level-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  min-height: 60px;
+  padding: 6px 0;
+  font: inherit;
+  color: var(--foam);
+  background: var(--water);
+  border: 2px solid rgba(232, 246, 255, 0.4);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.level-tile span { font-size: 0.75rem; color: var(--sand); }
+.level-tile small { font-size: 0.62rem; }
+.level-tile.locked { background: var(--deep); opacity: 0.6; cursor: default; }
+.level-tile:focus-visible { outline: 3px solid var(--kelp); outline-offset: 2px; }
+
+.result-stars {
+  margin: 0;
+  font-size: 2rem;
+  color: var(--sand);
+}
+
 /* ---------- 9. Help + footer ---------- */
 .help {
   width: min(100%, 560px);

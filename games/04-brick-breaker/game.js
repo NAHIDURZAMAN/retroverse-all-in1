@@ -20,7 +20,8 @@
      7. Drawing
      8. Input
      9. User interface
-    10. Start-up
+    10. Level mode     (50 levels, see section 10)
+    11. Start-up
    ========================================================= */
 
 'use strict';
@@ -158,7 +159,8 @@ const state = {
 
   combo: 0,         // bricks broken since the ball last touched the paddle
   wideTimer: 0,     // seconds of wide paddle left
-  shake: 0
+  shake: 0,
+  run: null         // level mode: { def, t, touches, ... } (see section 10)
 };
 
 let particles = [];   // brick fragments
@@ -171,9 +173,9 @@ const keysDown = new Set();
    ========================================================= */
 
 // Turn a level's text map into brick objects
-function buildBricks(levelIndex) {
+function buildBricks(levelIndex, level = LEVELS[levelIndex]) {
   const bricks = [];
-  LEVELS[levelIndex].rows.forEach(function (row, r) {
+  level.rows.forEach(function (row, r) {
     for (let c = 0; c < row.length; c++) {
       const symbol = row[c];
       if (symbol === '.') continue;
@@ -185,7 +187,9 @@ function buildBricks(levelIndex) {
         h: BRICK_H,
         flash: 0
       };
-      if (symbol === 'T') {
+      if (SPECIAL[symbol]) {
+        Object.assign(brick, SPECIAL[symbol]);
+      } else if (symbol === 'T') {
         brick.kind = 'tough'; brick.hp = 2; brick.color = COLORS.tough;
       } else if (symbol === 'S') {
         brick.kind = 'steel'; brick.hp = 3; brick.color = COLORS.steel;
@@ -200,11 +204,13 @@ function buildBricks(levelIndex) {
 }
 
 function levelBallSpeed() {
+  if (state.run && state.run.def.speed) return state.run.def.speed;
   return BALL_SPEED_START + state.level * BALL_SPEED_PER_LEVEL;
 }
 
 function startGame() {
   clearTimeout(flowTimer);
+  state.run = null;
   state.score = 0;
   state.lives = START_LIVES;
   hideAllOverlays();
@@ -217,7 +223,7 @@ function loadLevel(index) {
   state.bricks = buildBricks(index);
   state.powerups = [];
   state.wideTimer = 0;
-  state.paddle.targetW = PADDLE_W;
+  state.paddle.targetW = basePaddleW();
   particles = [];
   floatTexts = [];
   resetBall();
@@ -246,6 +252,10 @@ function launchBall() {
   setBallDirection(ball, angle);
   ball.stuck = false;
   state.phase = 'playing';
+  if (state.run && state.run.def.balls) {
+    state.run.spare = state.run.def.balls - 1;
+    state.run.nextBall = state.run.t + 0.8;
+  }
   playSound('launch');
 }
 
@@ -260,9 +270,11 @@ function loseLife() {
   state.shake = 0.35;
   state.powerups = [];
   state.wideTimer = 0;
-  state.paddle.targetW = PADDLE_W;
+  state.paddle.targetW = basePaddleW();
 
-  if (state.lives <= 0) {
+  if (state.lives <= 0 && state.run) {
+    finishLevel(false);
+  } else if (state.lives <= 0) {
     endGame(false);
   } else {
     playSound('lose');
@@ -344,6 +356,7 @@ function update(dt) {
   const active = state.phase === 'ready' || state.phase === 'playing';
 
   if (active) {
+    if (state.run && state.phase === 'playing') advanceLevelClock(dt);
     updatePaddle(dt);
 
     if (state.phase === 'ready') {
@@ -355,7 +368,9 @@ function update(dt) {
       for (const ball of state.balls) moveBall(ball, dt);
       state.balls = state.balls.filter(function (ball) { return !ball.lost; });
 
-      if (state.bricks.length === 0) {
+      if (state.run) {
+        checkLevel(dt);
+      } else if (state.bricks.length === 0) {
         levelComplete();
       } else if (state.balls.length === 0) {
         loseLife();
@@ -385,13 +400,14 @@ function updatePaddle(dt) {
   // Wide power-up runs out
   if (state.wideTimer > 0) {
     state.wideTimer -= dt;
-    if (state.wideTimer <= 0) paddle.targetW = PADDLE_W;
+    if (state.wideTimer <= 0) paddle.targetW = basePaddleW();
   }
 
   // Keyboard first; otherwise follow the mouse / finger
   let direction = 0;
   if (keysDown.has('arrowleft') || keysDown.has('a')) direction -= 1;
   if (keysDown.has('arrowright') || keysDown.has('d')) direction += 1;
+  if (state.run && state.run.def.mirror) direction = -direction;
 
   if (direction !== 0) {
     paddle.x += direction * PADDLE_SPEED * dt;
@@ -416,8 +432,10 @@ function moveBall(ball, dt) {
   for (let i = 0; i < steps; i++) {
     const prevX = ball.x;
     const prevY = ball.y;
+    if (state.run) applyForces(ball, stepDt);
     ball.x += ball.vx * stepDt;
     ball.y += ball.vy * stepDt;
+    if (state.run) applyFixtures(ball);
 
     // --- Walls (left, right, top) ---
     if (ball.x - BALL_R < 0) {
@@ -444,6 +462,12 @@ function moveBall(ball, dt) {
     // --- Bricks: handle at most one brick per sub-step ---
     for (const brick of state.bricks) {
       if (circleHitsRect(ball.x, ball.y, BALL_R, brick)) {
+        // A fireball burns straight through anything breakable
+        if (state.run && state.run.def.fire && !SOLID_KINDS[brick.kind]) {
+          brick.hp = 1;
+          hitBrick(brick, ball);
+          break;
+        }
         bounceOffBrick(ball, brick, prevX, prevY);
         hitBrick(brick, ball);
         break;
@@ -466,6 +490,7 @@ function bounceOffPaddle(ball) {
   ball.y = PADDLE_Y - BALL_R;
   paddle.squash = 0.15;
   state.combo = 0;
+  if (state.run) paddleTouched();
   playSound('paddle');
 }
 
@@ -504,6 +529,13 @@ function bounceOffBrick(ball, brick, prevX, prevY) {
    ========================================================= */
 
 function hitBrick(brick, ball) {
+  if (SOLID_KINDS[brick.kind]) { // walls and closed gates never break
+    brick.flash = 0.12;
+    playSound('clink');
+    return;
+  }
+  if (state.run) state.run.idle = 0;
+  brick.age = 0;
   brick.hp -= 1;
   brick.flash = 0.12;
 
@@ -518,12 +550,17 @@ function hitBrick(brick, ball) {
     return;
   }
 
-  // Broken! Remove it and score points (multiplied by the combo)
+  breakBrick(brick);
+}
+
+// Broken! Remove it and score points (multiplied by the combo)
+function breakBrick(brick) {
   state.bricks.splice(state.bricks.indexOf(brick), 1);
   state.combo += 1;
   const multiplier = Math.min(state.combo, 5);
   const points = BRICK_POINTS[brick.kind] * multiplier;
   state.score += points;
+  if (state.run) state.run.bestCombo = Math.max(state.run.bestCombo, state.combo);
 
   const cx = brick.x + brick.w / 2;
   const cy = brick.y + brick.h / 2;
@@ -531,7 +568,12 @@ function hitBrick(brick, ball) {
   spawnFragments(brick);
   playSound('break');
 
-  if (Math.random() < POWERUP_CHANCE) spawnPowerup(cx, cy);
+  if (brick.kind === 'prize' || (Math.random() < POWERUP_CHANCE && !(state.run && state.run.def.noPower))) spawnPowerup(cx, cy);
+  if (brick.kind === 'bomb') explode(brick);
+  // The last switch opens every gate
+  if (brick.kind === 'switch' && !state.bricks.some(function (b) { return b.kind === 'switch'; })) {
+    state.bricks = state.bricks.filter(function (b) { return b.kind !== 'gate'; });
+  }
 }
 
 function spawnPowerup(x, y) {
@@ -570,7 +612,7 @@ function applyPowerup(type) {
   const cx = paddle.x + paddle.w / 2;
 
   if (type === 'W') {
-    paddle.targetW = PADDLE_WIDE_W;
+    paddle.targetW = Math.max(PADDLE_WIDE_W, basePaddleW() + 30);
     state.wideTimer = WIDE_SECONDS;
     addFloatText(cx, PADDLE_Y - 20, 'WIDE!');
   } else if (type === 'M') {
@@ -686,10 +728,12 @@ function draw(now) {
     ctx.translate((Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
   }
   drawSky(now);
+  if (state.run) drawFixtures();
   drawBricks();
   drawPowerups(now);
   drawPaddle();
   drawBalls();
+  if (state.run) drawFog();
   drawEffects();
   drawLaunchHint(now);
   drawHud();
@@ -721,6 +765,13 @@ function drawSky(now) {
 function drawBricks() {
   for (const brick of state.bricks) {
     const { x, y, w, h } = brick;
+    if (brick.kind === 'ghost' && brick.hp === brick.maxHp) { // not yet revealed
+      ctx.strokeStyle = 'rgba(29, 27, 58, 0.16)';
+      ctx.lineWidth = 1.5;
+      roundedRect(x, y, w, h, 5);
+      ctx.stroke();
+      continue;
+    }
 
     // Soft shadow
     ctx.fillStyle = 'rgba(29, 27, 58, 0.18)';
@@ -738,6 +789,7 @@ function drawBricks() {
     }
     roundedRect(x, y, w, h, 5);
     ctx.fill();
+    if (brick.mark) drawMark(brick);
 
     // Shine along the top
     ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
@@ -869,7 +921,7 @@ function drawLaunchHint(now) {
   ctx.font = '900 16px "Arial Rounded MT Bold", Ubuntu, "Segoe UI", "DejaVu Sans", sans-serif';
   ctx.fillText('Click, tap or press Space to launch', W / 2, PADDLE_Y - 70);
   ctx.font = '700 13px "Arial Rounded MT Bold", Ubuntu, "Segoe UI", "DejaVu Sans", sans-serif';
-  ctx.fillText('Level ' + (state.level + 1) + ': ' + LEVELS[state.level].name, W / 2, PADDLE_Y - 46);
+  ctx.fillText('Level ' + (state.level + 1) + ': ' + (state.run ? state.run.def : LEVELS[state.level]).name, W / 2, PADDLE_Y - 46);
   ctx.globalAlpha = 1;
 }
 
@@ -884,7 +936,7 @@ function drawHud() {
   ctx.textAlign = 'left';
   ctx.fillText('SCORE ' + state.score, 14, HUD_H / 2);
   ctx.textAlign = 'center';
-  ctx.fillText('LV ' + (state.level + 1) + '/' + LEVELS.length, W / 2 + 10, HUD_H / 2);
+  ctx.fillText('LV ' + (state.level + 1) + '/' + (state.run ? CAMPAIGN : LEVELS).length, W / 2 + 10, HUD_H / 2);
 
   // Lives as little hearts
   for (let i = 0; i < state.lives; i++) {
@@ -1021,7 +1073,7 @@ document.addEventListener('keydown', function (event) {
   if (key === 'p') { togglePause(); return; }
 
   if (key === 'r') {
-    if (state.phase !== 'menu') { playSound('click'); startGame(); }
+    if (state.phase !== 'menu' && state.phase !== 'levels') { playSound('click'); restart(); }
     return;
   }
 
@@ -1029,6 +1081,7 @@ document.addEventListener('keydown', function (event) {
     if (state.phase === 'menu') startFromMenu();
     else if (state.phase === 'ready') launchBall();
     else if ((state.phase === 'over' || state.phase === 'won') && !gameOverOverlay.hidden) startGame();
+    else if ((state.phase === 'over' || state.phase === 'won') && !resultOverlay.hidden) advanceFromResult();
   }
 });
 
@@ -1044,7 +1097,8 @@ window.addEventListener('blur', function () {
 // --- Mouse and touch: the paddle follows the pointer's x position ---
 function fieldX(event) {
   const rect = canvas.getBoundingClientRect();
-  return (event.clientX - rect.left) / rect.width * W;
+  const x = (event.clientX - rect.left) / rect.width * W;
+  return state.run && state.run.def.mirror ? W - x : x;
 }
 
 let pointerStart = null;
@@ -1082,6 +1136,9 @@ function hideAllOverlays() {
   pauseOverlay.hidden = true;
   levelClearOverlay.hidden = true;
   gameOverOverlay.hidden = true;
+  resultOverlay.hidden = true;
+  levelScreen.hidden = true;
+  goalLine.hidden = true;
 }
 
 function showGameOver(won, isNewBest) {
@@ -1096,6 +1153,7 @@ function showGameOver(won, isNewBest) {
 function openMenu() {
   clearTimeout(flowTimer);
   state.phase = 'menu';
+  state.run = null;
   keysDown.clear();
   hideAllOverlays();
   menuOverlay.hidden = false;
@@ -1138,12 +1196,485 @@ document.getElementById('menu-btn').addEventListener('click', openMenu);
 document.getElementById('pause-btn').addEventListener('click', togglePause);
 document.getElementById('restart-btn').addEventListener('click', function () {
   playSound('click');
-  startGame();
+  if (state.phase !== 'levels') restart();
 });
 soundButton.addEventListener('click', toggleSound);
 
 /* =========================================================
-   10. START-UP
+   10. LEVEL MODE
+   50 levels. Levels 1-5 are the classic maps; the rest add new
+   bricks and rules. Everything that moves is a function of the
+   level clock, so a level always behaves the same way.
+   ========================================================= */
+
+const PROGRESS_KEY = 'retroverse:brick-breaker';
+
+const TIERS = [
+  ['Beginner', 1, 6], ['Easy', 7, 12], ['Normal', 13, 18], ['Advanced', 19, 25],
+  ['Expert', 26, 31], ['Master', 32, 37], ['Challenge', 38, 43], ['Ultimate', 44, 50]
+];
+
+// Portals and bumpers live in the open space between the bricks and the paddle
+const portals = (ax, ay, bx, by) => [{ x: ax, y: ay }, { x: bx, y: by }];
+const bump = (x, y, r) => ({ x, y, r });
+
+// Extra map symbols:  X wall (never breaks)  B bomb  P prize  R regrows
+//                     I invisible  C core (gold)  K key switch  G gate
+// move: { row: [distance, speed, phase] } slides that row from side to side
+// goal: clear (default) · core · score · survive · combo
+const CAMPAIGN = LEVELS.map(function (level) { return Object.assign({ speed: 0 }, level); }).concat([
+  // Beginner
+  { name: 'Open Door', rows: ['1111..1111', '2222..2222', '3333..3333'], paddle: 110, speed: 320 },
+  // Easy
+  { name: 'Boom Room', rows: ['1111111111', '11B1111B11', '2222222222', '22B2222B22', '3333333333'] },
+  { name: 'Gift Shop', rows: ['P.1.P.1.P.', '2222222222', '.P.3.P.3.P', '4444444444'] },
+  { name: 'Pillars', rows: ['11X11X11X1', '22X22X22X2', '33X33X33X3', '4444444444'] },
+  { name: 'Conveyor', rows: ['..111111..', '..........', '..333333..', '..........', '..555555..'], move: { 0: [95, 1, 0], 2: [95, 1.3, 3], 4: [95, 0.8, 1] } },
+  { name: 'Gold Rush', goal: 'core', rows: ['1111111111', '1C1111C111', '2222222222', '2222CC2222', '3333333333'] },
+  { name: 'High Score', goal: 'score', target: 900, rows: ['6666666666', 'TTTTTTTTTT', '4444444444', '3333333333', '2222222222'], noPower: true },
+  // Normal
+  { name: 'Key And Gate', rows: ['1111111111', '2222222222', 'GGGGGGGGGG', '..........', 'K...33...K'] },
+  { name: 'Regrowth', rows: ['..RRRRRR..', '.R111111R.', '..222222..'], paddle: 100 },
+  { name: 'Wind Tunnel', rows: ['1.2.3.4.5.', '.1.2.3.4.5', '1.2.3.4.5.', '.1.2.3.4.5'], wind: 150, gust: 0.9 },
+  { name: 'Portal Play', rows: ['5555555555', '4444444444', 'XXX....XXX', '3333333333'], portals: portals(70, 440, 410, 220) },
+  { name: 'Hidden Picture', rows: ['..I....I..', '.III..III.', '.IIIIIIII.', '..IIIIII..', '....II....'] },
+  { name: 'Combo School', goal: 'combo', target: 4, rows: ['1111111111', '2222222222', '3333333333', '4444444444', '5555555555', '6666666666'], paddle: 100 },
+  // Advanced
+  { name: 'Pinball Alley', rows: ['1111111111', '2222222222', '3333333333'], bumpers: [bump(120, 320, 26), bump(240, 390, 26), bump(360, 320, 26)] },
+  { name: 'Fireball', rows: ['1111111111', '2222222222', '3333333333', 'TTTTTTTTTT', '4444444444', '5555555555', '6666666666'], fire: true, lives: 2, noPower: true },
+  { name: 'Zigzag Wall', rows: ['1111111111', 'XXXXXXX...', '2222222222', '...XXXXXXX', '3333333333'] },
+  { name: 'Falling Sky', rows: ['1111111111', '2222222222', '3333333333', '4444444444'], drop: 9, paddle: 100 },
+  { name: 'Triple Serve', rows: ['T.T.T.T.T.', '1111111111', '.T.T.T.T.T', '2222222222', 'T.T.T.T.T.'], balls: 3 },
+  { name: 'Narrow Escape', rows: ['.11111111.', '.1SSSSSS1.', '.1S2222S1.', '.11111111.'], paddle: 64, speed: 340 },
+  { name: 'Gravity Well', rows: ['6.6.6.6.6.', '.555..555.', '..44..44..', '...3333...'], gravity: 220, speed: 390 },
+  // Expert
+  { name: 'Two Locks', rows: ['CCCCCCCCCC', 'GGGGGGGGGG', '1111111111', 'XX......XX', 'K........K'], goal: 'core', paddle: 96 },
+  { name: 'Shuffle', rows: ['.TTTTTTTT.', '..........', '.11111111.', '..........', '.TTTTTTTT.', '..........', '.22222222.'], move: { 0: [45, 1.6, 0], 2: [45, 1.6, 3.14], 4: [45, 1.6, 0], 6: [45, 1.6, 3.14] } },
+  { name: 'Chain Reaction', rows: ['BTTTTTTTTB', 'TSSSSSSSST', 'TSBTTTTBST', 'TSSSSSSSST', 'BTTTTTTTTB'], noPower: true },
+  { name: 'Mirror Maze', rows: ['X11X11X11X', '2222222222', '1X33X33X31', '4444444444'], mirror: true, paddle: 100 },
+  { name: 'Melting Paddle', rows: ['1111111111', 'T2222222T.', '3333333333', '.4444TT444'], shrink: 4, paddle: 130 },
+  { name: 'Beat The Clock', rows: ['..333333..', '.33BB3333.', '..333333..', '...B33B...'], time: 75, speed: 420 },
+  // Master
+  { name: 'Fog Of War', rows: ['1111111111', '2T2T2T2T2T', '3333333333', 'S4S4S4S4S4'], fog: [330, 460] },
+  { name: 'Wormholes', goal: 'core', rows: ['XXXXXXXXXX', 'X.C....C.X', 'X........X', 'XXXX..XXXX', '..........', '1111111111'], portals: portals(400, 420, 240, 128) },
+  { name: 'Careful Aim', rows: ['....11....', '...1BB1...', '..111111..', '...1111...'], touches: 14, noPower: true },
+  { name: 'Carousel', rows: ['..SSSSSS..', '..........', '..TTTTTT..', '..........', '..CCCCCC..'], goal: 'core', move: { 0: [95, 1.4, 0], 2: [95, 1.8, 3.14], 4: [95, 0.7, 0] } },
+  { name: 'Regenerator', rows: ['RRRRRRRRRR', 'X........X', 'RR.BBBB.RR', '1111111111'], paddle: 110 },
+  { name: 'Hang Tight', goal: 'survive', target: 60, rows: ['SSSSSSSSSS', 'S.S.S.S.S.', 'SSSSSSSSSS'], speed: 430, paddle: 80, balls: 2, lives: 3 },
+  // Challenge
+  { name: 'One Life', rows: ['1111111111', '22TT22TT22', '3333333333', 'P444444444'], lives: 1, paddle: 104 },
+  { name: 'Vault', goal: 'core', rows: ['XXXXXXXXXX', 'XCCCCCCCCX', 'XGGGGGGGGX', 'X11111111X', '..........', 'K..K..K..K'] },
+  { name: 'Hurricane', rows: ['12.12.12.1', '34.34.34.3', '56.56.56.5', 'TT.TT.TT.T'], wind: 300, gust: 1.6, bumpers: [bump(240, 380, 30)] },
+  { name: 'Avalanche', rows: ['TTTTTTTTTT', '1B1111B111', '2222222222', '333B3333B3', '4444444444'], drop: 8, balls: 2 },
+  { name: 'Ghost Fleet', rows: ['.II....II.', 'IIII..IIII', '..........', '...IIII...', '..IIIIII..'], move: { 3: [90, 1.2, 0], 4: [90, 1.2, 0] }, fog: [360, 430] },
+  { name: 'Sniper', goal: 'core', rows: ['C.XXXXXX.C', '..X....X..', 'X.X.CC.X.X', '..........', 'X11X11X11X'], paddle: 70 },
+  // Ultimate
+  { name: 'Twin Portals', rows: ['S.S.S.S.S.', 'XXXX......', '2222222222', '......XXXX', '3333333333'], portals: portals(60, 420, 420, 420), balls: 2 },
+  { name: 'Heavy World', rows: ['T1T1T1T1T1', '1S1S1S1S1S', 'T1T1T1T1T1'], gravity: 300, speed: 440, bumpers: [bump(110, 340, 24), bump(370, 340, 24)] },
+  { name: 'Iron Curtain', goal: 'score', target: 2500, rows: ['SSSSSSSSSS', 'TTTTTTTTTT', 'SSSSSSSSSS', 'TTTTTTTTTT', 'PPPPPPPPPP'], paddle: 90 },
+  { name: 'Grand Combo', goal: 'combo', target: 18, rows: ['11B11B11B1', '2222222222', '33B33B33B3', '4444444444', '5555555555'], paddle: 100, speed: 360 },
+  { name: 'Clockwork', goal: 'core', rows: ['.CCCCCCCC.', '..........', '.XX.XX.XX.', '..........', '.XX.XX.XX.', '..........', '.11111111.'], move: { 2: [45, 2, 0], 4: [45, 2, 3.14] }, time: 150 },
+  { name: 'Last Stand', goal: 'survive', target: 90, rows: ['RRRRRRRRRR', 'BRRRBBRRRB', 'RRRRRRRRRR'], speed: 440, shrink: 2, paddle: 120, balls: 2, mirror: true },
+  { name: 'The Crown', goal: 'core', rows: ['C...CC...C', 'S..SSSS..S', 'SSSSCCSSSS', 'TTTTTTTTTT', 'GGGGGGGGGG', 'B11111111B', 'K........K'], wind: 120, gust: 1, speed: 400, paddle: 90, lives: 4 }
+]);
+
+// Special bricks: what each map symbol turns into
+const SPECIAL = {
+  X: { kind: 'wall', hp: 1, color: '#4b5a7a' },
+  G: { kind: 'gate', hp: 1, color: '#7a6248', mark: '‖' },
+  B: { kind: 'bomb', hp: 1, color: '#3b3759', mark: '✸' },
+  P: { kind: 'prize', hp: 1, color: '#ff8fd0', mark: '?' },
+  R: { kind: 'regen', hp: 2, color: '#3fc7b8', mark: '+' },
+  I: { kind: 'ghost', hp: 2, color: '#cbd5ff' },
+  C: { kind: 'core', hp: 2, color: '#ffc933', mark: '★' },
+  K: { kind: 'switch', hp: 1, color: '#ff9f45', mark: '⚷' }
+};
+const SOLID_KINDS = { wall: true, gate: true };
+Object.assign(BRICK_POINTS, { bomb: 30, prize: 20, regen: 30, ghost: 30, core: 100, switch: 40 });
+
+let lastResult = null; // { n, won, stars }
+
+const resultOverlay = document.getElementById('result');
+const levelScreen = document.getElementById('levels');
+const goalLine = document.getElementById('goal-line');
+
+// --- Saved progress ---
+
+function readProgress() {
+  const fresh = { version: 1, unlocked: 1, levels: {} };
+  try {
+    const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY));
+    if (saved && saved.levels) {
+      fresh.levels = saved.levels;
+      fresh.unlocked = clamp(Math.floor(saved.unlocked) || 1, 1, CAMPAIGN.length);
+    }
+  } catch (error) { /* start fresh */ }
+  return fresh;
+}
+
+function writeProgress(n, stars, score) {
+  const progress = readProgress();
+  const old = progress.levels[n] || { stars: 0, best: 0 };
+  progress.levels[n] = { stars: Math.max(old.stars, stars), best: Math.max(old.best, score) };
+  progress.unlocked = Math.max(progress.unlocked, Math.min(CAMPAIGN.length, n + 1));
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (error) { /* storage blocked */ }
+}
+
+// --- Level flow ---
+
+function basePaddleW() {
+  return (state.run && state.run.def.paddle) || PADDLE_W;
+}
+
+function startLevel(n) {
+  if (n < 1 || n > CAMPAIGN.length) return;
+  clearTimeout(flowTimer);
+  const def = CAMPAIGN[n - 1];
+  keysDown.clear();
+  hideAllOverlays();
+  state.run = { n: n, def: def, t: 0, touches: 0, lost: 0, drop: 0, idle: 0, bestCombo: 0 };
+  state.score = 0;
+  state.lives = def.lives || START_LIVES;
+  state.level = n - 1;
+  state.paddle = { x: (W - basePaddleW()) / 2, w: basePaddleW(), targetW: basePaddleW(), targetX: null, squash: 0 };
+  state.wideTimer = 0;
+  state.powerups = [];
+  particles = [];
+  floatTexts = [];
+  state.bricks = buildBricks(n - 1, def);
+  for (const brick of state.bricks) {
+    const row = Math.round((brick.y - BRICK_TOP) / (BRICK_H + BRICK_GAP));
+    brick.baseX = brick.x;
+    brick.baseY = brick.y;
+    brick.move = def.move && def.move[row];
+    brick.age = 0;
+  }
+  placeBricks();
+  resetBall();
+  goalLine.hidden = false;
+  updateGoalLine();
+  canvas.focus({ preventScroll: true });
+}
+
+function restart() {
+  if (state.run) startLevel(state.run.n);
+  else if (lastResult && !resultOverlay.hidden) startLevel(lastResult.n);
+  else startGame();
+}
+
+function placeBricks() {
+  const run = state.run;
+  for (const brick of state.bricks) {
+    brick.x = brick.baseX + (brick.move ? Math.sin(run.t * brick.move[1] + brick.move[2]) * brick.move[0] : 0);
+    brick.y = brick.baseY + run.drop;
+  }
+}
+
+// The level clock: moving rows, the falling wall and regrowing bricks
+function advanceLevelClock(dt) {
+  const run = state.run;
+  run.t += dt;
+  run.idle += dt;
+  if (run.def.drop) run.drop = Math.floor(run.t / run.def.drop) * (BRICK_H + BRICK_GAP);
+  placeBricks();
+  for (const brick of state.bricks) {
+    if (brick.kind !== 'regen') continue;
+    brick.age += dt;
+    if (brick.age > 6 && brick.hp < brick.maxHp) brick.hp = brick.maxHp;
+  }
+  // Extra balls of a multi-ball level join one by one
+  if (run.def.balls && run.spare > 0 && run.t >= run.nextBall && state.balls.length) {
+    run.spare -= 1;
+    run.nextBall = run.t + 1;
+    const speed = levelBallSpeed();
+    const ball = { x: state.paddle.x + state.paddle.w / 2, y: PADDLE_Y - BALL_R - 1, vx: 0, vy: 0, speed: speed, stuck: false };
+    setBallDirection(ball, (Math.random() * 2 - 1) * 0.6);
+    state.balls.push(ball);
+  }
+}
+
+function paddleTouched() {
+  const run = state.run;
+  run.touches += 1;
+  run.idle = 0;
+  if (run.def.shrink) {
+    state.paddle.targetW = Math.max(56, state.paddle.targetW - run.def.shrink);
+  }
+}
+
+// Keep a ball moving up or down, so a level's forces can't trap it sideways
+function keepRising(ball) {
+  const min = ball.speed * 0.4;
+  const total = Math.hypot(ball.vx, ball.vy) || 1;
+  let vy = ball.vy * ball.speed / total;
+  if (Math.abs(vy) < min) vy = vy < 0 ? -min : min;
+  const vx = Math.sqrt(Math.max(0, ball.speed * ball.speed - vy * vy));
+  ball.vx = ball.vx < 0 ? -vx : vx;
+  ball.vy = vy;
+}
+
+function applyForces(ball, dt) {
+  const def = state.run.def;
+  if (!def.wind && !def.gravity) return;
+  if (def.wind) ball.vx += def.wind * Math.sin(state.run.t * def.gust) * dt;
+  if (def.gravity) ball.vy += def.gravity * dt;
+  keepRising(ball);
+}
+
+function applyFixtures(ball) {
+  const def = state.run.def;
+  for (const b of def.bumpers || []) {
+    const dx = ball.x - b.x;
+    const dy = ball.y - b.y;
+    const d = Math.hypot(dx, dy);
+    if (d >= b.r + BALL_R || d === 0) continue;
+    const into = (ball.vx * dx + ball.vy * dy) / d;
+    if (into < 0) {
+      ball.vx -= 2 * into * dx / d;
+      ball.vy -= 2 * into * dy / d;
+      keepRising(ball);
+    }
+    ball.x = b.x + dx / d * (b.r + BALL_R);
+    ball.y = b.y + dy / d * (b.r + BALL_R);
+  }
+  if (def.portals) {
+    // `warp` remembers the exit, so the ball leaves it before it can work again
+    if (ball.warp) {
+      const exit = def.portals[ball.warp - 1];
+      if (Math.hypot(ball.x - exit.x, ball.y - exit.y) > 30) ball.warp = 0;
+      return;
+    }
+    for (let i = 0; i < 2; i++) {
+      const from = def.portals[i];
+      if (Math.hypot(ball.x - from.x, ball.y - from.y) < 20) {
+        ball.x = def.portals[1 - i].x;
+        ball.y = def.portals[1 - i].y;
+        ball.warp = 2 - i;
+        break;
+      }
+    }
+  }
+}
+
+// A bomb damages every breakable brick touching it
+function explode(bomb) {
+  const near = state.bricks.filter(function (b) {
+    return !SOLID_KINDS[b.kind] && Math.abs(b.x - bomb.x) < BRICK_W + BRICK_GAP + 2 && Math.abs(b.y - bomb.y) < BRICK_H + BRICK_GAP + 2;
+  });
+  for (const brick of near) {
+    if (!state.bricks.includes(brick)) continue; // already gone in the chain
+    brick.hp -= 2;
+    brick.flash = 0.12;
+    if (brick.hp <= 0) breakBrick(brick);
+  }
+}
+
+// The bricks this level still asks for
+function bricksLeft() {
+  const core = state.run.def.goal === 'core';
+  return state.bricks.filter(function (b) { return core ? b.kind === 'core' : !SOLID_KINDS[b.kind]; });
+}
+
+function goalReached() {
+  const def = state.run.def;
+  if (def.goal === 'score') return state.score >= def.target || bricksLeft().length === 0;
+  if (def.goal === 'survive') return state.run.t >= def.target || bricksLeft().length === 0;
+  if (def.goal === 'combo') return state.run.bestCombo >= def.target || bricksLeft().length === 0;
+  return bricksLeft().length === 0;
+}
+
+function goalText(def) {
+  if (def.goal === 'core') return 'Break the gold ★ bricks';
+  if (def.goal === 'score') return 'Score ' + def.target + ' points';
+  if (def.goal === 'survive') return 'Stay alive for ' + def.target + ' seconds';
+  if (def.goal === 'combo') return 'Break ' + def.target + ' bricks in one paddle trip';
+  return 'Break every brick';
+}
+
+function ruleText(def) {
+  const rules = [];
+  if (def.time) rules.push(def.time + ' s limit');
+  if (def.touches) rules.push('only ' + def.touches + ' paddle hits');
+  if (def.drop) rules.push('the wall falls');
+  if (def.mirror) rules.push('mirrored controls');
+  if (def.wind) rules.push('wind');
+  if (def.gravity) rules.push('gravity');
+  if (def.fire) rules.push('fireball');
+  if (def.shrink) rules.push('shrinking paddle');
+  if (def.portals) rules.push('portals');
+  if (def.bumpers) rules.push('bumpers');
+  if (def.fog) rules.push('fog');
+  const map = def.rows.join('');
+  if (map.includes('K')) rules.push('⚷ keys open the gates');
+  if (map.includes('R')) rules.push('+ bricks heal');
+  if (map.includes('X')) rules.push('dark walls never break');
+  if (map.includes('I')) rules.push('invisible bricks');
+  return rules.join(' · ');
+}
+
+function updateGoalLine() {
+  const run = state.run;
+  if (!run) return;
+  const def = run.def;
+  let count = bricksLeft().length + ' left';
+  if (def.goal === 'score') count = state.score + '/' + def.target;
+  if (def.goal === 'survive') count = Math.floor(run.t) + '/' + def.target + ' s';
+  if (def.goal === 'combo') count = 'best ' + run.bestCombo;
+  if (def.time) count += ' · ' + Math.max(0, Math.ceil(def.time - run.t)) + ' s';
+  if (def.touches) count += ' · ' + Math.max(0, def.touches - run.touches) + ' hits';
+  const rules = ruleText(def);
+  const text = goalText(def) + ' (' + count + ')' + (rules ? ' · ' + rules : '');
+  if (goalLine.textContent !== text) goalLine.textContent = text;
+}
+
+// Called after the balls have moved: won, lost, or keep going?
+function checkLevel() {
+  const run = state.run;
+  const def = run.def;
+  if (goalReached()) { finishLevel(true); return; }
+  const lowest = state.bricks.reduce(function (max, b) { return SOLID_KINDS[b.kind] ? max : Math.max(max, b.y + b.h); }, 0);
+  const out = (def.time && run.t >= def.time) || (def.touches && run.touches > def.touches) ||
+    (def.drop && lowest > PADDLE_Y - 90);
+  if (out) { finishLevel(false); return; }
+  if (state.balls.length === 0) {
+    run.lost += 1;
+    loseLife();
+  } else if (run.idle > 9) {
+    // Nothing happening: nudge the balls out of their loop
+    run.idle = 0;
+    for (const ball of state.balls) setBallDirection(ball, (Math.random() * 2 - 1) * 0.9);
+  }
+  updateGoalLine();
+}
+
+function finishLevel(won) {
+  const run = state.run;
+  const n = run.n;
+  const stars = won ? (run.lost === 0 ? 3 : run.lost === 1 ? 2 : 1) : 0;
+  updateGoalLine();
+  state.phase = won ? 'won' : 'over';
+  state.balls = [];
+  state.powerups = [];
+  keysDown.clear();
+  playSound(won ? 'clear' : 'gameover');
+  if (won) writeProgress(n, stars, state.score);
+  lastResult = { n: n, won: won, stars: stars };
+  const score = state.score;
+  flowTimer = setTimeout(function () {
+    document.getElementById('result-title').textContent = won ? 'Level ' + n + ' Clear!' : 'Level ' + n + ' Failed';
+    document.getElementById('result-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    document.getElementById('result-text').textContent = won
+      ? 'Score ' + score + ' · Best ' + readProgress().levels[n].best
+      : goalText(run.def) + ' to clear it.';
+    document.getElementById('next-btn').hidden = !won || n >= CAMPAIGN.length;
+    resultOverlay.hidden = false;
+    document.getElementById(won && n < CAMPAIGN.length ? 'next-btn' : 'replay-btn').focus({ preventScroll: true });
+  }, 700);
+}
+
+function advanceFromResult() {
+  if (!lastResult) return;
+  startLevel(lastResult.won && lastResult.n < CAMPAIGN.length ? lastResult.n + 1 : lastResult.n);
+}
+
+// --- Level drawing ---
+
+function drawMark(brick) {
+  ctx.fillStyle = brick.kind === 'bomb' || brick.kind === 'gate' ? '#ffffff' : COLORS.ink;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '900 14px "Segoe UI Symbol", "DejaVu Sans", sans-serif';
+  ctx.fillText(brick.mark, brick.x + brick.w / 2, brick.y + brick.h / 2 + 2);
+}
+
+function drawFixtures() {
+  const def = state.run.def;
+  (def.portals || []).forEach(function (p, i) {
+    ctx.strokeStyle = i ? '#2b6cff' : '#ff7a1a';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 20, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+  for (const b of def.bumpers || []) {
+    ctx.fillStyle = '#9b7bff';
+    ctx.strokeStyle = COLORS.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  if (def.wind) {
+    const force = Math.sin(state.run.t * def.gust);
+    ctx.fillStyle = 'rgba(29, 27, 58, 0.45)';
+    ctx.textAlign = 'center';
+    ctx.font = '900 34px sans-serif';
+    ctx.fillText(Math.abs(force) < 0.2 ? '·' : force > 0 ? '⇉' : '⇇', W / 2, HUD_H + 18);
+  }
+}
+
+function drawFog() {
+  const fog = state.run.def.fog;
+  if (!fog) return;
+  ctx.fillStyle = 'rgba(240, 244, 255, 0.96)';
+  ctx.fillRect(0, fog[0], W, fog[1] - fog[0]);
+}
+
+// --- Level screen ---
+
+function openLevels() {
+  clearTimeout(flowTimer);
+  state.run = null;
+  keysDown.clear();
+  hideAllOverlays();
+  state.phase = 'levels';
+  const progress = readProgress();
+  const list = document.getElementById('level-list');
+  list.textContent = '';
+  let current = null;
+  TIERS.forEach(function (tier) {
+    const heading = document.createElement('h3');
+    heading.textContent = tier[0];
+    const grid = document.createElement('div');
+    grid.className = 'level-grid';
+    for (let n = tier[1]; n <= tier[2]; n++) {
+      const stars = progress.levels[n] ? progress.levels[n].stars : 0;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'level-tile';
+      button.dataset.level = n;
+      button.disabled = n > progress.unlocked;
+      const number = document.createElement('b');
+      number.textContent = n;
+      const marks = document.createElement('span');
+      marks.textContent = button.disabled ? '🔒' : '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      button.append(number, marks);
+      button.setAttribute('aria-label', 'Level ' + n + ', ' + CAMPAIGN[n - 1].name +
+        (button.disabled ? ', locked' : ', ' + stars + ' of 3 stars'));
+      button.title = CAMPAIGN[n - 1].name + ': ' + goalText(CAMPAIGN[n - 1]);
+      button.addEventListener('click', function () { playSound('click'); startLevel(n); });
+      grid.append(button);
+      if (n === progress.unlocked) current = button;
+    }
+    list.append(heading, grid);
+  });
+  levelScreen.hidden = false;
+  levelScreen.scrollTop = 0;
+  if (current) {
+    current.focus({ preventScroll: true });
+    current.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+document.getElementById('levels-btn').addEventListener('click', function () { playSound('click'); openLevels(); });
+document.getElementById('levels-back').addEventListener('click', openMenu);
+document.getElementById('levels-btn-2').addEventListener('click', openLevels);
+document.getElementById('next-btn').addEventListener('click', advanceFromResult);
+document.getElementById('replay-btn').addEventListener('click', function () { startLevel(lastResult.n); });
+
+/* =========================================================
+   11. START-UP
    ========================================================= */
 
 function init() {

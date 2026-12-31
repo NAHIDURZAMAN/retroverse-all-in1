@@ -177,3 +177,14 @@ The game uses only standard web features (Canvas 2D, Pointer Events, Web Audio, 
 ---
 
 **Next:** [02 · Snake](../02-snake-game/README.md) · [Back to the collection](../../README.md)
+
+## 50 Levels mode
+
+Choose **50 Levels** in the menu. The levels run in eight tiers (Beginner to Ultimate) with boards up to 6×6 and new
+goals and twists: move limits, holding a draw, forcing the CPU to make the line, gold squares, blocked squares,
+falling or vanishing marks, wrap-around lines, double turns and line-counting.
+
+- The level CPU has no randomness, so the same moves always get the same answers.
+- Winning opens the next level. Stars come from the number of moves (or tries, for draw, survive and count levels).
+- Progress is saved under `retroverse:tic-tac-toe`. The scores of the other modes are stored separately, as before.
+- The test file replays a winning line for every level.

@@ -256,7 +256,7 @@ body {
 
 .choices {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(8px, 2vw, 16px);
 }
 
@@ -403,7 +403,49 @@ body {
   color: var(--yellow);
 }
 
-/* Level select */
+/* Level select: a full screen that scrolls */
+#levels {
+  position: fixed;
+  z-index: 20;
+  justify-content: flex-start;
+  overflow-x: hidden;
+}
+
+#levels h2,
+#levels .btn {
+  flex: none;
+}
+
+.level-grid h3 {
+  grid-column: 1 / -1;
+  margin: 6px 0 0;
+  padding: 3px 0;
+  font-family: var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--ink);
+}
+
+.level-best {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.choice-left {
+  font-weight: 800;
+  line-height: 1;
+}
+
+.choice-left:empty {
+  display: none;
+}
+
+.btn {
+  min-height: 44px;
+}
+
 .level-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -780,6 +822,15 @@ kbd {
     top: 50%;
     right: 14px;
     transform: translateY(-50%);
+  }
+
+  .choice-name {
+    font-size: 0.85rem;
+    letter-spacing: 0;
+  }
+
+  .hud-name {
+    font-size: 0.75rem;
   }
 
   .choice-art {

@@ -11,10 +11,10 @@ window.RETRO_GAMES = [
    "Classic"
   ],
   "difficulty": 1,
-  "levels": 0,
+  "levels": 50,
   "twoPlayer": true,
   "featured": false,
-  "saveKey": "my-game-collection.tic-tac-toe.v1"
+  "saveKey": "retroverse:tic-tac-toe"
  },
  {
   "n": 2,
@@ -27,10 +27,10 @@ window.RETRO_GAMES = [
    "Classic"
   ],
   "difficulty": 1,
-  "levels": 0,
+  "levels": 50,
   "twoPlayer": false,
   "featured": false,
-  "saveKey": "my-game-collection.snake.v1"
+  "saveKey": "retroverse:snake-game"
  },
  {
   "n": 3,
@@ -43,10 +43,10 @@ window.RETRO_GAMES = [
    "Classic"
   ],
   "difficulty": 2,
-  "levels": 0,
+  "levels": 50,
   "twoPlayer": true,
   "featured": false,
-  "saveKey": "my-game-collection.pong.v1"
+  "saveKey": "retroverse:pong"
  },
  {
   "n": 4,
@@ -59,10 +59,10 @@ window.RETRO_GAMES = [
    "Classic"
   ],
   "difficulty": 2,
-  "levels": 5,
+  "levels": 50,
   "twoPlayer": false,
   "featured": false,
-  "saveKey": "my-game-collection.brick-breaker.v1"
+  "saveKey": "retroverse:brick-breaker"
  },
  {
   "n": 5,
@@ -75,10 +75,10 @@ window.RETRO_GAMES = [
    "Classic"
   ],
   "difficulty": 2,
-  "levels": 0,
+  "levels": 50,
   "twoPlayer": false,
   "featured": false,
-  "saveKey": "my-game-collection.minesweeper.v1"
+  "saveKey": "retroverse:minesweeper"
  },
  {
   "n": 6,
@@ -90,7 +90,7 @@ window.RETRO_GAMES = [
    "Arcade"
   ],
   "difficulty": 1,
-  "levels": 10,
+  "levels": 50,
   "twoPlayer": false,
   "featured": false,
   "saveKey": "retroverse:rock-paper-scissors"
@@ -105,7 +105,7 @@ window.RETRO_GAMES = [
    "Puzzle"
   ],
   "difficulty": 1,
-  "levels": 12,
+  "levels": 50,
   "twoPlayer": false,
   "featured": false,
   "saveKey": "retroverse:memory-match"
@@ -120,7 +120,7 @@ window.RETRO_GAMES = [
    "Puzzle"
   ],
   "difficulty": 1,
-  "levels": 10,
+  "levels": 50,
   "twoPlayer": false,
   "featured": false,
   "saveKey": "retroverse:hangman"
@@ -136,7 +136,7 @@ window.RETRO_GAMES = [
    "Classic"
   ],
   "difficulty": 2,
-  "levels": 10,
+  "levels": 50,
   "twoPlayer": false,
   "featured": false,
   "saveKey": "retroverse:tower-of-hanoi"
@@ -151,7 +151,7 @@ window.RETRO_GAMES = [
    "Arcade"
   ],
   "difficulty": 2,
-  "levels": 10,
+  "levels": 50,
   "twoPlayer": false,
   "featured": false,
   "saveKey": "retroverse:whack-a-mole"

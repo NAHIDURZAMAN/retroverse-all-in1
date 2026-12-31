@@ -106,6 +106,93 @@
     // --- real-time loop ---
     state.phase = 'playing'; Object.assign(B(), { x: 400, y: 250, vx: 300, vy: 0 }); await sleep(300);
     ok(B().x > 430, 'real-time loop moves the ball (phase ' + state.phase + ', x ' + Math.round(B().x) + ', focus ' + document.hasFocus() + ')');
+    // --- level mode ---
+    ok(CAMPAIGN.length === 50 && TIERS.length === 8 && TIERS[0][1] === 1 && TIERS[7][2] === 50 && TIERS.every((t, i) => i === 0 || t[1] === TIERS[i - 1][2] + 1), '50 levels in 8 tiers');
+    ok(new Set(CAMPAIGN.map(l => l.name)).size === 50, 'level names are unique');
+    ok(new Set(CAMPAIGN.map(l => JSON.stringify(Object.assign({}, l, { name: 0, n: 0, speed: 0 })))).size === 50, 'no two levels differ only by a number');
+    const oldSettings = localStorage.getItem(STORAGE_KEY);
+    openMenu(); clickEl(document.getElementById('levels-btn'));
+    const tiles = () => [...document.querySelectorAll('.level-tile')];
+    ok(!levelScreen.hidden && tiles().length === 50 && tiles().filter(b => !b.disabled).length === 1, 'level screen: 50 tiles, only level 1 open');
+    ok(tiles().every(b => b.getBoundingClientRect().height >= 44 && b.getBoundingClientRect().width >= 44), 'tiles are at least 44px');
+    ok(levelScreen.scrollWidth <= levelScreen.clientWidth, 'level screen has no sideways scroll');
+    press('Enter', document.body); ok(state.phase === 'levels', 'Enter on the level screen does not start a quick match');
+    clickEl(tiles()[0]); ok(run && run.n === 1 && state.phase === 'playing' && !goalLine.hidden, 'tile starts level 1');
+    press('p'); ok(state.phase === 'paused', 'level pauses'); press('p');
+    press('r'); ok(run && run.n === 1 && run.t === 0, 'R restarts the level');
+    // losing: a paddle that never moves out of the corner
+    startLevel(4);
+    for (let i = 0; i < 60 * 120 && state.phase === 'playing'; i++) { state.left.y = run.balls[0].y > H / 2 ? 0 : H - state.left.h; state.left.targetY = null; update(1 / 60); }
+    ok(state.phase === 'over' && !lastResult.won && !localStorage.getItem(PROGRESS_KEY), 'missing every ball fails the level and saves nothing');
+
+    // --- robot player: proves every level can be won ---
+    const realRandom = Math.random;
+    let seed = 1;
+    Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    // copy only what a look-ahead can change (fast)
+    const copyRun = () => Object.assign({}, run, { items: run.items.map(i => Object.assign({}, i)) });
+    function arrival(ball) {
+      const c = copyRun(), p = Object.assign({}, ball), face = state.left.x + PADDLE_W + BALL_R;
+      for (let i = 0; i < 1200 && !(p.vx < 0 && p.x <= face); i++) stepLevelBall(c, p, 1 / 150, run.t + i / 150);
+      return p.y;
+    }
+    // Try several places on the paddle and keep the return that does the most
+    function chooseOffset(ball, y) {
+      let best = 0, bestScore = -Infinity;
+      const hp = run.items.reduce((s, i) => s + i.hp, 0);
+      for (const off of [-0.92, -0.75, -0.55, -0.35, -0.15, 0, 0.15, 0.35, 0.55, 0.75, 0.92]) {
+        const c = copyRun(), p = Object.assign({}, ball, { y });
+        returnBall(p, { x: state.left.x, y: y - off * state.left.h / 2 - state.left.h / 2, h: state.left.h }, 1);
+        let i = 0;
+        for (; i < 900 && !(p.vx > 0 && p.x >= state.right.x - BALL_R) && !(p.vx < 0 && p.x < 60); i++) stepLevelBall(c, p, 1 / 150, run.t + i / 150);
+        let score = (hp - c.items.reduce((s, it) => s + it.hp, 0)) * 1000;
+        if (run.rival && p.x >= state.right.x - BALL_R - 1) score += Math.abs(p.y - (state.right.y + state.right.h / 2));
+        score += Math.random();
+        if (score > bestScore) { bestScore = score; best = off; }
+      }
+      return best;
+    }
+    function playLevel(n) {
+      startLevel(n);
+      const plans = new Map();
+      for (let f = 0; f < 60 * 400 && state.phase === 'playing'; f++) {
+        let ball = null, eta = Infinity;
+        for (const b of run.balls) if (b.wait <= 0 && b.vx < 0 && b.x > 30) { const e = (b.x - 42) / -b.vx; if (e < eta) { eta = e; ball = b; } }
+        if (ball) {
+          let plan = plans.get(ball);
+          if (!plan || f - plan.f > 12) {
+            const y = arrival(ball);
+            const off = plan && plan.off !== undefined && Math.sign(plan.vx) === Math.sign(ball.vx) ? plan.off : chooseOffset(ball, y);
+            plan = { f, y, off, vx: ball.vx };
+            plans.set(ball, plan);
+          }
+          const want = plan.y - plan.off * state.left.h / 2;
+          steerLevel(CAMPAIGN[n - 1].mirror ? H - want : want); // the same call a finger makes
+        } else plans.clear();
+        update(1 / 60);
+      }
+      return state.phase === 'over' && lastResult.won;
+    }
+    const failed = [], starsWon = [];
+    for (let n = 1; n <= 50; n++) {
+      let won = false;
+      for (let attempt = 1; attempt <= 4 && !won; attempt++) { seed = n * 1000 + attempt; won = playLevel(n); }
+      if (!won) failed.push(n + ':' + CAMPAIGN[n - 1].name + ' ' + JSON.stringify({ t: Math.round(run.t), pts: run.points, miss: run.misses, rally: run.rally, hp: run.items.map(i => i.hp) }));
+      else starsWon.push(lastResult.stars);
+      clearTimeout(overTimer);
+    }
+    Math.random = realRandom;
+    ok(failed.length === 0, 'robot wins all 50 levels ' + failed.join(' | '));
+    let save = JSON.parse(localStorage.getItem(PROGRESS_KEY));
+    ok(save.version === 1 && save.unlocked === 50 && Object.keys(save.levels).length === 50 && save.levels[50].stars >= 1 && save.levels[50].best > 0, 'progress saved: unlocked, stars and best time');
+    ok(localStorage.getItem(STORAGE_KEY) === oldSettings, 'level play leaves the old settings save alone');
+    // unlocking and the result screen
+    localStorage.removeItem(PROGRESS_KEY); startLevel(1); run.points = 99; update(1 / 60); await sleep(900);
+    ok(!resultOverlay.hidden && readProgress().unlocked === 2, 'winning shows the result and unlocks level 2');
+    press('Enter', canvas); ok(run && run.n === 2, 'Enter goes to the next level');
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ version: 1, unlocked: 10, levels: { 9: { stars: 2, best: 5 } } }));
+    openLevels(); ok(tiles().filter(b => !b.disabled).length === 10 && tiles()[8].textContent === '9★★☆', 'a save with fewer levels still loads');
+    press('Escape'); ok(state.phase === 'menu' && levelScreen.hidden, 'Esc leaves the level screen');
   } catch (e) { ok(false, 'EXCEPTION ' + e.stack); }
   finish();
 })();

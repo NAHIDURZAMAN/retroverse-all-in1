@@ -26,9 +26,11 @@
     ok(starsFor(0, 3) === 3 && starsFor(1, 3) === 2 && starsFor(2, 3) === 1 && starsFor(3, 7) === 2 && starsFor(4, 7) === 1, 'stars depend on rounds lost');
 
     // --- Rivals table ---
-    ok(RIVALS.length === 10 && LEVEL_COUNT === 10, '10 rivals = 10 levels');
+    ok(RIVALS.length === 50 && LEVEL_COUNT === 50 && TIERS.length === 8, '50 rivals = 50 levels in 8 tiers');
     ok(RIVALS.every(r => STRATEGIES[r.strategy] && r.name && r.hint && r.quote), 'every rival has a known strategy, name, hint and quote');
-    ok(RIVALS.every((r, i) => i === 0 || r.target >= RIVALS[i - 1].target), 'match length never gets shorter level by level');
+    ok(RIVALS.slice(0, 10).map(r => r.target).join() === '3,3,3,4,4,5,5,5,6,7', 'the first ten levels are unchanged');
+    ok(new Set(RIVALS.map(r => JSON.stringify([r.strategy, r.options, r.goal, r.moves, r.noRepeat, r.stock, r.drawsLose, r.head, r.clock, r.ban, r.double]))).size === 50 &&
+      new Set(RIVALS.map(r => r.name)).size === 50, 'no two levels have the same trick, goal and rules');
 
     // --- Rival brains ---
     const counts = [0, 0, 0];
@@ -85,7 +87,8 @@
     // --- Menu → levels → intro (keyboard) ---
     press('Enter', document.body);
     ok(state.phase === 'levels' && !levelsOverlay.hidden, 'Enter on the menu opens the level select');
-    ok(levelGrid.children.length === 10 && levelGrid.querySelectorAll('.locked').length === 9, 'level grid: 10 cards, 9 locked at first');
+    ok(levelGrid.querySelectorAll('.level-card').length === 50 && levelGrid.querySelectorAll('h3').length === 8 && levelGrid.querySelectorAll('.locked').length === 49, 'level grid: 50 cards, 8 tiers, 49 locked at first');
+    ok(levelsOverlay.scrollWidth <= levelsOverlay.clientWidth && levelGrid.querySelector('.level-card').offsetHeight >= 44, 'level screen: no sideways scroll, big cards');
     ok(openIntro(5) === false && state.phase === 'levels', 'a locked level cannot be opened');
     press('Enter', document.body);
     ok(state.phase === 'intro' && !introOverlay.hidden && $('intro-name').textContent === 'Rookie Rocco', 'Enter opens the intro for level 1');
@@ -165,8 +168,10 @@
     ok(state.lastResult.stars === 1 && state.levels[1].stars === 3 && !state.lastResult.newBest, 'a worse replay keeps your best stars and score');
 
     // --- Champion ---
-    state.unlocked = 10; startMatch(10); winMatch();
-    ok($('result-title').textContent === 'Champion!' && $('next-btn').hidden && state.unlocked === 10, 'beating the last rival makes you Champion');
+    state.unlocked = 50; state.levels = {}; startMatch(10); winMatch();
+    ok($('result-title').textContent === 'Victory!' && !$('next-btn').hidden, 'level 10 now leads on to level 11');
+    startMatch(50); state.match.rival = 0; while (state.phase !== 'result') playRound(PAPER, ROCK);
+    ok($('result-title').textContent === 'Champion!' && $('next-btn').hidden && state.unlocked === 50, 'beating the last rival makes you Champion');
 
     // --- Esc / buttons ---
     clickEl($('result-levels-btn'));
@@ -182,7 +187,7 @@
     // --- Loading saves ---
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, unlocked: 99, levels: { 1: { stars: 7, best: 500 }, 2: { stars: 'x', best: 1 } }, soundOn: false }));
     state.levels = {}; state.unlocked = 1; state.soundOn = true; loadProgress();
-    ok(state.unlocked === 10 && state.levels[1].stars === 3 && !state.levels[2] && state.soundOn === false, 'loading clamps bad values and skips broken records');
+    ok(state.unlocked === 50 && state.levels[1].stars === 3 && !state.levels[2] && state.soundOn === false, 'loading clamps bad values and skips broken records');
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, unlocked: 5 }));
     state.unlocked = 1; loadProgress();
     ok(state.unlocked === 1, 'a save from another version is ignored');
@@ -190,6 +195,87 @@
     loadProgress();
     ok(state.unlocked === 1, 'a broken save does not crash the game');
     state.soundOn = true;
+    const old = {}; for (let i = 1; i <= 10; i++) old[i] = { stars: 2, best: 600 };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, unlocked: 10, levels: old, soundOn: true }));
+    state.levels = {}; state.unlocked = 1; loadProgress();
+    ok(state.unlocked === 11 && state.levels[10].stars === 2, 'a finished 10-level save keeps its stars and opens level 11');
+
+    // --- Five moves ---
+    let five = true;
+    for (let a = 0; a < 5; a++) {
+      let w = 0;
+      for (let b = 0; b < 5; b++) {
+        if (outcome(a, b) === 1) { w++; if (!WIN_VERBS[a + '-' + b] || outcome(b, a) !== 2) five = false; }
+      }
+      if (w !== 2) five = false;
+    }
+    ok(five, 'Lizard Spock: every move beats exactly two others');
+
+    // --- A robot wins all 50 levels ---
+    // It never looks at the rival's chosen move. It knows the trick on the
+    // rival's card, replays the past rounds through its own copy of that
+    // brain, and samples what it would do next.
+    let seed = 1;
+    state.rng = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    function robotMove() {
+      const rival = currentRival(), past = state.match.brain.memory;
+      const chance = new Array(5).fill(0);
+      for (let s = 0; s < 12; s++) {
+        const copy = createBrain(rival);
+        past.player.forEach((mv, i) => { copy.pick(); copy.learn(mv, past.rival[i]); });
+        chance[copy.pick()] += 1 / 12;
+      }
+      let best = -1, bestValue = -Infinity;
+      for (const move of allowedMoves()) {
+        const p = [0, 0, 0];
+        chance.forEach((c, r) => { p[outcome(move, r)] += c; });
+        let value = p[1] - p[2];
+        if (rival.goal === 'lose') value = p[2] - 2 * p[1];
+        else if (rival.goal === 'draws') value = p[0] - p[2];
+        else if (rival.goal === 'survive') value = 1 - 2 * p[2];
+        else if (rival.goal === 'each' && !state.match.wonWith.includes(move)) value += p[1] * 2;
+        if (rival.drawsLose) value -= p[0];
+        if (rival.stock) value += usesLeft(move) * 0.01;
+        if (value > bestValue) { bestValue = value; best = move; }
+      }
+      // No winning move open (a closed move can cause that): vary the choice
+      const open = allowedMoves();
+      if (rival.ban && bestValue <= 0) return open[Math.floor(state.rng() * open.length)];
+      return best;
+    }
+    const failed = [], tries = [];
+    for (let level = 1; level <= 50; level++) {
+      let won = false, attempt = 0;
+      while (!won && attempt < 60) {
+        attempt++;
+        state.unlocked = level; startMatch(level);
+        for (let round = 0; round < 80 && state.phase === 'choose'; round++) {
+          if (!chooseMove(robotMove())) break;
+          revealRound(); drawScene(performance.now()); afterReveal();
+        }
+        won = state.phase === 'result' && state.lastResult.won;
+      }
+      tries.push(attempt);
+      if (!won) failed.push(level + ' ' + RIVALS[level - 1].name);
+    }
+    ok(failed.length === 0, 'robot wins all 50 levels ' + failed.join(', '));
+    T.out.push('(attempts per level: ' + tries.join(',') + ')');
+    state.rng = Math.random;
+
+    // --- New rules ---
+    state.unlocked = 50;
+    startMatch(18); playRound(ROCK, ROCK);
+    ok(!chooseMove(ROCK) && choiceButtons[0].getAttribute('aria-disabled') === 'true', 'no-repeat level refuses the same move twice');
+    startMatch(23);
+    ok(choiceButtons[0].querySelector('.choice-left').textContent === '×5', 'limited moves show how many are left');
+    startMatch(25); update(state.phaseStart + 5100);
+    ok(state.phase === 'countdown', 'the choice clock plays for you when time runs out');
+    startMatch(19);
+    ok(!choiceButtons[4].hidden, 'five-move levels show Lizard and Spock');
+    press('5', document.body);
+    ok(state.round.player === LIZARD, 'key 5 plays Lizard');
+    startMatch(1);
+    ok(choiceButtons[3].hidden, 'three-move levels hide them');
 
     // --- Drawing every phase ---
     startMatch(3); drawScene(performance.now());

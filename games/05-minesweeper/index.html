@@ -36,6 +36,8 @@
       </div>
     </section>
 
+    <p class="level-bar" id="level-bar" aria-live="polite" hidden></p>
+
     <!-- ===== Board ===== -->
     <div class="board-scroll">
       <div class="board-wrap" id="board-wrap">
@@ -55,6 +57,7 @@
               <span><b>Expert</b><small>30 × 16 · 99 mines</small><small class="best" data-best="expert">Best: —</small></span></label>
           </fieldset>
           <button class="btn btn-primary" id="start-btn" type="button">Start</button>
+          <button class="btn" id="levels-open-btn" type="button">50 Levels</button>
         </div>
 
         <!-- Pause (hides the board so you can't think for free!) -->
@@ -68,9 +71,12 @@
         <div class="overlay" id="result" hidden>
           <h2 id="result-title">Cleared!</h2>
           <p class="result-text" id="result-text">Time: 42 s</p>
+          <p class="result-stars" id="result-stars" role="img" hidden></p>
           <p class="new-best" id="new-best" hidden>New best time!</p>
           <div class="overlay-buttons">
+            <button class="btn btn-primary" id="next-btn" type="button" hidden>Next level</button>
             <button class="btn btn-primary" id="again-btn" type="button">Play Again</button>
+            <button class="btn" id="levels-btn-2" type="button" hidden>Levels</button>
             <button class="btn" id="menu-btn" type="button">Menu</button>
             <button class="btn" id="view-btn" type="button">View Board</button>
           </div>
@@ -83,21 +89,32 @@
       <button class="btn mode-btn" id="mode-btn" type="button" aria-pressed="false">
         Tap mode: <b id="mode-text">Dig</b>
       </button>
+      <button class="btn" id="hint-btn" type="button" hidden>Hint</button>
       <button class="btn" id="pause-btn" type="button">Pause</button>
       <button class="btn" id="menu-btn-2" type="button">Menu</button>
       <button class="btn" id="sound-btn" type="button" aria-pressed="true">Sound: On</button>
     </nav>
+
+    <!-- ===== Level select (full screen) ===== -->
+    <div class="levels" id="levels" hidden>
+      <h2>Choose a level</h2>
+      <div class="level-grid" id="level-grid"></div>
+      <button class="btn" id="levels-back-btn" type="button">Back</button>
+    </div>
 
     <details class="help">
       <summary>How to play</summary>
       <p>Clear every square that isn't hiding a mine. A number tells you how many mines touch that square
         (including diagonals). Mark mines you've found with a <b>buoy</b> (flag). Your first click is always safe.
         Click a number whose buoys are all placed to clear the rest of its neighbours in one go ("chording").</p>
+      <p><b>50 Levels:</b> new board shapes, new ways of counting (the bar above the board says which), pearls,
+        buoy missions, limited time, digs or buoys, and foggy "?" numbers. Every level can be solved by logic.
+        Stars: win, win with no hint or mine hit, and win quickly.</p>
       <ul class="keys">
         <li><kbd>Left click</kbd> / <kbd>Tap</kbd> Reveal · <kbd>Right click</kbd> / <kbd>Long press</kbd> Flag</li>
         <li><kbd>Click a number</kbd> or <kbd>Middle click</kbd> Chord · <b>Tap mode</b> button: make taps place flags</li>
         <li><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> / <kbd>WASD</kbd> Move · <kbd>Space</kbd> / <kbd>Enter</kbd> Reveal or chord · <kbd>F</kbd> Flag</li>
-        <li><kbd>P</kbd> Pause · <kbd>R</kbd> New game · <kbd>Esc</kbd> Menu · <kbd>M</kbd> Sound</li>
+        <li><kbd>P</kbd> Pause · <kbd>R</kbd> New game · <kbd>H</kbd> Hint (levels) · <kbd>Esc</kbd> Menu · <kbd>M</kbd> Sound</li>
       </ul>
     </details>
 

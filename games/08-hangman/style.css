@@ -753,3 +753,110 @@ kbd {
   .bunting { transform: scale(0.94); transform-origin: center; }
   .title { overflow: hidden; }
 }
+
+/* ---------- 14. Special rules, jinx keys and the level tiers ---------- */
+.rules-line {
+  max-width: 100%;
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--chalk-blue);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.key.jinx:not(.right) {
+  border-color: var(--chalk-pink);
+  border-style: dashed;
+}
+
+/* Vanishing chalk: letters show for a moment after every guess */
+.word.fading .slot.revealed span {
+  animation: vanish 3.5s ease-in forwards !important;
+}
+
+@keyframes vanish {
+  0%, 60% { opacity: 1; }
+  100%    { opacity: 0; }
+}
+
+/* Fifty levels: the list starts at the top and scrolls */
+#levels {
+  justify-content: flex-start;
+}
+
+#levels > * {
+  flex: none;
+}
+
+.tier {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+  color: var(--chalk-pink);
+  border-bottom: 2px dashed var(--chalk-dim);
+}
+
+.level-card {
+  min-height: 56px;
+}
+
+.btn {
+  min-height: 44px;
+}
+
+/* The narrowest phones: keys stay 44px wide or better */
+@media (max-width: 360px) {
+  .app {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .board {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .keyboard {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+  }
+}
+
+/* Level tiles on phones: stacked, so the stars never spill out of the tile */
+@media (max-width: 600px) {
+  .level-card {
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .level-name {
+    flex: none;
+    max-width: 100%;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Fewer keys per row, so each stays at least 44px wide */
+@media (max-width: 520px) {
+  .keyboard {
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+}
+
+@media (max-width: 420px) {
+  .board {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+}
+
+@media (max-width: 380px) {
+  .keyboard {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}

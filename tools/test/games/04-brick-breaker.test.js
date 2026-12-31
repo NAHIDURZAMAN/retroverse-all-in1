@@ -115,6 +115,105 @@
     ok(escaped === 0, 'autoplay: balls never leave the field');
     ok(progressed === LEVELS.length, 'autoplay: bricks get broken on every level');
     clearTimeout(flowTimer); openMenu();
+    // --- level mode ---
+    ok(CAMPAIGN.length === 50 && TIERS.length === 8 && TIERS[0][1] === 1 && TIERS[7][2] === 50 && TIERS.every((t, i) => i === 0 || t[1] === TIERS[i - 1][2] + 1), '50 levels in 8 tiers');
+    ok(LEVELS.every((l, i) => CAMPAIGN[i].rows.join() === l.rows.join() && CAMPAIGN[i].name === l.name), 'levels 1-5 are the classic maps');
+    ok(new Set(CAMPAIGN.map(l => l.name)).size === 50 && new Set(CAMPAIGN.map(l => l.rows.join())).size === 50, '50 different names and layouts');
+    ok(CAMPAIGN.every(l => l.rows.every(r => r.length === COLS && /^[.1-6TSXBPRICKG]+$/.test(r))), 'every map row is valid');
+    state.soundOn = false;
+    const oldSave = localStorage.getItem(STORAGE_KEY);
+    openMenu(); clickEl(document.getElementById('levels-btn'));
+    const tiles = () => [...document.querySelectorAll('.level-tile')];
+    ok(!levelScreen.hidden && tiles().length === 50 && tiles().filter(b => !b.disabled).length === 1, 'level screen: 50 tiles, only level 1 open');
+    ok(tiles().every(b => b.getBoundingClientRect().height >= 44 && b.getBoundingClientRect().width >= 44), 'tiles are at least 44px');
+    ok(levelScreen.scrollWidth <= levelScreen.clientWidth, 'level screen has no sideways scroll');
+    press('Enter', document.body); ok(state.phase === 'levels', 'Enter on the level screen starts nothing');
+    clickEl(tiles()[0]); ok(state.run.n === 1 && state.phase === 'ready' && state.bricks.length === 50 && !goalLine.hidden, 'tile starts level 1');
+    press(' ', canvas); update(0.1); press('r'); ok(state.phase === 'ready' && state.run.t === 0, 'R restarts the level');
+    // special bricks
+    startLevel(7); const before = state.bricks.length; hitBrick(state.bricks.find(b => b.kind === 'bomb'), { speed: 300, vx: 0, vy: -300 });
+    ok(before - state.bricks.length >= 6, 'bomb clears its neighbours');
+    startLevel(13); state.bricks.filter(b => b.kind === 'switch').forEach(b => hitBrick(b, { speed: 300, vx: 0, vy: -300 }));
+    ok(!state.bricks.some(b => b.kind === 'gate'), 'breaking every key opens the gates');
+    startLevel(9); const wall = state.bricks.find(b => b.kind === 'wall'); hitBrick(wall, { speed: 300, vx: 0, vy: -300 });
+    ok(state.bricks.includes(wall), 'walls never break');
+    startLevel(4); state.lives = 1; launchBall(); state.balls = []; update(0.016);
+    ok(state.phase === 'over' && !lastResult.won && !localStorage.getItem(PROGRESS_KEY), 'losing the last ball fails the level and saves nothing');
+    clearTimeout(flowTimer);
+
+    // --- robot player: proves every level can be won ---
+    const realRandom = Math.random;
+    let seed = 1;
+    Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    // Look ahead: move a copy of one ball through copies of the bricks, then put everything back
+    function look(ball, stop) {
+      const keep = { bricks: state.bricks, score: state.score, combo: state.combo, powerups: state.powerups, idle: state.run.idle, best: state.run.bestCombo, touches: state.run.touches, w: state.paddle.targetW, t: state.run.t };
+      state.bricks = keep.bricks.map(b => Object.assign({}, b)); state.powerups = [];
+      const probe = Object.assign({}, ball);
+      // the paddle is out of the way during a look-ahead
+      const px = state.paddle.x; state.paddle.x = -9999;
+      for (let i = 0; i < 110 && !probe.lost; i++) { state.run.t += 1 / 30; placeBricks(); moveBall(probe, 1 / 30); if (stop(probe)) break; }
+      const result = { x: probe.x, bricks: state.bricks, score: state.score - keep.score, combo: state.run.bestCombo };
+      Object.assign(state, { bricks: keep.bricks, score: keep.score, combo: keep.combo, powerups: keep.powerups });
+      Object.assign(state.run, { idle: keep.idle, bestCombo: keep.best, touches: keep.touches, t: keep.t });
+      state.paddle.targetW = keep.w; state.paddle.x = px; placeBricks(); particles = []; floatTexts = [];
+      return result;
+    }
+    const want = b => SOLID_KINDS[b.kind] ? 0 : b.kind === 'core' ? b.hp * 8 : b.kind === 'switch' ? 30 : b.hp;
+    function chooseOffset(x) {
+      let best = 0, bestScore = -1;
+      const total = state.bricks.reduce((s, b) => s + want(b), 0);
+      for (const off of [-0.9, -0.7, -0.5, -0.35, -0.2, -0.07, 0.07, 0.2, 0.35, 0.5, 0.7, 0.9]) {
+        const ball = { x, y: PADDLE_Y - BALL_R, vx: 0, vy: 0, speed: levelBallSpeed(), stuck: false };
+        setBallDirection(ball, off * MAX_PADDLE_ANGLE);
+        const r = look(ball, p => p.vy > 0 && p.y > PADDLE_Y - 30);
+        const gained = total - r.bricks.reduce((s, b) => s + want(b), 0) + (state.bricks.length - r.bricks.length) * 2;
+        const score = gained * 100 + Math.random() * 90;
+        if (score > bestScore) { bestScore = score; best = off; }
+      }
+      return best;
+    }
+    function playLevel(n) {
+      startLevel(n);
+      let plan = null;
+      for (let f = 0; f < 60 * 420 && (state.phase === 'playing' || state.phase === 'ready'); f++) {
+        if (state.phase === 'ready') { launchBall(); plan = null; }
+        let ball = null, eta = Infinity;
+        for (const b of state.balls) { const e = b.vy > 0 ? (PADDLE_Y - b.y) / b.vy : 5 + b.y / 1000; if (e < eta) { eta = e; ball = b; } }
+        if (ball) {
+          if (!plan || plan.ball !== ball || f - plan.f > 9 || Math.sign(ball.vy) !== plan.dir) {
+            const x = ball.vy > 0 ? look(ball, p => p.vy > 0 && p.y >= PADDLE_Y - BALL_R).x : ball.x;
+            const off = plan && plan.ball === ball && plan.dir === 1 && ball.vy > 0 ? plan.off : ball.vy > 0 ? chooseOffset(x) : 0;
+            plan = { ball, f, x, off, dir: Math.sign(ball.vy) };
+          }
+          // catch a falling power-up only when there is time
+          let x = plan.x - plan.off * state.paddle.w / 2;
+          if (eta > 1.2) { const p = state.powerups[0]; if (p) x = p.x; }
+          state.paddle.targetX = x; // what a finger sets (mirrored levels flip it in fieldX)
+        }
+        update(1 / 60);
+      }
+      return state.phase === 'won';
+    }
+    const failed = [];
+    for (let n = 1; n <= 50; n++) {
+      let won = false;
+      for (let attempt = 1; attempt <= 4 && !won; attempt++) { seed = n * 7919 + attempt; won = playLevel(n); clearTimeout(flowTimer); }
+      if (!won) failed.push(n + ':' + CAMPAIGN[n - 1].name + ' ' + JSON.stringify({ t: Math.round(state.run.t), lives: state.lives, left: bricksLeft().length, score: state.score, combo: state.run.bestCombo, touches: state.run.touches }));
+    }
+    Math.random = realRandom;
+    ok(failed.length === 0, 'robot wins all 50 levels ' + failed.join(' | '));
+    const save = JSON.parse(localStorage.getItem(PROGRESS_KEY));
+    ok(save.version === 1 && save.unlocked === 50 && Object.keys(save.levels).length === 50 && save.levels[50].stars >= 1 && save.levels[50].best > 0, 'progress saved: unlocked, stars and best score');
+    ok(localStorage.getItem(STORAGE_KEY) === oldSave, 'level play leaves the old best-score save alone');
+    localStorage.removeItem(PROGRESS_KEY); startLevel(1); state.bricks = []; state.phase = 'playing'; launchBall(); state.phase = 'playing'; update(0.016); await sleep(900);
+    ok(!resultOverlay.hidden && readProgress().unlocked === 2, 'winning shows the result and unlocks level 2');
+    press('Enter', canvas); ok(state.run && state.run.n === 2, 'Enter goes to the next level');
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({ version: 1, unlocked: 10, levels: { 9: { stars: 2, best: 500 } } }));
+    openLevels(); ok(tiles().filter(b => !b.disabled).length === 10 && tiles()[8].textContent === '9★★☆', 'a save with fewer levels still loads');
+    press('Escape'); ok(state.phase === 'menu' && levelScreen.hidden && !state.run, 'Esc leaves the level screen');
+    startGame(); ok(!state.run && state.lives === 3 && P().targetW === PADDLE_W, 'the classic game still starts normally');
+    openMenu();
   } catch (e) { ok(false, 'EXCEPTION ' + e.stack); }
   finish();
 })();

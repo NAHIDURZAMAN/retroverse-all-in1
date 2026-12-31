@@ -19,8 +19,8 @@ A word is hidden on the board, one chalk line per letter. Guess letters one at a
 - A **right** letter is written in **every** place it appears (BANANA shows all three A's at once).
 - A **wrong** letter pops one of Pip's balloons.
 - Spaces in two-word answers (TABLE TENNIS) are shown from the start.
-- Solve **3 words in a row** to clear a level and unlock the next one. Run out of balloons on any word and the level is over.
-- **Hint:** reveals one hidden letter, but costs 30 points. You get 1–2 hints per word.
+- Solve **every word** of a level (3 to 5) to clear it and unlock the next one. Run out of balloons on any word and the level is over.
+- **Hint:** reveals one hidden letter, but costs 30 points. Most levels give 1–2 hints per word.
 
 | Action | Mouse | Touch | Keyboard |
 |---|---|---|---|
@@ -37,7 +37,7 @@ Letter keys are guesses, so the usual `P` / `R` / `M` shortcuts of the other gam
 
 **Scoring:** +10 for every place a right letter appears, +50 for solving a word, +20 for every balloon still flying, −30 per hint.
 
-**Stars** count the wrong guesses across all 3 words: 0–2 wrong = ⭐⭐⭐, 3–6 = ⭐⭐, more = ⭐.
+**Stars** count the wrong guesses across all the words of the level: 0–2 wrong = ⭐⭐⭐, 3–6 = ⭐⭐, more = ⭐.
 
 ## 🗺️ Levels
 
@@ -53,6 +53,23 @@ Letter keys are guesses, so the usual `P` / `R` / `M` shortcuts of the other gam
 | 8 | Jobs | 6 | 1 | |
 | 9 | Science | 6 | 1 | Only words of 6+ letters |
 | 10 | Tricky Words | 5 | 1 | RHYTHM, FJORD, SPHINX, XYLOPHONE… |
+
+### Levels 11 to 50
+
+The level screen groups all 50 levels in eight tiers: Beginner (1-6), Easy (7-12), Normal (13-18), Advanced (19-25), Expert (26-31), Master (32-37), Challenge (38-44) and Ultimate (45-50). Later levels add new word lists (birds, food, school, weather, body, transport, music, sayings, riddles) and mix these rules, always written in chalk above the word:
+
+| Rule | What happens |
+|---|---|
+| Spell in order | The letters are shown jumbled; guess them from left to right |
+| One copy | A guess writes only the first hidden copy |
+| Marathon | Balloons are not refilled between words |
+| Vowel limit | Only a few vowel guesses per word |
+| Jinx | Marked letters pop two balloons when they miss |
+| Crow | Pecks a balloon every few guesses |
+| Parrot | Writes a letter after your miss; if it finishes the word, you lose |
+| Timer | Seconds per word |
+| Mystery | The category is hidden |
+| Vanishing chalk, forgetful board, wandering keys | Letters fade, misses aren't marked, keys move |
 
 Every category has 20+ words. Words come out of a shuffled "bag", so you see every word of a level before any word repeats. Progress (unlocked levels, stars, best score per level) is saved on your device.
 
@@ -150,7 +167,7 @@ The **easing** functions bend that straight line, so movements start slowly and 
 
 ### 7. Levels, stars and saved progress
 
-All 10 levels are one array of objects (`{ name, list, balloons, hints }`). Adding a level means adding one line. Progress is saved in the format every RetroVerse game shares:
+All 50 levels are one array of objects (`{ name, list, balloons, hints }` plus optional rules). Adding a level means adding one line. Progress is saved in the format every RetroVerse game shares:
 
 ```js
 { version: 1, unlocked: 3, levels: { "1": { stars: 3, best: 720 } }, soundOn: true }

@@ -15,16 +15,37 @@
       <p class="subtitle">Game 02 · My Game Collection</p>
     </header>
 
+    <!-- Level mode: which level and what to do -->
+    <section class="level-bar" id="level-bar" hidden>
+      <h2 id="level-title">Level 1</h2>
+      <p id="level-goal">Eat 5 apples</p>
+    </section>
+
+    <!-- ===== Level select (50 levels in 8 tiers) ===== -->
+    <section class="level-screen" id="level-screen" aria-label="Choose a level" hidden>
+      <div class="level-head">
+        <button class="level-back" id="levels-back" type="button">← Back</button>
+        <span id="level-total">★ 0 / 150</span>
+      </div>
+      <div id="level-list"></div>
+    </section>
+
     <!-- ===== The handheld "device" ===== -->
     <section class="device" aria-label="Snake game">
       <div class="screen-frame">
         <p class="screen-label">DOT-MATRIX · LCD</p>
 
         <!-- Score bar, shown on the LCD above the playfield -->
-        <div class="hud">
+        <div class="hud" id="classic-hud">
           <span>SCORE <b id="score">0000</b></span>
           <span>LEN <b id="length">3</b></span>
           <span>HI <b id="best">0000</b></span>
+        </div>
+
+        <div class="hud" id="level-hud" hidden>
+          <span id="hud-level">LV 1</span>
+          <span id="hud-goal">GOT 0/5</span>
+          <span id="hud-steps">STEP 0</span>
         </div>
 
         <div class="screen">
@@ -45,7 +66,10 @@
               <label class="choice"><input type="radio" name="walls" value="solid" checked><span>Solid</span></label>
               <label class="choice"><input type="radio" name="walls" value="wrap"><span>Wrap</span></label>
             </fieldset>
-            <button class="btn btn-primary" id="start-btn" type="button">Start</button>
+            <div class="overlay-buttons">
+              <button class="btn btn-primary" id="start-btn" type="button">Start</button>
+              <button class="btn" id="levels-btn" type="button">50 Levels</button>
+            </div>
             <p class="hint">Enter to start</p>
           </div>
 
@@ -60,6 +84,7 @@
           <div class="overlay" id="gameover" hidden>
             <h2 id="over-title">Game Over</h2>
             <p class="final">Score <b id="final-score">0</b></p>
+            <p class="level-result" id="level-result" hidden></p>
             <p class="new-best" id="new-best" hidden>★ New best! ★</p>
             <div class="overlay-buttons">
               <button class="btn btn-primary" id="again-btn" type="button">Play Again</button>
@@ -90,6 +115,8 @@
       <p>Steer the snake to eat the food. Each bite makes you longer and a little faster.
         Every 5th bite a <strong>bonus star</strong> appears: grab it before it blinks away for 50 points.
         Don't hit the walls (in <em>Solid</em> mode) or your own tail!</p>
+      <p><strong>50 Levels</strong> mode adds walls, portals, keys, guards and more. A level starts when you first
+        steer. Win to unlock the next; fewer steps earn more stars (survival levels count apples).</p>
       <ul class="keys">
         <li><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Steer</li>
         <li><kbd>Swipe</kbd> or the D-pad on touch screens</li>

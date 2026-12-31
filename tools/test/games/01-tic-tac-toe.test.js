@@ -118,6 +118,61 @@
     // --- Resize ---
     resizeCanvas();
     ok(canvas.width === Math.round(boardSize * (devicePixelRatio || 1)), 'canvas resolution matches size ' + boardSize);
+
+    // --- Level mode ---
+    const oldKey = localStorage.getItem(STORAGE_KEY);
+    // Your moves for every level, found by a search robot against the level's own CPU
+    const SOLUTIONS = [[0,6,3],[4,0,8],[4,8,6,7],[8,5,2],[8,6,7],[9,5,13],[5,8,7,1],[8,6,2,5],[12,14,9,6],[5,6,7],[4,6,5,1,0],[4,5,2,8],[0,6],[6,3,9,12],[1,2,4,3,5],[10,5,15],[4,0,5,7],[0,15,2,11,14],[12,16,8,20],[9,5,1,4,13,10,11,7],[6,14,11,1,12],[22,16,17,12,15,18],[12,11,17,15,7],[5,9,13],[7,6,8,9],[12,6,18,24],[13,7,11,21,17,23,22,24],[14,5,11,3,8,4,13,7],[21,3,24,0,9,15,10,8],[9,10],[11,12,24,0,18],[12,13,14,18,22,7,19,2,9,4,3,10,0],[21,14,20,22,23],[16,22,12,20,15,8],[2,0,7,6,8],[15,22,14,13,26,18,10,2,6,11,35,27],[15,14,16,13,17],[13,7,8,18,23],[7,15,26,6,21,10],[19,21,26,12,33],[24,0,11,6,29,4,23,34,31,32,3,19,26,10,15],[15,20,21,9,27,13,34],[13,18,23],[15,20,14,16,17,7,27,10,22,32,3,33,18,11,23,0,30,24],[32,33,35,28,14,21],[15,8,22,29],[21,15,20,19,25,10,30],[12,7,6,8,9],[14,20,22,9,33,16,4,2,3,5],[11,2,28,34,4,22,16]];
+    localStorage.removeItem(LEVEL_KEY); progressData = loadProgress(); levelDelay = 0;
+    ok(LEVELS.length === 50 && LEVEL_PARS.length === 50 && TIERS.length === 8 && TIERS[7].to === 50, '50 levels in 8 tiers');
+    const signatures = new Set(LEVELS.map(l => JSON.stringify(Object.assign({}, l, { name: 0 }))));
+    ok(signatures.size === 50 && new Set(LEVELS.map(l => l.name)).size === 50, 'no two levels are the same');
+    openMenu(); click(document.getElementById('levels-btn'));
+    const tiles = [...document.querySelectorAll('.level-tile')];
+    ok(!levelScreen.hidden && tiles.length === 50 && !tiles[0].disabled && tiles[1].disabled, 'level screen: 50 tiles, only level 1 open');
+    startLevel(2); ok(!state.level, 'locked level cannot be started');
+    click(tiles[0]);
+    let cleared = 0, three = 0;
+    for (let n = 1; n <= 50; n++) {
+      if (!state.level || state.level.number !== n) { ok(false, 'level ' + n + ' did not start'); break; }
+      for (const cell of SOLUTIONS[n - 1]) {
+        const r = canvas.getBoundingClientRect(), size = LEVELS[n - 1].size, s = r.width / size;
+        canvas.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + (cell % size + 0.5) * s, clientY: r.top + (Math.floor(cell / size) + 0.5) * s }));
+      }
+      if (state.level.done !== 'win') { ok(false, 'level ' + n + ' solution did not win: ' + state.level.done); break; }
+      cleared++;
+      if (progressData.levels[n].stars === 3) three++;
+      if (n < 50) click(document.getElementById('again-btn'));
+    }
+    ok(cleared === 50, 'robot wins all 50 levels through the board (' + cleared + ')');
+    ok(three === 50, 'every level can be won with 3 stars (' + three + ')');
+    const stored = JSON.parse(localStorage.getItem(LEVEL_KEY));
+    ok(stored.version === 1 && stored.unlocked === 50 && Object.keys(stored.levels).length === 50 && stored.levels['1'].best > 0, 'level progress saved');
+    ok(localStorage.getItem(STORAGE_KEY) === oldKey, 'old score save untouched by level mode');
+
+    // losing, move limits, replay and best
+    startLevel(13); const openCell = openCells(state.level).find(c => c !== SOLUTIONS[12][0]);
+    for (let i = 0; i < 9 && !state.level.done; i++) handleHumanMove(openCells(state.level).slice(-1)[0]);
+    ok(state.level.done !== null && state.level.moves <= 2 && openCell !== undefined, 'move limit ends the level');
+    const best = progressData.levels[13].best; key('r');
+    ok(state.level.number === 13 && state.level.moves === 0 && progressData.levels[13].best === best, 'R replays the level, best kept');
+
+    // a save from a version with fewer levels is kept and extended
+    localStorage.setItem(LEVEL_KEY, JSON.stringify({ version: 1, unlocked: 10, levels: { 10: { stars: 2, best: 4 } } }));
+    progressData = loadProgress();
+    ok(progressData.unlocked === 11 && progressData.levels[10].stars === 2, 'shorter save loads and unlocks the next level');
+
+    // screen sizes
+    openLevels();
+    const tile = document.querySelector('.level-tile').getBoundingClientRect();
+    ok(tile.width >= 44 && tile.height >= 44, 'level tiles are finger sized');
+    appElement.style.width = '320px';
+    ok(levelScreen.scrollWidth <= 320 && [...document.querySelectorAll('.level-tile')].every(b => b.getBoundingClientRect().right <= appElement.getBoundingClientRect().right), 'level screen fits 320px');
+    appElement.style.width = '';
+    key('Escape');
+    ok(levelScreen.hidden && !menuOverlay.hidden && !state.level && state.board.length === 9, 'Esc returns to the normal menu and 3x3 board');
+    click(document.getElementById('start-btn'));
+    ok(state.phase === 'playing' && !state.level && getComputedStyle(document.querySelector('.scoreboard')).display !== 'none', 'normal modes still work after levels');
   } catch (e) { ok(false, 'EXCEPTION ' + e.stack); }
   ok(window.__errors.length === 0, 'no console errors ' + window.__errors.join(' | '));
   const pre = document.createElement('pre'); pre.id = 'results';

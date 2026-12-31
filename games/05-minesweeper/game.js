@@ -58,6 +58,92 @@ const REVEAL_POP_MS = 160;      // how long a tile takes to "pop" open
 const LONG_PRESS_MS = 420;      // touch: hold this long to place a flag
 
 const STORAGE_KEY = 'my-game-collection.minesweeper.v1';
+const LEVEL_KEY = 'retroverse:minesweeper';   // level mode: stars and best times
+
+/* =========================================================
+   1b. THE 50 LEVELS
+   Each row: name, rows, cols, mines, then what makes it different:
+     n      what a number counts: 'square' (8 around), 'cross' (4 sides),
+            'diag' (4 corners), 'knight' (chess knight jumps), 'star'
+            (2 squares along each line), 'hex' (6, brick layout), 'wrap'
+            (8 around, edges join up)
+     shape  outline of the sea floor (squares outside it are rock)
+     goal   'clear' (open every safe square), 'pearls' (open the pearl
+            squares), 'buoy' (put a buoy on every mine, and nowhere else)
+     time   seconds allowed    digs   digs allowed beyond a careful player
+     lives  mines you survive  fog    share of numbers shown as "?"
+     noFlag buoys are not allowed
+   ========================================================= */
+
+const TIERS = [
+  ['Beginner', 1], ['Easy', 7], ['Normal', 13], ['Advanced', 19],
+  ['Expert', 26], ['Master', 32], ['Challenge', 39], ['Ultimate', 45]
+];
+
+function L(name, rows, cols, mines, extra) {
+  return Object.assign({ name: name, rows: rows, cols: cols, mines: mines, n: 'square', shape: 'full', goal: 'clear' }, extra);
+}
+
+const LEVELS = [
+  // Beginner
+  L('First Dive', 6, 6, 4),
+  L('Sandbar', 7, 7, 7),
+  L('Buoy School', 6, 6, 5, { goal: 'buoy' }),
+  L('Pearl Hunt', 7, 7, 8, { goal: 'pearls' }),
+  L('Diamond Reef', 9, 9, 7, { shape: 'diamond' }),
+  L('Spare Tank', 8, 7, 10, { lives: 3 }),
+  // Easy
+  L('Ring Atoll', 8, 8, 8, { shape: 'ring' }),
+  L('Four Sides', 7, 7, 8, { n: 'cross' }),
+  L('Against the Tide', 8, 8, 9, { time: 150 }),
+  L('Bare Hands', 8, 7, 8, { noFlag: true }),
+  L('Plus Lagoon', 9, 9, 8, { shape: 'plus', goal: 'pearls' }),
+  L('Brick Shoal', 8, 7, 9, { n: 'hex' }),
+  // Normal
+  L('Round the World', 8, 8, 11, { n: 'wrap' }),
+  L('Murky Water', 9, 8, 12, { fog: 0.15 }),
+  L('Corner Gazers', 8, 8, 10, { n: 'diag' }),
+  L('Short of Air', 9, 9, 12, { digs: 6 }),
+  L('Pillar Garden', 9, 9, 11, { shape: 'pillars' }),
+  L('Sweetheart Bay', 9, 9, 10, { shape: 'heart', goal: 'buoy' }),
+  // Advanced
+  L('Seahorse Jumps', 8, 8, 10, { n: 'knight' }),
+  L('Hourglass', 11, 9, 13, { shape: 'hourglass', time: 180 }),
+  L('Long Sight', 9, 8, 10, { n: 'star' }),
+  L('Honeycomb Pearls', 10, 9, 15, { n: 'hex', goal: 'pearls', lives: 2 }),
+  L('Twin Channels', 11, 9, 13, { shape: 'channels' }),
+  L('Silent Sweep', 9, 9, 12, { noFlag: true, shape: 'ring' }),
+  L('Endless Buoys', 9, 9, 14, { n: 'wrap', goal: 'buoy' }),
+  // Expert
+  L('Stair Trench', 11, 9, 13, { shape: 'stairs', fog: 0.1 }),
+  L('Cross Currents', 10, 9, 14, { n: 'cross', time: 170 }),
+  L('Knight Diamond', 11, 9, 11, { n: 'knight', shape: 'diamond' }),
+  L('Frugal Diver', 11, 9, 18, { digs: 4, n: 'hex' }),
+  L('Sunken Frame', 11, 9, 14, { shape: 'frame', goal: 'pearls' }),
+  L('Deep Ledger', 11, 9, 20),
+  // Master
+  L('Globe Fog', 10, 9, 15, { n: 'wrap', fog: 0.15 }),
+  L('Diagonal Heart', 11, 9, 12, { n: 'diag', shape: 'heart' }),
+  L('Hex Buoys', 11, 9, 18, { n: 'hex', goal: 'buoy', time: 240 }),
+  L('Long Sight Pillars', 11, 9, 13, { n: 'star', shape: 'pillars' }),
+  L('Blind Knight', 9, 9, 12, { n: 'knight', noFlag: true }),
+  L('Pearl Sprint', 12, 9, 20, { goal: 'pearls', time: 120 }),
+  L('One Breath Ring', 11, 9, 15, { shape: 'ring', digs: 3, fog: 0.08 }),
+  // Challenge
+  L('Wrapped Knight', 9, 9, 12, { n: 'knight', goal: 'pearls', shape: 'full', lives: 2 }),
+  L('Cross Fog', 11, 9, 16, { n: 'cross', fog: 0.12, shape: 'pillars' }),
+  L('Globe Trotter', 12, 9, 17, { n: 'wrap', digs: 3, shape: 'channels' }),
+  L('Honey Hourglass', 13, 9, 18, { n: 'hex', shape: 'hourglass', noFlag: true }),
+  L('Star Chart', 11, 9, 15, { n: 'star', goal: 'buoy' }),
+  L('Riptide', 12, 9, 22, { time: 200, fog: 0.08 }),
+  // Ultimate
+  L('Kraken Heart', 12, 9, 17, { shape: 'heart', n: 'hex', fog: 0.12, time: 220 }),
+  L('Corner Maze', 12, 9, 17, { n: 'diag', shape: 'stairs', goal: 'buoy' }),
+  L('Seahorse Frame', 13, 9, 15, { n: 'knight', shape: 'frame', digs: 4 }),
+  L('Ghost Globe', 12, 9, 18, { n: 'wrap', noFlag: true, fog: 0.1 }),
+  L('Far Horizon', 13, 9, 19, { n: 'star', time: 300, digs: 4 }),
+  L('The Abyss', 13, 9, 25, { n: 'hex', fog: 0.08, time: 300 })
+];
 
 const reducedMotion = window.matchMedia
   ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -91,6 +177,17 @@ const state = {
   cursor: 0,            // keyboard cursor
   showCursor: false,
   hover: -1,            // square under the mouse
+  topo: 'square',       // what a number counts (see LEVELS)
+  level: 0,             // level being played (0 = classic game)
+  lives: 1,
+  digs: 0,              // digs used
+  digLimit: 0,          // 0 = no limit
+  hintsUsed: 0,
+  mistakes: 0,
+  hint: -1,             // square the hint points at
+  unlocked: 1,
+  levels: {},           // { "1": { stars, best } }
+  lossReason: '',
   chordHint: null,      // { index, until }: flashes neighbours after a failed chord
   shakeUntil: 0
 };
@@ -107,20 +204,35 @@ let cellSize = 36;      // pixels per square (depends on the screen)
 function rowOf(index) { return Math.floor(index / state.cols); }
 function colOf(index) { return index % state.cols; }
 
-// All squares touching `index`, including diagonals (3 to 8 of them)
+const OFFSETS = {
+  square: [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]],
+  cross:  [[-1, 0], [0, -1], [0, 1], [1, 0]],
+  diag:   [[-1, -1], [-1, 1], [1, -1], [1, 1]],
+  knight: [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]],
+  star:   [[-2, 0], [-1, 0], [0, -2], [0, -1], [0, 1], [0, 2], [1, 0], [2, 0]]
+};
+
+// All squares that a number on `index` counts. In a classic game these are
+// the 8 squares touching it (3 in a corner, 5 on an edge).
 function neighbours(index) {
   const result = [];
   const row = rowOf(index);
   const col = colOf(index);
-  for (let dr = -1; dr <= 1; dr++) {
-    for (let dc = -1; dc <= 1; dc++) {
-      if (dr === 0 && dc === 0) continue; // skip the square itself
-      const r = row + dr;
-      const c = col + dc;
-      if (r >= 0 && r < state.rows && c >= 0 && c < state.cols) {
-        result.push(r * state.cols + c);
-      }
+  let offsets = OFFSETS[state.topo] || OFFSETS.square;
+  if (state.topo === 'hex') { // odd rows are shifted half a square to the right
+    const side = row % 2 ? 0 : -1;
+    offsets = [[0, -1], [0, 1], [-1, side], [-1, side + 1], [1, side], [1, side + 1]];
+  }
+  for (const [dr, dc] of offsets) {
+    let r = row + dr;
+    let c = col + dc;
+    if (state.topo === 'wrap') {
+      r = (r + state.rows) % state.rows;
+      c = (c + state.cols) % state.cols;
     }
+    if (r < 0 || r >= state.rows || c < 0 || c >= state.cols) continue;
+    const n = r * state.cols + c;
+    if (!(state.cells[n] && state.cells[n].rock)) result.push(n);
   }
   return result;
 }
@@ -130,7 +242,8 @@ function createCells(count) {
   for (let i = 0; i < count; i++) {
     cells.push({
       mine: false, adjacent: 0, revealed: false, flagged: false,
-      revealAt: 0, flagAt: 0, explodeAt: 0, exploded: false, wrongFlag: false
+      revealAt: 0, flagAt: 0, explodeAt: 0, exploded: false, wrongFlag: false,
+      rock: false, fog: false, pearl: false, defused: false
     });
   }
   return cells;
@@ -179,8 +292,15 @@ function placeMines(safeIndex) {
    ========================================================= */
 
 function newGame(difficulty) {
+  if (!difficulty && state.level) { startLevel(state.level); return; } // R / New game replays the level
   clearTimeout(resultTimer);
   if (difficulty) state.difficulty = difficulty;
+  state.level = 0;
+  state.topo = 'square';
+  state.lives = 1;
+  state.digLimit = 0;
+  state.digs = 0;
+  state.hint = -1;
   const settings = DIFFICULTIES[state.difficulty];
 
   state.rows = settings.rows;
@@ -202,6 +322,7 @@ function newGame(difficulty) {
 
   hideAllOverlays();
   setStatusIcon('');
+  updateLevelBar();
   fitBoard();
   canvas.focus({ preventScroll: true });
 }
@@ -222,14 +343,39 @@ function reveal(index) {
     startClock();
   }
 
+  state.hint = -1;
+  state.digs += 1;
   if (cell.mine) {
+    hitMine(index);
+  } else {
+    const opened = floodReveal(index);
+    playSound(opened > 1 ? 'cascade' : 'dig');
+    checkWin();
+  }
+  checkDigs();
+}
+
+// A level can give spare lives: the mine is made safe and buoyed instead
+function hitMine(index) {
+  if (state.lives <= 1) {
     lose(index);
     return;
   }
-
-  const opened = floodReveal(index);
-  playSound(opened > 1 ? 'cascade' : 'dig');
+  const cell = state.cells[index];
+  state.lives -= 1;
+  state.mistakes += 1;
+  cell.defused = true;
+  if (!cell.flagged) { cell.flagged = true; state.flags += 1; }
+  cell.flagAt = performance.now();
+  state.shakeUntil = cell.flagAt + 350;
+  playSound('boom');
   checkWin();
+}
+
+function checkDigs() {
+  if (state.phase === 'playing' && state.digLimit && state.digs >= state.digLimit) {
+    lose(-1, 'You ran out of digs');
+  }
 }
 
 // FLOOD FILL with a queue (breadth-first search).
@@ -269,11 +415,14 @@ function floodReveal(start) {
 function toggleFlag(index) {
   if (!canPlay()) return;
   const cell = state.cells[index];
-  if (cell.revealed) return;
+  if (cell.revealed || cell.rock || cell.defused) return;
+  if (state.level && LEVELS[state.level - 1].noFlag) { playSound('invalid'); return; }
   cell.flagged = !cell.flagged;
   cell.flagAt = performance.now();
   state.flags += cell.flagged ? 1 : -1;
+  state.hint = -1;
   playSound(cell.flagged ? 'flag' : 'unflag');
+  if (state.level) checkWin();
 }
 
 // CHORDING: clicking a revealed number whose flags are all placed
@@ -281,7 +430,7 @@ function toggleFlag(index) {
 function chord(index) {
   if (state.phase !== 'playing') return;
   const cell = state.cells[index];
-  if (!cell.revealed || cell.adjacent === 0) return;
+  if (!cell.revealed || cell.adjacent === 0 || cell.fog) return;
 
   const around = neighbours(index);
   const flagged = around.filter(function (n) { return state.cells[n].flagged; }).length;
@@ -292,22 +441,35 @@ function chord(index) {
     return;
   }
 
+  state.digs += 1;
   let opened = 0;
   for (const n of around) {
     const neighbour = state.cells[n];
     if (neighbour.revealed || neighbour.flagged) continue;
     if (neighbour.mine) {
-      lose(n); // a flag was in the wrong place!
-      return;
+      hitMine(n); // a flag was in the wrong place!
+      if (state.phase !== 'playing') return;
+      continue;
     }
     opened += floodReveal(n);
   }
   if (opened > 0) playSound(opened > 1 ? 'cascade' : 'dig');
   checkWin();
+  checkDigs();
 }
 
 function checkWin() {
-  if (state.revealedSafe === state.cells.length - state.mineCount) win();
+  if (state.phase !== 'playing') return;
+  const goal = state.level ? LEVELS[state.level - 1].goal : 'clear';
+  let done;
+  if (goal === 'pearls') {
+    done = state.cells.every(function (c) { return !c.pearl || c.revealed; });
+  } else if (goal === 'buoy') {
+    done = state.cells.every(function (c) { return c.mine === c.flagged; });
+  } else {
+    done = state.revealedSafe === state.cells.filter(function (c) { return !c.rock; }).length - state.mineCount;
+  }
+  if (done) win();
 }
 
 function win() {
@@ -325,6 +487,7 @@ function win() {
   state.flags = state.mineCount;
 
   const seconds = Math.max(1, Math.round(state.elapsedBefore / 1000));
+  if (state.level) { winLevel(seconds); return; }
   const previous = state.best[state.difficulty];
   const isNewBest = previous === undefined || seconds < previous;
   if (isNewBest) {
@@ -338,11 +501,12 @@ function win() {
   resultTimer = setTimeout(function () { showResult(true, seconds, isNewBest); }, 1000);
 }
 
-function lose(index) {
+function lose(index, reason) {   // index -1: out of time or digs
   stopClock();
   state.phase = 'lost';
+  state.lossReason = reason || '';
   const now = performance.now();
-  state.cells[index].exploded = true;
+  if (index >= 0) state.cells[index].exploded = true;
   state.shakeUntil = now + 350;
 
   // The other mines "explode" one after another, nearest first
@@ -352,7 +516,8 @@ function lose(index) {
     if (cell.flagged && !cell.mine) cell.wrongFlag = true;
   });
   const distance = function (i) {
-    return Math.hypot(rowOf(i) - rowOf(index), colOf(i) - colOf(index));
+    const from = Math.max(0, index);
+    return Math.hypot(rowOf(i) - rowOf(from), colOf(i) - colOf(from));
   };
   mines.sort(function (a, b) { return distance(a) - distance(b); });
   const step = Math.min(45, 1400 / mines.length);
@@ -380,6 +545,352 @@ function togglePause() {
     canvas.focus({ preventScroll: true });
     playSound('click');
   }
+}
+
+/* =========================================================
+   4b. LEVEL MODE
+   A level's board is built from its number, so it is the same on
+   every visit. Boards are only accepted when the solver below can
+   finish them by logic alone: you never have to guess.
+   ========================================================= */
+
+// A small seeded random generator (mulberry32)
+function seeded(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Is square (r, c) sea floor in this shape?  x and y run from -1 to 1
+const SHAPES = {
+  full:      function () { return true; },
+  diamond:   function (x, y) { return Math.abs(x) + Math.abs(y) <= 1.3; },
+  ring:      function (x, y) { return Math.max(Math.abs(x), Math.abs(y)) > 0.3; },
+  plus:      function (x, y) { return Math.abs(x) <= 0.5 || Math.abs(y) <= 0.5; },
+  pillars:   function (x, y, r, c) { return !(r % 3 === 1 && c % 3 === 1); },
+  heart:     function (x, y) { return y < 0.05 ? !(y < -0.7 && (Math.abs(x) < 0.2 || Math.abs(x) > 0.85)) : Math.abs(x) <= 1.15 - y; },
+  hourglass: function (x, y) { return Math.abs(x) <= 0.3 + Math.abs(y); },
+  channels:  function (x, y, r, c) { return !(c % 4 === 3 && r % 5 !== 2 && r % 5 !== 3); },
+  stairs:    function (x, y) { return Math.abs(x - y) <= 1.0; },
+  frame:     function (x, y) { return Math.max(Math.abs(x), Math.abs(y)) > 0.45; }
+};
+
+function makeBoard(level, attempt) {
+  const spec = LEVELS[level - 1];
+  const rng = seeded(level * 100003 + attempt);
+  const pickOf = function (list) { return list[Math.floor(rng() * list.length)]; };
+  state.rows = spec.rows;
+  state.cols = spec.cols;
+  state.topo = spec.n;
+  state.mineCount = spec.mines;
+  state.cells = createCells(spec.rows * spec.cols);
+  state.cells.forEach(function (cell, i) {
+    const r = rowOf(i);
+    const c = colOf(i);
+    cell.rock = !SHAPES[spec.shape](c / (spec.cols - 1) * 2 - 1, r / (spec.rows - 1) * 2 - 1, r, c);
+  });
+  const floor = state.cells.map(function (c, i) { return c.rock ? -1 : i; }).filter(function (i) { return i >= 0; });
+  const starts = [pickOf(floor)];
+  if (spec.n === 'diag') {
+    // corner numbers never link the two colours of a chequered floor: open one of each
+    const colour = function (i) { return (rowOf(i) + colOf(i)) % 2; };
+    starts.push(pickOf(floor.filter(function (i) { return colour(i) !== colour(starts[0]); })));
+  }
+  const start = starts[0];
+  const safe = new Set(starts);
+  starts.forEach(function (i) { neighbours(i).forEach(function (n) { safe.add(n); }); });
+  const free = floor.filter(function (i) { return !safe.has(i); });
+  for (let m = 0; m < spec.mines; m++) {
+    state.cells[free.splice(Math.floor(rng() * free.length), 1)[0]].mine = true;
+  }
+  for (const i of floor) {
+    state.cells[i].adjacent = neighbours(i).filter(function (n) { return state.cells[n].mine; }).length;
+  }
+  if (spec.fog) {
+    for (const i of floor) state.cells[i].fog = starts.indexOf(i) < 0 && state.cells[i].adjacent > 0 && rng() < spec.fog;
+  }
+  if (spec.goal === 'pearls') {
+    // pearls lie far from the start
+    const dist = function (i) { return Math.abs(rowOf(i) - rowOf(start)) + Math.abs(colOf(i) - colOf(start)); };
+    const far = floor.filter(function (i) { return !state.cells[i].mine && neighbours(i).length; })
+      .sort(function (a, b) { return dist(b) - dist(a); }).slice(0, 14);
+    for (let p = 0; p < 4 && far.length; p++) state.cells[far.splice(Math.floor(rng() * far.length), 1)[0]].pearl = true;
+  }
+  return starts;
+}
+
+// What logic can tell from the numbers on show: { safe: Set, mines: Set }.
+// `known` holds mines already worked out.
+function deduce(open, known) {
+  const unknown = function (i) { return !open.has(i) && !known.has(i); };
+  const clues = [];
+  for (const i of open) {
+    const cell = state.cells[i];
+    if (cell.fog) continue;
+    const around = neighbours(i);
+    const set = around.filter(unknown);
+    if (set.length) clues.push({ set: set, count: cell.adjacent - around.filter(function (n) { return known.has(n); }).length });
+  }
+  const rest = [];
+  state.cells.forEach(function (cell, i) { if (!cell.rock && unknown(i)) rest.push(i); });
+  if (rest.length) clues.push({ set: rest, count: state.mineCount - known.size });
+  const safe = new Set();
+  const mines = new Set();
+  const settle = function (set, count) {
+    if (count === 0) set.forEach(function (n) { safe.add(n); });
+    else if (count === set.length) set.forEach(function (n) { mines.add(n); });
+  };
+  for (const a of clues) settle(a.set, a.count);
+  if (safe.size || mines.size) return { safe: safe, mines: mines };
+  // Compare pairs: if clue A's squares all belong to clue B, look at the difference
+  const all = clues.slice();
+  const seen = new Set(all.map(function (c) { return c.set.join(); }));
+  for (let pass = 0; pass < 2 && !safe.size && !mines.size; pass++) {
+    const list = all.slice();
+    for (const a of list) {
+      for (const b of list) {
+        if (a.set.length >= b.set.length || !a.set.every(function (n) { return b.set.indexOf(n) >= 0; })) continue;
+        const diff = b.set.filter(function (n) { return a.set.indexOf(n) < 0; });
+        const key = diff.join();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        all.push({ set: diff, count: b.count - a.count });
+        settle(diff, b.count - a.count);
+      }
+    }
+  }
+  return { safe: safe, mines: mines };
+}
+
+// Plays the current board by logic from the open `starts`. Returns the number of digs
+// needed, or 0 if it would have to guess.
+function solveBoard(starts) {
+  const spec = LEVELS[state.level - 1];
+  const open = new Set();
+  const known = new Set();
+  const flood = function (from) {
+    const queue = [from];
+    while (queue.length) {
+      const i = queue.pop();
+      if (open.has(i)) continue;
+      open.add(i);
+      if (state.cells[i].adjacent === 0) queue.push.apply(queue, neighbours(i));
+    }
+  };
+  const done = function () {
+    if (spec.goal === 'pearls') return state.cells.every(function (c, i) { return !c.pearl || open.has(i); });
+    if (spec.goal === 'buoy') return known.size === state.mineCount;
+    return state.cells.every(function (c, i) { return c.rock || c.mine || open.has(i); });
+  };
+  starts.forEach(flood);
+  let digs = 0;
+  while (!done()) {
+    const found = deduce(open, known);
+    if (!found.safe.size && !found.mines.size) return 0;
+    found.mines.forEach(function (n) { known.add(n); });
+    for (const n of found.safe) {
+      if (!open.has(n) && !done()) { digs += 1; flood(n); }
+    }
+  }
+  return digs || 0.5; // 0.5: solved, but no digging needed
+}
+
+const boardCache = {}; // level -> { attempt, digs }
+
+// Builds level `level` into state.cells and returns its starting squares
+function buildLevel(level) {
+  state.level = level;
+  let found = boardCache[level];
+  for (let attempt = 0; !found && attempt < 6000; attempt++) {
+    // boards that open (nearly) everything at once are no fun
+    const digs = solveBoard(makeBoard(level, attempt));
+    if (digs >= 4) found = boardCache[level] = { attempt: attempt, digs: Math.ceil(digs) };
+  }
+  if (!found) found = boardCache[level] = { attempt: 0, digs: 99 }; // never happens: the tests check
+  return makeBoard(level, found.attempt);
+}
+
+function startLevel(level) {
+  if (level < 1 || level > LEVELS.length || level > state.unlocked) return false;
+  clearTimeout(resultTimer);
+  const spec = LEVELS[level - 1];
+  const starts = buildLevel(level);
+  state.flags = 0;
+  state.revealedSafe = 0;
+  state.elapsedBefore = 0;
+  state.lives = spec.lives || 1;
+  state.digs = 0;
+  state.digLimit = spec.digs ? boardCache[level].digs + spec.digs : 0;
+  state.mistakes = 0;
+  state.hintsUsed = 0;
+  state.hint = -1;
+  state.chordHint = null;
+  state.cursor = starts[0];
+  state.hover = -1;
+  particles = [];
+  starts.forEach(floodReveal);
+  state.phase = 'playing';
+  hideAllOverlays();
+  setStatusIcon('');
+  updateLevelBar();
+  fitBoard();
+  startClock();
+  canvas.focus({ preventScroll: true });
+  return true;
+}
+
+// Seconds for a three-star finish
+function parSeconds(level) {
+  const spec = LEVELS[level - 1];
+  return spec.time ? Math.round(spec.time * 0.6) : 30 + spec.mines * 8;
+}
+
+// One star for winning, one for no hint and no mine hit, one for being quick
+function levelStars(seconds) {
+  return 1 + (state.hintsUsed === 0 && state.mistakes === 0 ? 1 : 0) + (seconds <= parSeconds(state.level) ? 1 : 0);
+}
+
+function winLevel(seconds) {
+  const stars = levelStars(seconds);
+  const previous = state.levels[state.level];
+  const isNewBest = !previous || seconds < previous.best;
+  state.levels[state.level] = {
+    stars: Math.max(previous ? previous.stars : 0, stars),
+    best: previous ? Math.min(previous.best, seconds) : seconds
+  };
+  state.unlocked = Math.max(state.unlocked, Math.min(LEVELS.length, state.level + 1));
+  saveLevels();
+  setStatusIcon('won');
+  spawnBubbles(40);
+  playSound('win');
+  resultTimer = setTimeout(function () { showResult(true, seconds, isNewBest, stars); }, 1000);
+}
+
+function showHint() {
+  if (!state.level || state.phase !== 'playing') return false;
+  const open = new Set();
+  const known = new Set();
+  state.cells.forEach(function (c, i) {
+    if (c.revealed) open.add(i);
+    if (c.defused) known.add(i);
+  });
+  for (let pass = 0; pass < state.cells.length; pass++) {
+    const found = deduce(open, known);
+    let target = [...found.safe].find(function (i) { return !state.cells[i].flagged; });
+    if (target === undefined && !LEVELS[state.level - 1].noFlag) {
+      target = [...found.mines].find(function (i) { return !state.cells[i].flagged; });
+    }
+    if (target === undefined) {
+      // a buoy in the wrong place
+      const wrong = state.cells.findIndex(function (c) { return c.flagged && !c.mine; });
+      if (wrong >= 0) target = wrong;
+    }
+    if (target !== undefined) {
+      state.hint = state.cursor = target;
+      state.hintsUsed += 1;
+      return true;
+    }
+    if (!found.mines.size) break;
+    found.mines.forEach(function (i) { known.add(i); });
+  }
+  return false;
+}
+
+const NEIGHBOUR_TEXT = {
+  square: '', cross: 'Numbers count the 4 side squares', diag: 'Numbers count the 4 corner squares',
+  knight: 'Numbers count knight-move squares', star: 'Numbers count 2 squares up, down, left, right',
+  hex: 'Brick grid: numbers count 6 squares', wrap: 'Edges wrap around'
+};
+
+function levelRules(spec) {
+  const goal = { clear: 'Open every safe square', pearls: 'Open all the pearls', buoy: 'Buoy every mine, nothing else' }[spec.goal];
+  const rules = [goal];
+  if (NEIGHBOUR_TEXT[spec.n]) rules.push(NEIGHBOUR_TEXT[spec.n]);
+  if (spec.fog) rules.push('Some numbers are "?"');
+  if (spec.noFlag) rules.push('No buoys');
+  return rules.join(' · ');
+}
+
+function updateLevelBar() {
+  const bar = document.getElementById('level-bar');
+  const hintButton = document.getElementById('hint-btn');
+  if (!bar) return;
+  bar.hidden = hintButton.hidden = !state.level;
+  if (!state.level) return;
+  const spec = LEVELS[state.level - 1];
+  const extra = [];
+  if (spec.time) extra.push('⏱ ' + Math.max(0, Math.ceil(spec.time - elapsedMs() / 1000)) + ' s left');
+  if (state.digLimit) extra.push('⛏ ' + Math.max(0, state.digLimit - state.digs) + ' digs');
+  if (spec.lives) extra.push('♥ ' + state.lives);
+  const text = 'Level ' + state.level + ': ' + spec.name + '\n' + levelRules(spec) + (extra.length ? '\n' + extra.join('  ') : '');
+  if (bar.textContent !== text) bar.textContent = text;
+}
+
+function checkTime() {
+  const spec = state.level && LEVELS[state.level - 1];
+  if (spec && spec.time && state.phase === 'playing' && elapsedMs() >= spec.time * 1000) {
+    lose(-1, 'Time is up');
+  }
+}
+
+function openLevels() {
+  clearTimeout(resultTimer);
+  if (state.phase === 'playing') stopClock();
+  state.phase = 'levels';
+  hideAllOverlays();
+  const grid = document.getElementById('level-grid');
+  grid.textContent = '';
+  let current = null;
+  LEVELS.forEach(function (spec, i) {
+    const level = i + 1;
+    const tier = TIERS.find(function (t) { return t[1] === level; });
+    if (tier) {
+      const h = document.createElement('h3');
+      h.textContent = tier[0];
+      grid.appendChild(h);
+    }
+    const record = state.levels[level];
+    const locked = level > state.unlocked;
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'level-tile' + (locked ? ' locked' : '');
+    tile.dataset.level = level;
+    tile.disabled = locked;
+    tile.innerHTML = '<b>' + level + '</b><span>' + (locked ? '🔒' : '★★★'.slice(0, record ? record.stars : 0) + '☆☆☆'.slice(record ? record.stars : 0)) +
+      '</span><small>' + (record ? record.best + ' s' : '&nbsp;') + '</small>';
+    tile.setAttribute('aria-label', 'Level ' + level + (locked ? ': locked' : ': ' + spec.name + ', ' + (record ? record.stars : 0) + ' of 3 stars'));
+    tile.addEventListener('click', function () { playSound('click'); startLevel(level); });
+    grid.appendChild(tile);
+    if (level === state.unlocked) current = tile;
+  });
+  document.getElementById('levels').hidden = false;
+  current.focus({ preventScroll: true });
+  current.scrollIntoView({ block: 'center' });
+}
+
+function saveLevels() {
+  try {
+    localStorage.setItem(LEVEL_KEY, JSON.stringify({ version: 1, unlocked: state.unlocked, levels: state.levels }));
+  } catch (error) { /* storage blocked: fine */ }
+}
+
+function loadLevels() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LEVEL_KEY));
+    if (!saved || saved.version !== 1) return;
+    for (let level = 1; level <= LEVELS.length; level++) {
+      const r = saved.levels && saved.levels[level];
+      if (r && Number.isInteger(r.stars) && typeof r.best === 'number') {
+        state.levels[level] = { stars: Math.max(0, Math.min(3, r.stars)), best: Math.max(0, r.best) };
+      }
+    }
+    if (Number.isInteger(saved.unlocked)) state.unlocked = Math.max(1, Math.min(LEVELS.length, saved.unlocked));
+    if (state.levels[state.unlocked]) state.unlocked = Math.min(LEVELS.length, state.unlocked + 1);
+  } catch (error) { /* broken save: start fresh */ }
 }
 
 /* =========================================================
@@ -483,12 +994,15 @@ const ctx = canvas.getContext('2d');
 function fitBoard() {
   const availableWidth = document.documentElement.clientWidth - 40;
   const availableHeight = window.innerHeight - 300; // room for title, counters, buttons
-  let size = Math.floor(Math.min(availableWidth / state.cols, availableHeight / state.rows));
+  const across = state.cols + (state.topo === 'hex' ? 0.5 : 0);
+  let size = Math.floor(Math.min(availableWidth / across, availableHeight / state.rows));
+  // Level boards are narrow, so they may scroll down instead of shrinking
+  if (state.level) size = Math.max(Math.min(30, Math.floor(availableWidth / across)), size);
   size = Math.max(MIN_CELL, Math.min(MAX_CELL, size));
   cellSize = size;
 
   const dpr = window.devicePixelRatio || 1;
-  const width = state.cols * size;
+  const width = Math.ceil(across * size);
   const height = state.rows * size;
   canvas.style.width = width + 'px';
   canvas.style.height = height + 'px';
@@ -517,8 +1031,9 @@ function draw(now) {
 function drawCell(index, now) {
   const cell = state.cells[index];
   const s = cellSize;
-  const x = colOf(index) * s;
+  const x = cellX(index);
   const y = rowOf(index) * s;
+  if (cell.rock) { drawRock(x, y, s); return; }
   const checker = (rowOf(index) + colOf(index)) % 2;
 
   const showRevealed = cell.revealed && now >= cell.revealAt;
@@ -530,12 +1045,12 @@ function drawCell(index, now) {
     ctx.fillRect(x, y, s, s);
     drawSandGrains(index, x, y, s);
 
-    if (showRevealed && cell.adjacent > 0) {
-      ctx.fillStyle = NUMBER_COLORS[cell.adjacent];
+    if (showRevealed && (cell.adjacent > 0 || cell.fog)) {
+      ctx.fillStyle = NUMBER_COLORS[cell.fog ? 8 : cell.adjacent];
       ctx.font = '800 ' + Math.round(s * 0.6) + 'px "Segoe UI", Ubuntu, "DejaVu Sans", Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(cell.adjacent), x + s / 2, y + s / 2 + 1);
+      ctx.fillText(cell.fog ? '?' : String(cell.adjacent), x + s / 2, y + s / 2 + 1);
     }
     if (showMine) drawMine(x, y, s, now - cell.explodeAt);
 
@@ -551,7 +1066,37 @@ function drawCell(index, now) {
     drawWater(x, y, s, checker, index === state.hover && canPlay());
   }
 
+  if (cell.pearl) drawPearl(x, y, s, showRevealed);
   if (cell.flagged) drawBuoy(x, y, s, now - cell.flagAt, cell.wrongFlag);
+  if (index === state.hint) {
+    ctx.strokeStyle = '#ffd23f';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(x + 2, y + 2, s - 4, s - 4);
+  }
+}
+
+function cellX(index) {
+  return colOf(index) * cellSize + (state.topo === 'hex' && rowOf(index) % 2 ? cellSize / 2 : 0);
+}
+
+function drawRock(x, y, s) {
+  ctx.fillStyle = '#04162c';
+  ctx.fillRect(x, y, s, s);
+  ctx.fillStyle = '#0d2945';
+  ctx.beginPath();
+  ctx.arc(x + s / 2, y + s / 2, s * 0.3, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// A pearl marks a goal square: white and glowing while still under water
+function drawPearl(x, y, s, found) {
+  ctx.fillStyle = found ? 'rgba(255, 255, 255, 0.6)' : '#fff4fb';
+  ctx.beginPath();
+  ctx.arc(found ? x + s * 0.8 : x + s / 2, found ? y + s * 0.2 : y + s / 2, s * (found ? 0.12 : 0.22), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#c04f9a';
+  ctx.lineWidth = 2;
+  ctx.stroke();
 }
 
 function drawWater(x, y, s, checker, highlighted) {
@@ -676,14 +1221,14 @@ function drawChordHint(now) {
   for (const n of neighbours(hint.index)) {
     const cell = state.cells[n];
     if (!cell.revealed && !cell.flagged) {
-      ctx.fillRect(colOf(n) * cellSize, rowOf(n) * cellSize, cellSize, cellSize);
+      ctx.fillRect(cellX(n), rowOf(n) * cellSize, cellSize, cellSize);
     }
   }
 }
 
 function drawCursor(now) {
   if (!state.showCursor || !canPlay()) return;
-  const x = colOf(state.cursor) * cellSize;
+  const x = cellX(state.cursor);
   const y = rowOf(state.cursor) * cellSize;
   ctx.save();
   ctx.strokeStyle = COLORS.cursor;
@@ -742,8 +1287,10 @@ function gameLoop(now) {
   const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
   lastFrameTime = now;
   updateParticles(dt);
+  checkTime();
   draw(now);
   updateCounters();
+  updateLevelBar();
   requestAnimationFrame(gameLoop);
 }
 
@@ -753,10 +1300,13 @@ function gameLoop(now) {
 
 function cellFromEvent(event) {
   const rect = canvas.getBoundingClientRect();
-  const col = Math.floor((event.clientX - rect.left) / rect.width * state.cols);
+  const across = state.cols + (state.topo === 'hex' ? 0.5 : 0);
   const row = Math.floor((event.clientY - rect.top) / rect.height * state.rows);
+  const shift = state.topo === 'hex' && row % 2 ? 0.5 : 0;
+  const col = Math.floor((event.clientX - rect.left) / rect.width * across - shift);
   if (col < 0 || col >= state.cols || row < 0 || row >= state.rows) return -1;
-  return row * state.cols + col;
+  const index = row * state.cols + col;
+  return state.cells[index].rock ? -1 : index;
 }
 
 // The main action: reveal, or chord on a number, or flag in flag mode
@@ -857,7 +1407,12 @@ document.addEventListener('keydown', function (event) {
   const key = event.key.toLowerCase();
 
   if (key === 'm') { toggleSound(); return; }
-  if (key === 'escape') { openMenu(); return; }
+  if (key === 'escape') {
+    if (state.level && state.phase !== 'levels') openLevels(); else openMenu();
+    return;
+  }
+  if (state.phase === 'levels') return;
+  if (key === 'h') { showHint(); return; }
   if (key === 'p') { togglePause(); return; }
 
   if (state.phase === 'menu') {
@@ -915,6 +1470,7 @@ function hideAllOverlays() {
   menuOverlay.hidden = true;
   pauseOverlay.hidden = true;
   resultOverlay.hidden = true;
+  document.getElementById('levels').hidden = true;
 }
 
 // 3-digit counter display, e.g. 7 -> "007", -2 -> "-02"
@@ -934,15 +1490,29 @@ function setStatusIcon(kind) {
     kind === 'won' ? 'Cleared! New game' : kind === 'lost' ? 'Boom! New game' : 'New game';
 }
 
-function showResult(won, seconds, isNewBest) {
+function showResult(won, seconds, isNewBest, stars) {
   resultTimer = null;
+  const starBox = document.getElementById('result-stars');
+  starBox.hidden = !(state.level && won);
+  starBox.textContent = won && stars ? '★★★'.slice(0, stars) + '☆☆☆'.slice(stars) : '';
+  starBox.setAttribute('aria-label', (stars || 0) + ' of 3 stars');
+  document.getElementById('next-btn').hidden = !(state.level && won && state.level < LEVELS.length);
+  document.getElementById('levels-btn-2').hidden = !state.level;
   document.getElementById('result-title').textContent = won ? 'Ocean Cleared!' : 'Boom!';
   document.getElementById('result-text').textContent = won
     ? DIFFICULTIES[state.difficulty].label + ' in ' + seconds + ' s'
     : 'You hit a sea mine after ' + seconds + ' s';
+  if (!won && state.lossReason) {
+    document.getElementById('result-title').textContent = state.lossReason === 'Time is up' ? 'Time!' : 'Out of air!';
+    document.getElementById('result-text').textContent = state.lossReason;
+  }
+  if (won && state.level) {
+    document.getElementById('result-text').textContent = 'Level ' + state.level + ' in ' + seconds + ' s';
+  }
   document.getElementById('new-best').hidden = !isNewBest;
   resultOverlay.hidden = false;
-  document.getElementById('again-btn').focus({ preventScroll: true });
+  const next = document.getElementById('next-btn');
+  (next.hidden ? document.getElementById('again-btn') : next).focus({ preventScroll: true });
 }
 
 function updateBestTimes() {
@@ -1015,8 +1585,14 @@ document.getElementById('view-btn').addEventListener('click', function () {
 document.getElementById('new-btn').addEventListener('click', function () {
   playSound('click');
   if (state.phase === 'menu') startFromMenu();
+  else if (state.phase === 'levels') startLevel(state.unlocked);
   else newGame();
 });
+document.getElementById('levels-open-btn').addEventListener('click', function () { playSound('click'); openLevels(); });
+document.getElementById('levels-back-btn').addEventListener('click', function () { playSound('click'); state.level = 0; newGame(state.difficulty); openMenu(); });
+document.getElementById('levels-btn-2').addEventListener('click', function () { playSound('click'); openLevels(); });
+document.getElementById('next-btn').addEventListener('click', function () { playSound('click'); startLevel(state.level + 1); });
+document.getElementById('hint-btn').addEventListener('click', showHint);
 document.getElementById('pause-btn').addEventListener('click', togglePause);
 soundButton.addEventListener('click', toggleSound);
 modeButton.addEventListener('click', toggleFlagMode);
@@ -1027,6 +1603,7 @@ modeButton.addEventListener('click', toggleFlagMode);
 
 function init() {
   loadSettings();
+  loadLevels();
   soundButton.textContent = 'Sound: ' + (state.soundOn ? 'On' : 'Off');
   soundButton.setAttribute('aria-pressed', String(state.soundOn));
 

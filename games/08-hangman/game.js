@@ -35,8 +35,16 @@
    1. CONSTANTS
    ========================================================= */
 
-// Every level uses one word list. Later levels give Pip fewer
-// balloons, fewer hints, and longer or trickier words.
+// Every level uses one word list (or a few mixed together). Levels 1-10 give Pip
+// fewer balloons and hints and trickier words; later levels add new rules:
+//   words    words to solve (default 3)       shared   balloons are not refilled between words
+//   spell    letters in reading order only; the jumbled letters are shown
+//   single   a guess writes only one copy     vowels   at most this many vowel guesses per word
+//   jinx     this many marked letters pop 2   crow     a crow pecks a balloon every N guesses
+//   parrot   after a miss the rival parrot writes a letter; if it finishes the word, you lose
+//   timer    seconds per word                 fade     letters vanish a moment after each guess
+//   amnesia  wrong keys are not marked        jumble   the keys move after every guess
+//   mystery  the category is hidden
 const LEVELS = [
   { name: 'Fruits',           list: 'fruits',     balloons: 8, hints: 2, maxLength: 6 },
   { name: 'Animals',          list: 'animals',    balloons: 8, hints: 2, maxLength: 8 },
@@ -47,8 +55,59 @@ const LEVELS = [
   { name: 'Space',            list: 'space',      balloons: 6, hints: 1 },
   { name: 'Jobs',             list: 'jobs',       balloons: 6, hints: 1 },
   { name: 'Science',          list: 'science',    balloons: 6, hints: 1, minLength: 6 },
-  { name: 'Tricky Words',     list: 'tricky',     balloons: 5, hints: 1 }
+  { name: 'Tricky Words',     list: 'tricky',     balloons: 5, hints: 1 },
+  // Easy
+  { name: 'Birds',             list: 'birds',      balloons: 7, hints: 2 },
+  { name: 'Riddle Corner',     list: 'riddles',    balloons: 7, hints: 1 },
+  // Normal
+  { name: 'Jumbled Fruit',     list: 'fruits',     balloons: 7, hints: 1, spell: true },
+  { name: 'Kitchen',           list: 'food',       balloons: 6, hints: 1, words: 4 },
+  { name: 'One Copy Each',     list: 'animals',    balloons: 7, hints: 1, single: true },
+  { name: 'School Marathon',   list: 'school',     balloons: 9, hints: 2, words: 5, shared: true },
+  { name: 'Wandering Keys',    list: 'weather',    balloons: 6, hints: 1, jumble: true },
+  { name: 'Two Vowels Only',   list: 'body',       balloons: 7, hints: 1, vowels: 2 },
+  // Advanced
+  { name: 'Old Sayings',       list: 'sayings',    balloons: 6, hints: 1 },
+  { name: 'Hungry Crow',       list: 'birds',      balloons: 7, hints: 1, crow: 4 },
+  { name: 'Quick Chalk',       list: 'transport',  balloons: 6, hints: 1, timer: 45 },
+  { name: 'Mystery Bag',       lists: ['fruits', 'animals', 'sports', 'jobs'], balloons: 6, hints: 1, words: 4, mystery: true },
+  { name: 'Jinx Letters',      list: 'music',      balloons: 7, hints: 1, jinx: 4 },
+  { name: 'Parrot Trouble',    list: 'countries',  balloons: 7, hints: 1, parrot: true },
+  { name: 'Vanishing Chalk',   list: 'colours',    balloons: 6, hints: 1, fade: true },
+  // Expert
+  { name: 'Forgetful Board',   list: 'jobs',       balloons: 6, hints: 1, amnesia: true },
+  { name: 'Jumbled Atlas',     list: 'countries',  balloons: 6, hints: 1, spell: true, timer: 60 },
+  { name: 'Crow Riddles',      list: 'riddles',    balloons: 6, hints: 1, words: 4, crow: 4 },
+  { name: 'Slow Traffic',      list: 'transport',  balloons: 7, hints: 1, single: true, crow: 5 },
+  { name: 'Jinx Marathon',     list: 'bangladesh', balloons: 9, hints: 2, words: 5, shared: true, jinx: 4 },
+  { name: 'Spare the Vowels',  list: 'sayings',    balloons: 6, hints: 1, vowels: 3 },
+  // Master
+  { name: 'Space Parrot',      list: 'space',      balloons: 6, hints: 1, parrot: true, jinx: 3 },
+  { name: 'Ghost Keyboard',    list: 'food',       balloons: 6, hints: 1, words: 4, fade: true, jumble: true },
+  { name: 'Lab Timer',         list: 'science',    balloons: 6, hints: 1, single: true, timer: 60 },
+  { name: 'Parrot Spelling',   list: 'animals',    balloons: 6, hints: 1, spell: true, parrot: true },
+  { name: 'Secret Vowels',     lists: ['food', 'weather', 'body', 'school'], balloons: 6, hints: 1, words: 4, mystery: true, vowels: 2 },
+  { name: 'Silent Orchestra',  list: 'music',      balloons: 6, hints: 1, crow: 4, amnesia: true },
+  // Challenge
+  { name: 'Thirty Seconds',    list: 'sports',     balloons: 5, hints: 1, words: 4, timer: 30 },
+  { name: 'Crow Marathon',     list: 'jobs',       balloons: 11, hints: 2, words: 5, shared: true, crow: 5 },
+  { name: 'Jumbled Riddles',   list: 'riddles',    balloons: 5, hints: 0, words: 4, spell: true, jumble: true },
+  { name: 'Triple Trouble',    list: 'school',     balloons: 6, hints: 1, single: true, jinx: 4, amnesia: true },
+  { name: 'Fading Sayings',    list: 'sayings',    balloons: 5, hints: 1, fade: true },
+  { name: 'Parrot Race',       list: 'transport',  balloons: 5, hints: 1, words: 4, parrot: true, timer: 40, jumble: true },
+  { name: 'One Vowel',         list: 'tricky',     balloons: 6, hints: 1, vowels: 1 },
+  // Ultimate
+  { name: 'Mystery Marathon',  lists: ['space', 'science', 'countries'], balloons: 12, hints: 2, words: 4, shared: true, mystery: true, jinx: 5 },
+  { name: 'Spell the Saying',  list: 'sayings',    balloons: 6, hints: 0, spell: true, crow: 6 },
+  { name: 'Chalk Storm',       list: 'weather',    balloons: 7, hints: 1, words: 4, single: true, fade: true, crow: 5 },
+  { name: 'Riddle Master',     list: 'riddles',    balloons: 5, hints: 0, words: 5, amnesia: true, vowels: 3 },
+  { name: 'Parrot Champion',   lists: ['science', 'tricky', 'music'], balloons: 5, hints: 1, words: 4, mystery: true, parrot: true, jinx: 4, jumble: true, timer: 45 },
+  { name: 'Grand Chalkboard',  lists: ['sayings', 'science', 'tricky', 'countries'], balloons: 13, hints: 2, words: 4, shared: true, mystery: true, crow: 6, jinx: 5, timer: 60 }
 ];
+
+// Level screen headings: [name, last level of the tier]
+const TIERS = [['Beginner', 6], ['Easy', 12], ['Normal', 18], ['Advanced', 25],
+  ['Expert', 31], ['Master', 37], ['Challenge', 44], ['Ultimate', 50]];
 
 // Only the letters A–Z and single spaces. Spaces are shown from the start.
 const WORD_LISTS = {
@@ -81,10 +140,50 @@ const WORD_LISTS = {
     'BACTERIA', 'SKELETON', 'THERMOMETER', 'CRYSTAL', 'VELOCITY'],
   tricky: ['RHYTHM', 'JUKEBOX', 'ZIGZAG', 'PUZZLE', 'BUZZWORD', 'KAYAK', 'WALTZ', 'SPHINX', 'QUIZ', 'JINX',
     'FJORD', 'GLYPH', 'CRYPT', 'NYMPH', 'PIXEL', 'VORTEX', 'BANJO', 'QUARTZ', 'SYMPHONY', 'XYLOPHONE', 'YACHT',
-    'JAZZ', 'OXYGEN']
+    'JAZZ', 'OXYGEN'],
+  birds: ['SPARROW', 'PIGEON', 'EAGLE', 'FALCON', 'PEACOCK', 'FLAMINGO', 'SWAN', 'DUCK', 'CROW', 'KINGFISHER',
+    'WOODPECKER', 'CUCKOO', 'HERON', 'STORK', 'VULTURE', 'PELICAN', 'OSTRICH', 'MAGPIE', 'ROBIN', 'DOVE', 'MYNA'],
+  food: ['BREAD', 'CHEESE', 'NOODLES', 'PANCAKE', 'SANDWICH', 'DUMPLING', 'OMELETTE', 'YOGHURT', 'BISCUIT',
+    'PICKLE', 'CURRY', 'SALAD', 'BUTTER', 'HONEY', 'SOUP', 'PASTA', 'SAMOSA', 'KEBAB', 'PUDDING', 'SPINACH',
+    'LENTILS', 'FRIED RICE'],
+  school: ['PENCIL', 'ERASER', 'NOTEBOOK', 'RULER', 'LIBRARY', 'HOMEWORK', 'BLACKBOARD', 'CLASSROOM', 'BACKPACK',
+    'SHARPENER', 'DICTIONARY', 'COMPASS', 'PAINTBRUSH', 'SCISSORS', 'GLOBE', 'EXAM', 'UNIFORM', 'PLAYGROUND',
+    'TIMETABLE', 'CRAYON', 'SATCHEL'],
+  weather: ['SUNSHINE', 'RAINBOW', 'THUNDER', 'LIGHTNING', 'MONSOON', 'DRIZZLE', 'TORNADO', 'CYCLONE', 'BREEZE',
+    'BLIZZARD', 'HAILSTONE', 'CLOUDY', 'HUMID', 'FOGGY', 'DROUGHT', 'FROST', 'SNOWFALL', 'FLOOD', 'STORM',
+    'AUTUMN', 'WINTER'],
+  body: ['ELBOW', 'KNEE', 'SHOULDER', 'ANKLE', 'WRIST', 'THUMB', 'STOMACH', 'TONGUE', 'THROAT', 'CHIN', 'CHEEK',
+    'FOREHEAD', 'EYEBROW', 'HEART', 'LUNGS', 'BRAIN', 'SPINE', 'SKIN', 'NECK', 'FINGER', 'NOSTRIL', 'KIDNEY'],
+  transport: ['BICYCLE', 'SCOOTER', 'TRUCK', 'FERRY', 'TRAIN', 'AIRPLANE', 'HELICOPTER', 'SUBMARINE', 'TRACTOR',
+    'AMBULANCE', 'CANOE', 'ROCKET', 'BALLOON', 'TRAM', 'LAUNCH', 'YACHT', 'WAGON', 'SLEDGE', 'RICKSHAW',
+    'MOTORBIKE', 'FIRE ENGINE'],
+  music: ['GUITAR', 'VIOLIN', 'TRUMPET', 'FLUTE', 'DRUM', 'PIANO', 'CLARINET', 'TAMBOURINE', 'HARMONICA', 'TABLA',
+    'SITAR', 'CELLO', 'HARP', 'ORGAN', 'MELODY', 'RHYTHM', 'CHORUS', 'BANJO', 'XYLOPHONE', 'SAXOPHONE', 'UKULELE'],
+  sayings: ['PRACTICE MAKES PERFECT', 'BETTER LATE THAN NEVER', 'TIME IS MONEY', 'KNOWLEDGE IS POWER',
+    'HASTE MAKES WASTE', 'LOOK BEFORE YOU LEAP', 'EASY COME EASY GO', 'UNITY IS STRENGTH', 'ACTIONS SPEAK LOUDER',
+    'NO PAIN NO GAIN', 'LIVE AND LEARN', 'SLOW AND STEADY', 'HONESTY IS BEST', 'HEALTH IS WEALTH',
+    'THE EARLY BIRD', 'BREAK THE ICE', 'PIECE OF CAKE', 'UNDER THE WEATHER', 'ONCE IN A BLUE MOON',
+    'EVERY DOG HAS ITS DAY', 'ROME WAS NOT BUILT IN A DAY'],
+  riddles: ['CLOCK', 'CANDLE', 'SHADOW', 'ECHO', 'RIVER', 'TOWEL', 'NEEDLE', 'SPONGE', 'MIRROR', 'PIANO', 'STAMP',
+    'BOTTLE', 'COMB', 'UMBRELLA', 'FOOTSTEPS', 'CALENDAR', 'PROMISE', 'LADDER', 'SECRET', 'PILLOW', 'ANCHOR']
+};
+
+const CLUES = {
+  CLOCK: 'It has hands but cannot clap.', CANDLE: 'The longer it stands, the shorter it grows.',
+  SHADOW: 'It follows you all day and vanishes in the dark.', ECHO: 'It answers without a mouth.',
+  RIVER: 'It has a bed but never sleeps.', TOWEL: 'The more it dries, the wetter it gets.',
+  NEEDLE: 'It has one eye but cannot see.', SPONGE: 'Full of holes, yet it holds water.',
+  MIRROR: 'Look at it and someone looks back.', PIANO: 'It has many keys but opens no door.',
+  STAMP: 'It travels the world while staying in a corner.', BOTTLE: 'It has a neck but no head.',
+  COMB: 'It has teeth but never bites.', UMBRELLA: 'It goes up when the rain comes down.',
+  FOOTSTEPS: 'The more you take, the more you leave behind.', CALENDAR: 'Its days are numbered.',
+  PROMISE: 'You must keep it after you give it.', LADDER: 'It has rungs but never rings.',
+  SECRET: 'Share it and you no longer have it.', PILLOW: 'You lay your head on it and it says nothing.',
+  ANCHOR: 'It is thrown out when needed and taken in when not.'
 };
 
 const WORDS_PER_LEVEL = 3;
+const VOWELS = 'AEIOU';
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 // Scoring
@@ -136,6 +235,13 @@ const state = {
   balloonsLeft: 8,
   hintsLeft: 2,
 
+  revealed: [],       // one true/false per character of the word
+  vowelsUsed: 0,
+  guessCount: 0,      // guesses for this word (the crow counts them)
+  jinx: [],           // the jinx letters of this word
+  timeLeft: 0,        // seconds left for this word
+  lossReason: '',     // 'balloons' | 'time' | 'parrot'
+
   wrongTotal: 0,      // wrong guesses across the whole level (for stars)
   hintsUsed: 0,       // hints used across the whole level
   score: 0,           // score of this level
@@ -165,12 +271,24 @@ function letterCount(word) {
   return word.replace(/ /g, '').length;
 }
 
-// The words a level may use (some levels only take short or long words)
+function wordCount(levelIndex) {
+  return LEVELS[levelIndex].words || WORDS_PER_LEVEL;
+}
+
+function listsFor(level) {
+  return level.lists || [level.list];
+}
+
+// The words a level may use (some levels only take short or long words,
+// and vowel-limited levels only words that can still be solved)
 function wordsForLevel(levelIndex) {
   const level = LEVELS[levelIndex];
-  return WORD_LISTS[level.list].filter(function (word) {
+  const all = listsFor(level).reduce(function (words, name) { return words.concat(WORD_LISTS[name]); }, []);
+  return Array.from(new Set(all)).filter(function (word) {
     const length = letterCount(word);
-    return length >= (level.minLength || 0) && length <= (level.maxLength || Infinity);
+    const vowels = new Set(word.split('').filter(function (c) { return VOWELS.includes(c); })).size;
+    return length >= (level.minLength || 0) && length <= (level.maxLength || Infinity) &&
+      (level.vowels === undefined || vowels <= level.vowels);
   });
 }
 
@@ -187,8 +305,8 @@ function validateWordLists() {
     if (WORD_LISTS[name].length < 15) problems.push(name + ': fewer than 15 words');
   });
   LEVELS.forEach(function (level, i) {
-    if (!WORD_LISTS[level.list]) problems.push('level ' + (i + 1) + ': missing list');
-    else if (wordsForLevel(i).length < WORDS_PER_LEVEL * 3) problems.push('level ' + (i + 1) + ': too few words');
+    if (!listsFor(level).every(function (name) { return WORD_LISTS[name]; })) problems.push('level ' + (i + 1) + ': missing list');
+    else if (wordsForLevel(i).length < wordCount(i) * 3) problems.push('level ' + (i + 1) + ': too few words');
   });
   return problems;
 }
@@ -223,7 +341,7 @@ function startLevel(levelIndex, forcedWords) {
   clearTimeout(pendingTimer);
   state.levelIndex = levelIndex;
   state.words = forcedWords ? forcedWords.map(function (w) { return w.toUpperCase(); })
-                            : pickWords(levelIndex, WORDS_PER_LEVEL);
+                            : pickWords(levelIndex, wordCount(levelIndex));
   state.wordIndex = 0;
   state.wrongTotal = 0;
   state.hintsUsed = 0;
@@ -244,16 +362,24 @@ function startWord() {
   state.word = state.words[state.wordIndex];
   state.guessed = new Set();
   state.hinted = new Set();
+  state.revealed = state.word.split('').map(function (c) { return c === ' '; });
   state.wrong = 0;
-  state.balloonsLeft = level.balloons;
+  state.vowelsUsed = 0;
+  state.guessCount = 0;
+  state.lossReason = '';
+  state.timeLeft = level.timer || 0;
+  state.jinx = level.jinx ? shuffle(ALPHABET.split('')).slice(0, level.jinx).sort() : [];
+  const carry = level.shared && state.wordIndex > 0;   // the same bunch all level long
+  if (!carry) state.balloonsLeft = level.balloons;
   state.hintsLeft = level.hints;
   state.phase = 'playing';
 
-  resetBalloons(level.balloons);
+  if (!carry) resetBalloons(level.balloons);
   setSceneMode(reducedMotion ? 'float' : 'enter');   // Pip rises into view with new balloons
   hideBanner();
   setMessage('Guess a letter!', '');
   renderWord(null);
+  orderKeys(false);
   updateKeyboard();
   updateHud();
 
@@ -272,51 +398,119 @@ function countLetter(word, letter) {
 }
 
 function isWordSolved() {
-  for (const char of state.word) {
-    if (char !== ' ' && !state.guessed.has(char)) return false;
+  return state.revealed.every(Boolean);
+}
+
+// Writes a letter on the board: every copy, or only the first hidden one
+function revealLetter(letter, onlyOne) {
+  let count = 0;
+  for (let i = 0; i < state.word.length; i++) {
+    if (state.word[i] !== letter || state.revealed[i] || (onlyOne && count)) continue;
+    state.revealed[i] = true;
+    count++;
   }
-  return true;
+  // A letter with copies still hidden can be guessed again
+  const hidden = state.word.split('').some(function (c, i) { return c === letter && !state.revealed[i]; });
+  if (!hidden) state.guessed.add(letter);
+  return count;
+}
+
+// The next letter to write when the word must be spelled in order
+function nextLetter() {
+  return state.word[state.revealed.indexOf(false)];
+}
+
+function vowelBlocked(letter) {
+  const limit = LEVELS[state.levelIndex].vowels;
+  return limit !== undefined && VOWELS.includes(letter) && state.vowelsUsed >= limit;
 }
 
 // The heart of the game. Returns what happened:
-// 'correct' | 'wrong' | 'repeat' | 'ignored'
+// 'correct' | 'wrong' | 'repeat' | 'blocked' | 'ignored'
 function guessLetter(input) {
   if (state.phase !== 'playing' || typeof input !== 'string') return 'ignored';
   const letter = input.toUpperCase();
   if (!/^[A-Z]$/.test(letter)) return 'ignored';   // digits, symbols, "é"…
+  const level = LEVELS[state.levelIndex];
 
-  if (state.guessed.has(letter)) {
+  // On a forgetful board a missed letter can be tried (and missed) again
+  if (state.guessed.has(letter) && !(level.amnesia && !state.word.includes(letter))) {
     setMessage('You already tried ' + letter + '.', '');
     playSound('repeat');
     flashKey(letter);
     return 'repeat';
   }
+  if (vowelBlocked(letter)) {
+    setMessage('No vowel guesses left for this word.', 'bad');
+    playSound('repeat');
+    flashKey(letter);
+    return 'blocked';
+  }
+  if (VOWELS.includes(letter)) state.vowelsUsed++;
+  state.guessCount++;
 
-  state.guessed.add(letter);
-  const count = countLetter(state.word, letter);
-
-  if (count > 0) {
+  const right = level.spell ? letter === nextLetter() : countLetter(state.word, letter) > 0;
+  if (right) {
+    const count = revealLetter(letter, level.single);
     state.score += count * POINTS_PER_LETTER;
     setMessage(count === 1 ? 'Yes! One ' + letter + '.' : 'Great! ' + count + ' × ' + letter + '.', 'good');
     playSound('correct');
-    renderWord(letter);
-    updateKeyboard();
-    updateHud();
-    if (isWordSolved()) wordSolved();
+    afterGuess(letter);
     return 'correct';
   }
 
-  // Wrong: pop a balloon
+  // Wrong: pop a balloon (two for a jinx letter)
+  if (!level.spell || !state.word.includes(letter)) state.guessed.add(letter);
+  const cost = state.jinx.includes(letter) ? 2 : 1;
   state.wrong++;
   state.wrongTotal++;
-  state.balloonsLeft--;
-  popBalloon();
-  setMessage('No ' + letter + ' in this word. Pop!', 'bad');
+  losePop(cost);
+  setMessage(level.spell && state.word.includes(letter)
+    ? 'Not the next letter. Pop!'
+    : 'No ' + letter + ' in this word. ' + (cost > 1 ? 'Jinx! Two pops!' : 'Pop!'), 'bad');
   playSound('pop');
+  if (level.parrot && state.balloonsLeft > 0) parrotTurn();
+  if (state.phase === 'playing') afterGuess(null);
+  return 'wrong';
+}
+
+function losePop(count) {
+  for (let i = 0; i < count && state.balloonsLeft > 0; i++) {
+    state.balloonsLeft--;
+    popBalloon();
+  }
+}
+
+// Shared by right and wrong guesses: redraw, then see whether the word is over
+function afterGuess(newLetter) {
+  const level = LEVELS[state.levelIndex];
+  renderWord(newLetter);
+  if (!isWordSolved() && level.crow && state.guessCount % level.crow === 0 && state.balloonsLeft > 0) {
+    losePop(1);
+    setMessage(messageEl.textContent + ' The crow pecked a balloon!', 'bad');
+  }
+  if (level.jumble) orderKeys(true);
   updateKeyboard();
   updateHud();
-  if (state.balloonsLeft <= 0) wordLost();
-  return 'wrong';
+  if (isWordSolved()) wordSolved();
+  else if (state.balloonsLeft <= 0) wordLost('balloons');
+}
+
+// The rival parrot writes one hidden letter. If that completes the word, it wins.
+function parrotTurn() {
+  const hidden = hiddenLetters();
+  if (!hidden.length) return;
+  const letter = LEVELS[state.levelIndex].spell ? nextLetter() : hidden[Math.floor(Math.random() * hidden.length)];
+  revealLetter(letter, false);
+  setMessage('The parrot wrote ' + letter + '!', 'bad');
+  if (isWordSolved()) {
+    renderWord(letter);
+    wordLost('parrot');
+  }
+}
+
+function hiddenLetters() {
+  return Array.from(new Set(state.word.split('').filter(function (c, i) { return !state.revealed[i]; })));
 }
 
 // A hint reveals every copy of one hidden letter, for a price
@@ -327,14 +521,11 @@ function useHint() {
     playSound('repeat');
     return false;
   }
-  const hidden = [];
-  for (const char of state.word) {
-    if (char !== ' ' && !state.guessed.has(char) && !hidden.includes(char)) hidden.push(char);
-  }
+  const hidden = hiddenLetters();
   if (hidden.length === 0) return false;
 
-  const letter = hidden[Math.floor(Math.random() * hidden.length)];
-  state.guessed.add(letter);
+  const letter = LEVELS[state.levelIndex].spell ? nextLetter() : hidden[Math.floor(Math.random() * hidden.length)];
+  revealLetter(letter, false);
   state.hinted.add(letter);
   state.hintsLeft--;
   state.hintsUsed++;
@@ -346,6 +537,15 @@ function useHint() {
   updateHud();
   if (isWordSolved()) wordSolved();
   return letter;
+}
+
+// Counts the clock of a timed level down (called every frame)
+function tickTimer(seconds) {
+  if (state.phase !== 'playing' || !LEVELS[state.levelIndex].timer) return;
+  const before = Math.ceil(state.timeLeft);
+  state.timeLeft = Math.max(0, state.timeLeft - seconds);
+  if (state.timeLeft === 0) wordLost('time');
+  else if (Math.ceil(state.timeLeft) !== before) updateRules();
 }
 
 function wordSolved() {
@@ -368,11 +568,16 @@ function wordSolved() {
   }, TIMING.wordWon);
 }
 
-function wordLost() {
+function wordLost(reason) {
   state.phase = 'falling';
+  state.lossReason = reason;
   setSceneMode('fall');
   renderWord(null, true);   // show the letters you missed
-  setMessage('Out of balloons! Pip opens a parachute…', 'bad');
+  setMessage({
+    balloons: 'Out of balloons! Pip opens a parachute…',
+    time: 'Time is up! Pip glides down…',
+    parrot: 'The parrot solved it first! Pip glides down…'
+  }[reason], 'bad');
   playSound('fall');
   updateKeyboard();
   updateHud();
@@ -462,6 +667,9 @@ function loadProgress() {
         }
       });
     }
+    // Saves from when there were fewer levels: a cleared last level opens the next one
+    const last = state.progress.levels[state.progress.unlocked];
+    if (last && last.stars > 0) state.progress.unlocked = Math.min(LEVELS.length, state.progress.unlocked + 1);
     if (typeof saved.soundOn === 'boolean') state.soundOn = saved.soundOn;
   } catch (error) { /* broken data: start fresh */ }
 }
@@ -1047,6 +1255,7 @@ function gameLoop(now) {
     const basket = basketPosition(now);
     spawnDust(basket.x + (Math.random() - 0.5) * 60, basket.y + 20, '#ffe58a', 1);
   }
+  tickTimer(dt);
   updateParticles(dt);
   drawScene(now);
   requestAnimationFrame(gameLoop);
@@ -1160,13 +1369,15 @@ function hideBanner() {
 // showMissed: after losing, also show the letters nobody found
 function renderWord(newLetter, showMissed) {
   wordEl.textContent = '';
+  wordEl.classList.toggle('fading', Boolean(LEVELS[state.levelIndex].fade) && !showMissed);
+  let index = 0;
   state.word.split(' ').forEach(function (part) {
     const partEl = document.createElement('span');
     partEl.className = 'word-part';
     for (const char of part) {
       const slot = document.createElement('span');
       slot.className = 'slot';
-      if (state.guessed.has(char)) {
+      if (state.revealed[index++]) {
         slot.classList.add('revealed');
         if (state.hinted.has(char)) slot.classList.add('hinted');
         const letter = document.createElement('span');
@@ -1179,6 +1390,7 @@ function renderWord(newLetter, showMissed) {
       }
       partEl.appendChild(slot);
     }
+    index++;   // the space after this part
     wordEl.appendChild(partEl);
   });
   wordEl.setAttribute('aria-label', 'Word: ' + shownWord().split('').join(' '));
@@ -1188,8 +1400,8 @@ function renderWord(newLetter, showMissed) {
 // The word as the player sees it, e.g. "B_N_N_" (spaces stay spaces)
 function shownWord() {
   let text = '';
-  for (const char of state.word) {
-    text += char === ' ' || state.guessed.has(char) ? char : '_';
+  for (let i = 0; i < state.word.length; i++) {
+    text += state.revealed[i] ? state.word[i] : '_';
   }
   return text;
 }
@@ -1199,7 +1411,8 @@ function fitWord() {
   const available = wordEl.clientWidth || 300;
   const longest = Math.max.apply(null, state.word.split(' ').map(function (p) { return p.length; }));
   const size = Math.floor(available / (longest * 1.16));
-  wordEl.style.setProperty('--slot', Math.max(14, Math.min(44, size)) + 'px');
+  // Sayings have many words: keep their letters smaller so the board stays short
+  wordEl.style.setProperty('--slot', Math.max(14, Math.min(state.word.length > 14 ? 30 : 44, size)) + 'px');
 }
 
 /* ---------- The on-screen keyboard ---------- */
@@ -1224,13 +1437,23 @@ function keyFor(letter) {
 }
 
 function updateKeyboard() {
+  const amnesia = LEVELS[state.levelIndex].amnesia;
   for (const letter of ALPHABET) {
     const key = keyFor(letter);
     const used = state.guessed.has(letter);
-    key.disabled = used;
-    key.classList.toggle('right', used && state.word.includes(letter));
-    key.classList.toggle('wrong', used && !state.word.includes(letter));
+    const miss = used && !state.word.includes(letter);
+    const written = state.word.split('').some(function (c, i) { return c === letter && state.revealed[i]; });
+    key.disabled = (used && !(amnesia && miss)) || vowelBlocked(letter);
+    key.classList.toggle('right', written);
+    key.classList.toggle('wrong', miss && !amnesia);
+    key.classList.toggle('jinx', state.jinx.includes(letter));
   }
+}
+
+// Alphabetical, or shuffled on wandering-keyboard levels
+function orderKeys(jumbled) {
+  const places = LEVELS[state.levelIndex].jumble || jumbled ? shuffle(ALPHABET.split('')) : null;
+  for (const letter of ALPHABET) keyFor(letter).style.order = places ? String(places.indexOf(letter)) : '';
 }
 
 // A tiny shake on a key you already used
@@ -1246,12 +1469,40 @@ function updateHud() {
   const level = LEVELS[state.levelIndex];
   document.getElementById('hud-level').textContent = 'Level ' + (state.levelIndex + 1);
   document.getElementById('hud-category').textContent = level.name;
-  document.getElementById('hud-word').textContent = (state.wordIndex + 1) + '/' + WORDS_PER_LEVEL;
+  document.getElementById('hud-word').textContent = (state.wordIndex + 1) + '/' + wordCount(state.levelIndex);
   document.getElementById('hud-score').textContent = state.score;
   document.getElementById('balloons-left').textContent = state.balloonsLeft;
   document.getElementById('balloons-max').textContent = level.balloons;
   document.getElementById('hints-left').textContent = state.hintsLeft;
   hintButton.disabled = state.phase !== 'playing' || state.hintsLeft <= 0;
+  updateRules();
+}
+
+// The chalk note above the word: what is special about this level, and its clue
+function updateRules() {
+  const level = LEVELS[state.levelIndex];
+  const notes = [];
+  if (level.mystery) notes.push('Mystery category');
+  if (CLUES[state.word] && listsFor(level).includes('riddles')) notes.push('Riddle: ' + CLUES[state.word]);
+  if (level.spell) {
+    // The letters of the word, in alphabetical order inside each word
+    notes.push('Spell in order: ' + state.word.split(' ').map(function (part) {
+      return part.split('').sort().join('');
+    }).join(' · '));
+  }
+  if (level.single) notes.push('One copy per guess');
+  if (level.shared) notes.push('Balloons last all level');
+  if (level.vowels !== undefined) notes.push('Vowel guesses left: ' + Math.max(0, level.vowels - state.vowelsUsed));
+  if (state.jinx.length) notes.push('Jinx (2 pops): ' + state.jinx.join(' '));
+  if (level.crow) notes.push('Crow pecks in ' + (level.crow - state.guessCount % level.crow));
+  if (level.parrot) notes.push('A miss lets the parrot write');
+  if (level.timer) notes.push('Time: ' + Math.ceil(state.timeLeft) + ' s');
+  if (level.fade) notes.push('Letters fade away');
+  if (level.amnesia) notes.push('Misses are not marked');
+  if (level.jumble) notes.push('Keys wander');
+  const note = document.getElementById('rules-line');
+  note.textContent = notes.join('  •  ');
+  note.hidden = notes.length === 0;
 }
 
 /* ---------- Menu ---------- */
@@ -1279,7 +1530,10 @@ function openLevels() {
   renderLevelGrid();
   levelsOverlay.hidden = false;
   const current = document.querySelector('.level-card[data-level="' + (state.progress.unlocked - 1) + '"]');
-  if (current) current.focus({ preventScroll: true });
+  if (current) {
+    current.focus({ preventScroll: true });
+    levelsOverlay.scrollTop = Math.max(0, current.offsetTop - levelsOverlay.clientHeight / 2);
+  }
 }
 
 function starsHtml(count) {
@@ -1291,7 +1545,16 @@ function starsHtml(count) {
 function renderLevelGrid() {
   const grid = document.getElementById('level-grid');
   grid.textContent = '';
+  let tier = '';
   LEVELS.forEach(function (level, i) {
+    const name = TIERS.find(function (t) { return i < t[1]; })[0];
+    if (name !== tier) {
+      tier = name;
+      const heading = document.createElement('h3');
+      heading.className = 'tier';
+      heading.textContent = tier;
+      grid.appendChild(heading);
+    }
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'level-card';
@@ -1331,6 +1594,10 @@ function showResult(success, stars, isNewBest) {
   document.getElementById('result-text').textContent = success
     ? 'Wrong guesses: ' + state.wrongTotal + ' · Hints: ' + state.hintsUsed + (isLast ? ' · You cleared every level!' : '')
     : 'The word was ' + state.word + '. Pip landed safely. Try again!';
+  if (!success && state.lossReason !== 'balloons') {
+    document.getElementById('result-text').textContent =
+      (state.lossReason === 'time' ? 'Time ran out. ' : 'The parrot finished it. ') + 'The word was ' + state.word + '.';
+  }
 
   const nextButton = document.getElementById('next-btn');
   nextButton.hidden = !success || isLast;
@@ -1394,6 +1661,7 @@ updateSoundButton();
 buildKeyboard();
 resizeScene();
 resetBalloons(LEVELS[0].balloons);
+state.revealed = state.word.split('').map(function () { return false; });
 renderWord(null);
 updateKeyboard();
 updateHud();

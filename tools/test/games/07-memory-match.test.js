@@ -14,11 +14,12 @@
 
     // --- Menu and level select ---
     ok(state.phase === 'menu' && !menuOverlay.hidden, 'starts on the title screen');
-    ok(document.getElementById('total-stars').textContent === '0' && document.getElementById('max-stars').textContent === '36', 'menu shows 0 / 36 stars');
+    ok(document.getElementById('total-stars').textContent === '0' && document.getElementById('max-stars').textContent === '150', 'menu shows 0 / 150 stars');
     press('Enter', body);
     ok(state.phase === 'levels' && !levelsOverlay.hidden, 'Enter opens the level select');
     const tiles = () => [...document.querySelectorAll('.level-tile')];
-    ok(tiles().length === 12, '12 level tiles');
+    ok(tiles().length === 50, '50 level tiles');
+    ok([...document.querySelectorAll('.level-grid .tier')].map(h => h.textContent).join() === 'Beginner,Easy,Normal,Advanced,Expert,Master,Challenge,Ultimate', '8 tier headings on the level screen');
     ok(!tiles()[0].disabled && tiles()[1].disabled && tiles()[1].querySelector('.lock') && tiles().slice(1).every(t => t.disabled), 'only level 1 is open, the others show a lock');
     clickEl(tiles()[11]);
     ok(state.phase === 'levels', 'clicking a locked level does nothing');
@@ -28,8 +29,11 @@
 
     // --- Data: symbols, levels, shuffle, decks ---
     ok(new Set(SYMBOLS.map(s => s.id)).size === 18 && SYMBOLS.every(s => symbolSvg(s.id).startsWith('<svg')), '18 different symbols, each draws an SVG');
-    ok(LEVELS.length === 12 && LEVELS.every(l => Number.isInteger(l.pairs) && l.pairs <= SYMBOLS.length), '12 levels, every grid has an even number of cards and enough symbols');
-    ok(LEVELS.every((l, i) => i === 0 || l.pairs >= LEVELS[i - 1].pairs), 'levels never get smaller');
+    const badLevels = LEVELS.filter(l => !Number.isInteger(l.pairs) || l.pairs < 3 || l.pairs > SYMBOLS.length * (l.colours ? 2 : 1) ||
+      l.size !== l.pairs * l.group + l.cursed || l.cols > 6).map(l => l.number);
+    ok(LEVELS.length === 50 && !badLevels.length, '50 levels, every table holds whole sets, enough symbols, at most 6 columns ' + badLevels.join());
+    ok(LEVELS.slice(0, 12).every((l, i) => l.pairs === [3, 6, 8, 10, 10, 12, 12, 15, 15, 18, 18, 18][i]) && LEVELS[11].name === 'Forbidden Wing', 'the first 12 levels are unchanged');
+    ok(new Set(LEVELS.map(l => l.name)).size === 50 && new Set(LEVELS.map(l => JSON.stringify([l.cols, l.rows, l.mask, l.group, l.cursed, l.chains, l.order, l.wanted, l.colours, l.swapEvery, l.walkEvery, l.shuffleEvery, l.missLimit, l.moveLimit, l.timeLimit, l.peekMs, l.rival]))).size === 50, 'no two levels have the same rules');
     const firstCounts = [0, 0, 0, 0];
     for (let i = 0; i < 8000; i++) firstCounts[shuffle([0, 1, 2, 3])[0]]++;
     ok(firstCounts.every(c => c > 1800 && c < 2200), 'Fisher–Yates shuffle is fair ' + firstCounts.join(','));
@@ -232,6 +236,182 @@
     // --- Sound toggle ---
     press('m', body);
     ok(state.soundOn === true && soundButton.textContent === 'Sound: On' && JSON.parse(localStorage.getItem('retroverse:memory-match')).soundOn === true, 'M toggles sound and saves it');
+
+
+    // --- A robot proves every level can be won ---
+    // It only uses what a player can see: cards that have been face up, chains,
+    // and the glow when cards change places. Nothing hidden is read.
+    const realRandom = Math.random;
+    const seeded = seed => () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const playRobot = number => {
+      startLevel(number); beginLevel();
+      const level = state.level;
+      let memory = new Map();      // position -> what was seen there
+      let shuffles = 0;
+      if (state.phase === 'peek') {
+        state.cards.forEach((c, i) => memory.set(i, c.symbol));
+        endPeek();
+      }
+      const spend = ms => { if (state.clockStarted) state.startTime -= ms; checkTimeLimit(); };
+      const settle = () => {
+        if (state.locked) { spend(MISMATCH_MS); state.lastMoves = []; if (state.phase === 'playing') resolveMismatch(); }
+        if (shuffles !== state.shuffles) {
+          shuffles = state.shuffles;
+          [...memory.keys()].forEach(i => { if (!state.cards[i].matched) memory.delete(i); });
+        }
+        if (state.lastMoves.length) {
+          const next = new Map(memory);
+          state.lastMoves.forEach(m => next.delete(m[1]));
+          state.lastMoves.forEach(m => { if (memory.has(m[0])) next.set(m[1], memory.get(m[0])); });
+          memory = next;
+          state.lastMoves = [];
+        }
+      };
+      const see = i => { memory.set(i, state.cards[i].symbol); };
+      const flip = i => {
+        spend(1000);
+        if (!flipCard(i)) return false;
+        see(i); settle();
+        return true;
+      };
+      const free = () => hiddenCards().filter(i => !state.cards[i].chained);
+      const known = symbol => free().filter(i => memory.get(i) === symbol);
+      const unknown = () => free().filter(i => !memory.has(i));
+      const any = list => list[Math.floor(Math.random() * list.length)];
+      for (let turns = 0; turns < 2000 && state.phase === 'playing'; turns++) {
+        if (state.turn === 'ghost') {
+          spend(GHOST_MS);
+          ghostStep();
+          openCards().forEach(see);
+          state.cards.forEach((c, i) => { if (c.matched) see(i); });
+          settle();
+          continue;
+        }
+        let targets = null;
+        if (level.order) targets = [state.order[state.pairsFound]];
+        if (level.wanted) targets = state.wanted.filter(id => !state.cards.some(c => c.matched && c.symbol === id));
+        const complete = list => [...new Set(list.map(i => memory.get(i)))]
+          .find(id => id && id !== 'inkblot' && known(id).length === level.group);
+        let ready = targets ? targets.find(id => known(id).length === level.group) : complete(free());
+        // Nothing left to explore: clear other sets (this opens chains)
+        if (!ready && !unknown().length && !level.order) ready = complete(free());
+        if (ready) { known(ready).forEach(flip); continue; }
+        const first = unknown().length ? any(unknown()) : any(free().filter(i => memory.get(i) !== 'inkblot'));
+        flip(first);
+        const symbol = memory.get(first);
+        if (!state.cards[first].faceUp || state.cards[first].matched || state.locked) continue;
+        while (state.phase === 'playing' && state.cards[first].faceUp && !state.cards[first].matched) {
+          const wantThis = !targets || targets.includes(symbol);
+          const partner = wantThis && known(symbol).find(i => !state.cards[i].faceUp);
+          const next = partner !== undefined && partner !== false ? partner
+            : unknown().length ? any(unknown()) : any(free().filter(i => !state.cards[i].faceUp));
+          if (next === undefined || !flip(next)) break;
+        }
+      }
+      return state.phase === 'won';
+    };
+    state.soundOn = false;
+    state.progress.unlocked = 50;
+    const SEEDS = 10;
+    stage.style.display = 'none';   // the rules are being tested, not the drawing
+    const report = [];
+    for (let n = 1; n <= LEVELS.length; n++) {
+      let wins = 0;
+      for (let k = 0; k < SEEDS; k++) {
+        Math.random = seeded(n * 100 + k);
+        if (playRobot(n)) wins++;
+      }
+      Math.random = realRandom;
+      report.push(wins);
+    }
+    clearTimers();
+    stage.style.display = '';
+    state.soundOn = true;
+    const weak = report.map((w, i) => (w >= (i < 12 ? 1 : 8) ? '' : (i + 1) + ':' + w)).filter(Boolean);
+    ok(!weak.length, 'robot with a player\'s knowledge wins all 50 levels (8+ of 10 deals on the new ones) ' + weak.join(' '));
+    ok(true, 'wins per level out of 10: ' + report.join(' '));
+
+    // --- Each new mechanic ---
+    state.progress.unlocked = 50;
+    const at = symbol => state.cards.map((c, i) => c.symbol === symbol && !c.cursed ? i : -1).filter(i => i >= 0);
+    const begin = n => { startLevel(n); beginLevel(); if (state.phase === 'peek') endPeek(); };
+    begin(13);
+    let ids = [...new Set(state.cards.map(c => c.symbol))];
+    at(ids[0]).slice(0, 2).forEach(i => flipCard(i));
+    ok(state.moves === 0 && !state.cards[at(ids[0])[0]].matched, 'triples: two alike are not yet a set');
+    flipCard(at(ids[0])[2]);
+    ok(at(ids[0]).every(i => state.cards[i].matched) && state.moves === 1 && state.pairsFound === 1, 'triples: the third card completes the set');
+    begin(15);
+    flipCard(state.cards.findIndex(c => c.cursed));
+    ok(state.locked && state.moves === 2, 'inkblot: costs two moves and turns back');
+    resolveMismatch();
+    begin(16);
+    const chained = state.cards.findIndex(c => c.chained);
+    ok(chained >= 0 && !flipCard(chained) && cardElements[chained].classList.contains('chained'), 'chained cards cannot be turned');
+    [...new Set(state.cards.filter(c => !c.chained).map(c => c.symbol))].slice(0, 2).forEach(id => at(id).forEach(i => flipCard(i)));
+    ok(!state.cards.some(c => c.chained), 'chains fall off after two sets');
+    begin(17);
+    at(state.order[1]).forEach(i => flipCard(i));
+    ok(state.locked && state.pairsFound === 0 && document.querySelector('#goal .chip'), 'order: a pair out of turn goes back; the list is shown');
+    resolveMismatch();
+    at(state.order[0]).forEach(i => flipCard(i));
+    ok(state.pairsFound === 1, 'order: the listed pair stays');
+    begin(20);
+    state.misses = 1;
+    const mate = state.cards.findIndex(c => c.symbol !== state.cards[0].symbol);
+    const faces = state.cards.map(c => c.symbol);
+    flipCard(0); flipCard(mate); resolveMismatch();
+    ok(state.lastMoves.length === 2 && state.lastMoves.every(m => state.cards[m[1]].symbol === faces[m[0]]) && document.querySelectorAll('.card.moved').length === 2, 'swap: two glowing cards trade places');
+    begin(21);
+    state.wanted.forEach(id => at(id).forEach(i => flipCard(i)));
+    ok(state.phase === 'won', 'hunt: finding only the marked pairs wins');
+    begin(23);
+    state.misses = 2;
+    const before2 = state.cards.map(c => c.symbol);
+    const other = state.cards.findIndex(c => c.symbol !== before2[0]);
+    flipCard(0); flipCard(other); resolveMismatch();
+    ok(state.cards.every((c, i) => c.symbol === before2[(i + 15) % 16]), 'walkway: every hidden card steps one place on');
+    begin(24);
+    state.misses = LEVELS[23].missLimit - 1;
+    flipCard(0); flipCard(state.cards.findIndex(c => c.symbol !== state.cards[0].symbol)); resolveMismatch();
+    ok(state.phase === 'lost' && state.lossReason === 'misses', 'fragile: the mistake limit closes the chapter');
+    begin(18);
+    flipCard(0); flipCard(state.cards.findIndex(c => c.symbol !== state.cards[0].symbol)); resolveMismatch();
+    ok(state.turn === 'ghost' && !flipCard(5), 'duel: after a miss the ghost plays and you have to wait');
+    press('p', body);
+    ok(state.phase === 'paused' && !ghostStep(), 'duel: the ghost stops while paused');
+    press('p', body);
+    await sleep(GHOST_MS * 2 + MISMATCH_MS + 400);
+    ok(openCards().length > 0 || state.turn === 'you' || state.rivalFound > 0, 'duel: the ghost takes its turn by itself');
+    begin(19);
+    const sym = state.cards[0].symbol.split('~')[0];
+    const gold = state.cards.findIndex(c => c.symbol === sym), violet = state.cards.findIndex(c => c.symbol === sym + '~violet');
+    flipCard(gold); flipCard(violet);
+    ok(gold >= 0 && violet >= 0 && state.locked, 'two inks: the same symbol in different ink is not a pair');
+    resolveMismatch();
+    begin(14);
+    state.cursor = 0; press('ArrowDown', body);
+    ok(state.positions[state.cursor].r > state.positions[0].r, 'shaped table: arrows work across gaps');
+
+    // --- Old saves from the 12-chapter version ---
+    const old = {}; for (let i = 1; i <= 12; i++) old[i] = { stars: 2, best: 500 };
+    localStorage.setItem('retroverse:memory-match', JSON.stringify({ version: 1, unlocked: 12, levels: old }));
+    state.progress = { unlocked: 1, levels: {} };
+    loadProgress();
+    ok(state.progress.unlocked === 13 && state.progress.levels[12].best === 500, 'a finished 12-chapter save keeps its stars and opens chapter 13');
+
+    // --- Phone layout: no sideways scrolling, every table fits ---
+    state.progress.unlocked = 50;
+    openLevels();
+    ok(levelsOverlay.scrollWidth <= levelsOverlay.clientWidth && tiles().every(t => t.offsetHeight >= 44 && t.offsetWidth >= 44), 'level screen: 50 tiles, no sideways overflow');
+    const wide = LEVELS.filter(l => { startLevel(l.number); return board.scrollWidth > stage.clientWidth || board.offsetWidth > stage.clientWidth; }).map(l => l.number);
+    ok(!wide.length, 'every table fits the width ' + wide.join());
+    press('Escape', body);
 
     // --- Layout ---
     startLevel(10);

@@ -2,7 +2,7 @@
 
 > **Level:** ⭐⭐ Intermediate · **Genre:** Arcade reflex · **Status:** ✅ Complete
 
-The moles are digging up the farm. Grab your mallet and bonk them as they pop out of their holes, but spare the bunnies and stay away from the bombs. Ten levels take you from a golden sunset into a firefly-lit night.
+The moles are digging up the farm. Grab your mallet and bonk them as they pop out of their holes, but spare the bunnies and stay away from the bombs. Fifty levels in 8 tiers take you from a golden sunset through dawn, winter and a firefly-lit night.
 
 ![Whack-a-Mole gameplay](../../assets/screenshots/10-whack-a-mole.png)
 
@@ -58,6 +58,15 @@ Clear a level (reach its target) to unlock the next. Higher scores earn 2 and 3 
 | 8 | Full Field | 4 × 4 | 55 s | 340 / 640 / 980 | 16 holes |
 | 9 | Firefly Frenzy | 4 × 4 | 55 s | 340 / 660 / 1020 | Faster still |
 | 10 | Moonlight Mayhem | 4 × 4 | 60 s | 360 / 720 / 1120 | Up to 4 at once, top speed |
+
+**Levels 11–50** change what you do and how the field behaves:
+
+- **Goals:** catch a number of certain critters, reach a combo, beat the Mole King, outscore a rival farmer (Ned, Flo, Badger, Fox, Sam), or survive the clock. Clearing gives ★; higher scores give ★★ and ★★★. Finishing a goal early adds 10 points per second left.
+- **New critters:** helmet mole (two hits), thief mole (−30 if it escapes), clock (+4 s), frost charm (slows critters for 4 s), Mole King.
+- **Rules:** hearts, limited swings, tunnelling critters, flickering lamp, groups of critters.
+- **Fields:** rings, diamonds, crosses, lanes and zigzags.
+
+Tiers: Beginner 1–6, Easy 7–12, Normal 13–18, Advanced 19–25, Expert 26–31, Master 32–37, Challenge 38–44, Ultimate 45–50.
 
 Stars, best scores and unlocked levels are saved on your device.
 
@@ -171,9 +180,10 @@ Everything is drawn on a small canvas, then copied to the screen canvas scaled b
 
 ## ✅ Testing checklist
 
-Automated test script run in real Chrome and Firefox (74 checks, no console errors):
+Automated test script run in real Chrome and Firefox (92 checks in Chrome, no console errors):
 
-- [x] Level data: 10 levels, star thresholds in order, a difficulty curve that never gets easier, a unique key for every hole
+- [x] A robot with a reaction delay clears all 50 levels; a quicker one gets 3 stars on levels 11–50
+- [x] Level data: 50 levels, star thresholds in order, a difficulty curve that never gets easier, a unique key for every hole
 - [x] Weighted random matches its weights over 20,000 picks; zero weights are never picked
 - [x] Spawning: never more critters than the level allows, never two in one hole, delays within the level's pace
 - [x] Hole state machine: rising → up → sinking → hidden; escaped moles break the combo; golden moles stay up for less time

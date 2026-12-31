@@ -2,7 +2,7 @@
 
 > **Level:** ⭐⭐ Intermediate · **Genre:** Logic puzzle · **Status:** ✅ Complete
 
-Move the sacred stone tower of the Jade Temple to the Goal peg, one disc at a time, without ever putting a bigger disc on a smaller one. Ten levels take you from 3 discs to the 255-move Grand Tower, with scrambled towers, a middle goal and a strict move limit along the way.
+Move the sacred stone tower of the Jade Temple to the Goal peg, one disc at a time, without ever putting a bigger disc on a smaller one. Fifty levels in 8 tiers (Beginner to Ultimate) take you from 3 discs to temples with four pegs, one-way paths, stone discs and more.
 
 ![Tower of Hanoi gameplay](../../assets/screenshots/09-tower-of-hanoi.png)
 
@@ -54,6 +54,10 @@ The **Fewest** counter shows the smallest number of moves that can solve the lev
 | 9 | Temple in Ruins | 7 | **B** | 82 | Scrambled, and the Goal is the middle peg |
 | 10 | The Grand Tower | 8 | C | 255 | The great tower |
 
+**Levels 11–50** add new rules, alone and combined: four pegs; neighbouring pegs only; one-way (circular) moves; sealed paths; pegs that hold only a few discs; pegs a certain disc may never touch; stone discs that cannot move; mixed goals shown as outlines; move limits and time limits. Each level lists its rules on its intro screen and under the status bar.
+
+The level screen groups them as Beginner 1–6, Easy 7–12, Normal 13–18, Advanced 19–25, Expert 26–31, Master 32–37, Challenge 38–44 and Ultimate 45–50. Levels with extra rules are solved by a breadth-first search (`searchSolve`), which also powers **Show me** there.
+
 **Stars:** ★★★ for the fewest possible moves · ★★ for a few extra moves (up to 25% more, at least 2) · ★ for any finish. Using **Show me** caps a level at ★★, and letting it make the final move gives ★.
 **Score:** 100 per disc, up to 500 for using few moves, up to 300 for speed (halved if you used **Show me**).
 
@@ -74,7 +78,7 @@ Level 1 is open, and finishing a level unlocks the next. Stars and best scores a
 09-tower-of-hanoi/
 ├── index.html   HUD, temple canvas, menus, level select, intro, result, demo banner, help
 ├── style.css    "Jade Temple" theme: mist, carved panels, gold serif titles, level tiles
-├── game.js      Levels, recursive solvers, rules, undo, demo, drawing, input, saving
+├── game.js      Levels, recursive and search solvers, rules, undo, demo, drawing, input, saving
 └── README.md
 ```
 
@@ -185,8 +189,9 @@ The game rules don't wait for the animation: the disc is already on its new peg 
 
 ## ✅ Testing checklist
 
-Automated test script run in real Chrome and Firefox (70 checks, no console errors):
+Automated test script run in real Chrome and Firefox (84 checks in Chrome, no console errors):
 
+- [x] A robot wins all 50 levels in the fewest moves through the real rules, checked by an independent referee
 - [x] Recursive solver: exactly 2ⁿ − 1 legal moves for 1–10 discs
 - [x] Every level, including scrambled starts and the middle goal, solved legally in the fewest moves
 - [x] 150 random positions: `solveFrom` is legal and matches `minMovesFrom`

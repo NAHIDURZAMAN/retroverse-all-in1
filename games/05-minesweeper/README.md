@@ -37,6 +37,17 @@ Every square is either **safe** or hides a **mine**. Dig up a safe square and it
 
 Best times are saved for each difficulty.
 
+## 🗺️ 50 levels
+
+Choose **50 Levels** in the menu. Tiers: Beginner (1–6), Easy (7–12), Normal (13–18), Advanced (19–25), Expert (26–31), Master (32–38), Challenge (39–44), Ultimate (45–50). Levels change:
+
+- **Counting:** 8 around, 4 sides, 4 corners, knight moves, 2 along each line, a 6-neighbour brick grid, or wrap-around edges
+- **Shape:** diamond, ring, plus, pillars, heart, hourglass, channels, stairs, frame
+- **Goal:** open everything, open the pearls, or buoy exactly the mines
+- **Limits:** time, digs, spare lives, no buoys, "?" numbers
+
+Each board is the same every visit and can be solved by logic alone. **Stars:** one for winning, one for no hint and no mine hit, one for beating the par time. Progress is saved under `retroverse:minesweeper`; the classic best times are kept separately, as before.
+
 ## ✨ Features
 
 - Opening areas ripple outwards in a wave; tiles "pop" open

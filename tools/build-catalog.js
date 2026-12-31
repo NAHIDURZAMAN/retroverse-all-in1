@@ -20,7 +20,8 @@ const CATEGORIES = {
 };
 // Checked against the code: these have a same-device two-player (or party) mode.
 const TWO_PLAYER = [1, 3, 11, 19, 40, 45, 49, 74, 83, 95, 96, 97, 98, 99, 100, 101, 102, 103, 132, 133, 137, 143];
-const LEVELS = { 1: 0, 2: 0, 3: 0, 4: 5, 5: 0, 7: 12, 18: 10 };
+// Games with 50 levels; every other game has 10.
+const LEVELS = Object.assign(Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => [n, 50])), { 18: 10 });
 const FEATURED = [18, 49, 34, 92, 100, 58, 109, 16, 150, 101];
 
 const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
@@ -41,8 +42,7 @@ const games = fs.readdirSync(path.join(ROOT, 'games'))
       n, id, dir, title, desc, cats: cats.length ? cats : ['Arcade'],
       difficulty: stars[n] || 2, levels: n in LEVELS ? LEVELS[n] : 10,
       twoPlayer: TWO_PLAYER.includes(n), featured: FEATURED.includes(n),
-      // Games 01–05 were built before the shared save format.
-      saveKey: n <= 5 ? `my-game-collection.${id.replace('-game', '')}.v1` : `retroverse:${id}`,
+      saveKey: `retroverse:${id}`,
     };
   });
 

@@ -38,13 +38,22 @@
 const ROCK = 0;
 const PAPER = 1;
 const SCISSORS = 2;
-const MOVE_NAMES = ['Rock', 'Paper', 'Scissors'];
+const SPOCK = 3;    // only on the five-move levels
+const LIZARD = 4;
+const MOVE_NAMES = ['Rock', 'Paper', 'Scissors', 'Spock', 'Lizard'];
 
 // "winner-loser" → what happened
 const WIN_VERBS = {
   '1-0': 'Paper covers Rock',
   '0-2': 'Rock crushes Scissors',
-  '2-1': 'Scissors cut Paper'
+  '2-1': 'Scissors cut Paper',
+  '3-0': 'Spock vaporises Rock',
+  '3-2': 'Spock smashes Scissors',
+  '1-3': 'Paper disproves Spock',
+  '4-3': 'Lizard poisons Spock',
+  '4-1': 'Lizard eats Paper',
+  '0-4': 'Rock crushes Lizard',
+  '2-4': 'Scissors trim Lizard'
 };
 
 const WIN_WORDS = ['POW!', 'BAM!', 'WHAM!', 'KAPOW!', 'ZAP!', 'BOOM!'];
@@ -75,7 +84,7 @@ const DISPLAY_FONT = 'Impact, Haettenschweiler, "Arial Black", "DejaVu Sans Cond
 const BUBBLE_FONT = '"Comic Neue", "Comic Sans MS", "Chalkboard SE", "Segoe Print", "DejaVu Sans", sans-serif';
 
 /*
-  The ten rivals = the ten levels. Each one has:
+  The first ten rivals = the first ten levels (40 more follow). Each one has:
     strategy  which "brain" it uses (see section 4)
     options   settings for that brain
     target    round wins needed to take the match ("first to N")
@@ -156,7 +165,137 @@ const RIVALS = [
   }
 ];
 
+/* ---------------------------------------------------------
+   Levels 11 to 50. Each adds a new trick, goal or rule.
+   goal    'wins' (first to N, the default), 'streak' (N wins in a row),
+           'draws' (N ties), 'lose' (lose N rounds on purpose), 'each' (win
+           with every move), 'survive' (last N rounds), 'margin' (lead by N),
+           'points' (score N hundred)
+   allow   the match is lost when the "mistakes" reach this number
+   moves   5 = Rock Paper Scissors Lizard Spock
+   noRepeat, stock (uses of each move), drawsLose, head (rival starts
+   ahead), clock (seconds to choose), ban (one move closed each round),
+   double (every Nth round counts twice)
+   --------------------------------------------------------- */
+const TIERS = [
+  ['Beginner', 1], ['Easy', 7], ['Normal', 13], ['Advanced', 19],
+  ['Expert', 26], ['Master', 32], ['Challenge', 39], ['Ultimate', 45]
+];
+
+const HINTS = {
+  random: 'Picks completely at random.',
+  favourite: 'Loves one move and plays it most of the time.',
+  cycle: 'Goes through the moves in order, again and again.',
+  script: 'Repeats a secret sequence of moves. Watch until it comes round again.',
+  copycat: 'Copies the move you played last round.',
+  delayed: 'Copies the move you played two rounds ago.',
+  ambush: 'Plays what beats your move from two rounds ago.',
+  counterLast: 'Plays what would have beaten your last move.',
+  winStay: 'Repeats a move that won. After anything else, moves one step along.',
+  avoid: 'Never plays the same move twice in a row.',
+  doubleBluff: 'Expects you to beat its last move, and beats that answer.',
+  rarity: 'Counters the move you use least.',
+  frequency: 'Counts your moves and counters your favourite.',
+  psych: 'Expects you to repeat after a win and switch after a loss.',
+  markov: 'Remembers what you play after each pair of moves.',
+  shifter: 'Keeps one trick until it loses, then switches.',
+  boss: 'Runs every trick at once and trusts the best one.'
+};
+
+const LOOKS = [
+  ['#5cc96b', '#1d6b2b', 'cap'], ['#ee8a3c', '#7a3a0c', 'ponytail'], ['#5fc3d6', '#2a5d75', 'antenna'],
+  ['#a66be0', '#4b1f73', 'split'], ['#ef4b55', '#ffd23f', 'star'], ['#4a7fe0', '#1b3b80', 'glasses'],
+  ['#f2709c', '#7b1f45', 'swirl'], ['#7b8494', '#22262e', 'hood'], ['#e0b030', '#7a1020', 'crown'],
+  ['#6d5ce0', '#20175e', 'gem'], ['#35b39a', '#0c4f43', 'cap'], ['#c98a62', '#5a3018', 'antenna']
+];
+
+function addRival(name, title, strategy, target, extra) {
+  const look = LOOKS[(RIVALS.length * 5) % LOOKS.length];
+  RIVALS.push(Object.assign({
+    name: name, title: title, strategy: strategy, target: target,
+    color: look[0], accent: look[1], feature: look[2],
+    mask: look[2] !== 'glasses',
+    quote: title + ' at your service. Ready?',
+    hint: HINTS[strategy],
+    winLines: ['Got you!', 'Too easy.'], loseLines: ['Well played.', 'How?!']
+  }, extra));
+}
+
+// Easy
+addRival('Lefty Lou', 'The Paper Fan', 'favourite', 4, { options: { move: PAPER, chance: 0.65 }, quote: 'Paper beats everything. Well, one thing.' });
+addRival('Backwards Bo', 'The Rewinder', 'script', 4, { options: { seq: [ROCK, SCISSORS, PAPER] } });
+// Normal
+addRival('Twice Tess', 'The Doubler', 'script', 5, { options: { seq: [ROCK, ROCK, PAPER, PAPER, SCISSORS, SCISSORS] }, quote: 'Everything twice. Twice!' });
+addRival('Sticky Sam', 'The Winner Keeper', 'winStay', 5);
+addRival('Echo Edie', 'The Late Copy', 'delayed', 5);
+addRival('Tie Tyrone', 'The Draw Master', 'cycle', 4, { options: { start: PAPER }, goal: 'draws', allow: 4, quote: 'Nobody has to lose. Can you tie me?' });
+addRival('Upside Uma', 'The Contrary', 'counterLast', 4, { goal: 'lose', allow: 3, quote: 'Here, the loser wins. Lose to me, if you can!' });
+addRival('Snip Sergio', 'The Scissor Fan', 'favourite', 5, { options: { move: SCISSORS, chance: 0.6 }, noRepeat: true });
+// Advanced
+addRival('Lizzie Scales', 'The Fifth Element', 'random', 4, { moves: 5, hint: 'Picks at random from five moves. Lizard and Spock join in!' });
+addRival('Vulcan Vic', 'The Logician', 'favourite', 4, { moves: 5, options: { move: SPOCK, chance: 0.65 }, feature: 'antenna' });
+addRival('Restless Rae', 'The Never-Twice', 'avoid', 5);
+addRival('Hot Hand Hal', 'The Streak Breaker', 'cycle', 4, { options: { start: SCISSORS }, goal: 'streak', allow: 4 });
+addRival('Penny Pincher', 'The Quartermaster', 'favourite', 4, { options: { move: ROCK, chance: 0.6 }, stock: 5 });
+addRival('Sir Spindle', 'The Five-Spoke Wheel', 'cycle', 5, { moves: 5, options: { start: ROCK } });
+addRival('Hasty Hattie', 'The Rusher', 'copycat', 5, { clock: 5 });
+// Expert
+addRival('Ambush Amir', 'The Long Memory', 'ambush', 5);
+addRival('Rainbow Ria', 'The Collector', 'winStay', 3, { goal: 'each', allow: 5, quote: 'Show me you can win with every hand!' });
+addRival('Sergeant Stone', 'The Gatekeeper', 'counterLast', 5, { ban: true });
+addRival('Melody Max', 'The Songwriter', 'script', 6, { options: { seq: [ROCK, PAPER, ROCK, SCISSORS] } });
+addRival('Grumpy Gus', 'The Tie Grabber', 'frequency', 5, { drawsLose: true, quote: 'Ties are MINE.' });
+addRival('Marathon Mia', 'The Endurance Ace', 'psych', 12, { goal: 'survive', allow: 4 });
+// Master
+addRival('Double-Down Dee', 'The High Roller', 'markov', 6, { double: 3 });
+addRival('Bluffer Bruno', 'The Second Guesser', 'doubleBluff', 5);
+addRival('Rare Rosa', 'The Gap Hunter', 'rarity', 5);
+addRival('Headstart Hugo', 'The Early Bird', 'script', 6, { options: { seq: [PAPER, SCISSORS, SCISSORS, ROCK, PAPER] }, head: 2 });
+addRival('Doctor Gecko', 'The Lizard King', 'counterLast', 5, { moves: 5 });
+addRival('Gap Gwen', 'The Tug of War', 'copycat', 4, { goal: 'margin', allow: 4, noRepeat: true });
+addRival('Coin Cora', 'The Jackpot', 'winStay', 9, { goal: 'points', allow: 4 });
+// Challenge
+addRival('Mirror Moses', 'The Upside-Down Echo', 'delayed', 5, { goal: 'lose', allow: 2, moves: 5 });
+addRival('Professor Plenty', 'The Five-Way Counter', 'frequency', 5, { moves: 5 });
+addRival('Lockdown Lin', 'The Warden', 'winStay', 6, { ban: true, clock: 6 });
+addRival('Perfect Percy', 'The Tie Artist', 'counterLast', 5, { goal: 'draws', allow: 3, noRepeat: true });
+addRival('Stockpile Stan', 'The Rationer', 'script', 6, { options: { seq: [SCISSORS, ROCK, ROCK, PAPER] }, stock: 4 });
+addRival('Seer Sofia', 'The Five-Move Prophet', 'markov', 5, { moves: 5 });
+// Ultimate
+addRival('The Juggler', 'The Full Set', 'psych', 5, { moves: 5, goal: 'each', allow: 6 });
+addRival('Iron Ines', 'The Unbending', 'ambush', 4, { goal: 'streak', allow: 4, moves: 5 });
+addRival('The Fog', 'The Long Night', 'shifter', 15, { goal: 'survive', allow: 5, noRepeat: true });
+addRival('Midas Moreno', 'The Gold Rush', 'shifter', 12, { goal: 'points', allow: 5, double: 4 });
+addRival('Count Contrary', 'The Topsy-Turvy Lord', 'shifter', 6, { goal: 'lose', allow: 4, ban: true });
+addRival('Omega Paradox', 'The Final Puzzle', 'boss', 7, { moves: 5, noise: 0.1, head: 2, quote: 'Five moves. Every trick. One champion.' });
+
 const LEVEL_COUNT = RIVALS.length;
+
+// What the match asks of you, in words
+function goalText(rival) {
+  const n = rival.target;
+  const goal = {
+    wins: 'First to ' + n + ' round wins',
+    streak: 'Win ' + n + ' rounds in a row',
+    draws: 'Draw ' + n + ' rounds',
+    lose: 'LOSE ' + n + ' rounds on purpose',
+    each: 'Win with every one of the ' + (rival.moves || 3) + ' moves',
+    survive: 'Survive ' + n + ' rounds',
+    margin: 'Get ' + n + ' wins ahead',
+    points: 'Score ' + n * 100 + ' points'
+  }[rival.goal || 'wins'];
+  const rules = [goal];
+  if (rival.allow) rules.push('fail at ' + rival.allow + (rival.goal === 'lose' ? ' wins' : ' losses'));
+  if (rival.moves === 5) rules.push('five moves');
+  if (rival.noRepeat) rules.push('no move twice in a row');
+  if (rival.stock) rules.push('only ' + rival.stock + ' of each move');
+  if (rival.drawsLose) rules.push('draws go to the rival');
+  if (rival.head) rules.push('rival starts ' + rival.head + ' ahead');
+  if (rival.clock) rules.push(rival.clock + ' seconds to choose');
+  if (rival.ban) rules.push('one move is closed each round');
+  if (rival.double) rules.push('every ' + rival.double + 'th round counts double');
+  return rules.join(' · ');
+}
 
 /* =========================================================
    2. GAME STATE (+ page elements)
@@ -206,14 +345,20 @@ const verdictEl = $('verdict');
    ========================================================= */
 
 /*
-  Who wins? Put the moves on a clock face: 0 Rock, 1 Paper, 2 Scissors.
-  Each move beats the one just before it. So the difference tells us
-  everything:
-      (a - b + 3) % 3  →  0 = draw, 1 = a wins, 2 = b wins
-  (+3 keeps the number positive before %, because -1 % 3 is -1 in JS.)
+  Who wins? Put the moves on a clock face: 0 Rock, 1 Paper, 2 Scissors,
+  3 Spock, 4 Lizard. A move wins when it is 1 or 3 steps ahead:
+      d = (a - b + 5) % 5  →  0 = draw, odd = a wins, even = b wins
+  (+5 keeps the number positive before %, because -1 % 5 is -1 in JS.)
 */
 function outcome(a, b) {
-  return (a - b + 3) % 3;
+  const d = (a - b + 5) % 5;          // also covers Lizard and Spock
+  return d === 0 ? 0 : d % 2 ? 1 : 2;
+}
+
+// A move that beats `move` with five moves on the table (there are two)
+function counter(move, moves, rng) {
+  if (moves !== 5) return beats(move);
+  return (move + (rng() < 0.5 ? 1 : 3)) % 5;
 }
 
 // The move that beats `move`: Rock → Paper, Paper → Scissors, Scissors → Rock
@@ -221,8 +366,9 @@ function beats(move) {
   return (move + 1) % 3;
 }
 
-function randomMove(rng) {
-  return Math.min(2, Math.floor(rng() * 3)); // 0, 1 or 2
+function randomMove(rng, moves) {
+  const n = moves || 3;
+  return Math.min(n - 1, Math.floor(rng() * n));
 }
 
 // Index of the biggest number; ties are broken at random
@@ -277,7 +423,7 @@ const PREDICTORS = {
   // "You'll play your favourite": a FREQUENCY TABLE of your moves
   favourite: function (m) {
     if (!m.player.length) return null;
-    const counts = [0, 0, 0];
+    const counts = new Array(m.moves).fill(0);
     m.player.forEach(function (move) { counts[move]++; });
     return pickMax(counts, m.rng);
   },
@@ -288,7 +434,7 @@ const PREDICTORS = {
     if (!m.player.length) return null;
     const last = lastOf(m.outcomes);
     if (last === 1) return lastOf(m.player);
-    if (last === 2) return beats(lastOf(m.rival));
+    if (last === 2) return counter(lastOf(m.rival), m.moves, m.rng);
     return null; // after a draw: no idea
   },
 
@@ -305,19 +451,19 @@ const PREDICTORS = {
     if (n >= 3) {
       const a = h[n - 2];
       const b = h[n - 1];
-      const counts = [0, 0, 0];
+      const counts = new Array(m.moves).fill(0);
       for (let i = 2; i < n; i++) {
         if (h[i - 2] === a && h[i - 1] === b) counts[h[i]]++;
       }
-      if (counts[0] + counts[1] + counts[2] > 0) return pickMax(counts, m.rng);
+      if (counts.some(Boolean)) return pickMax(counts, m.rng);
     }
     if (n >= 2) {
       const b = h[n - 1];
-      const counts = [0, 0, 0];
+      const counts = new Array(m.moves).fill(0);
       for (let i = 1; i < n; i++) {
         if (h[i - 1] === b) counts[h[i]]++;
       }
-      if (counts[0] + counts[1] + counts[2] > 0) return pickMax(counts, m.rng);
+      if (counts.some(Boolean)) return pickMax(counts, m.rng);
     }
     return PREDICTORS.favourite(m);
   }
@@ -325,7 +471,7 @@ const PREDICTORS = {
 
 // Play whatever beats the prediction (or anything, if there isn't one)
 function counterOf(prediction, m) {
-  return prediction === null ? randomMove(m.rng) : beats(prediction);
+  return prediction === null ? randomMove(m.rng, m.moves) : counter(prediction, m.moves, m.rng);
 }
 
 const SHIFTER_TRICKS = ['counterLast', 'frequency', 'psych', 'markov'];
@@ -334,25 +480,66 @@ const BOSS_MEMORY = 0.85; // older results count less: score = score × 0.85 + n
 
 const STRATEGIES = {
   random: {
-    pick: function (m) { return randomMove(m.rng); }
+    pick: function (m) { return randomMove(m.rng, m.moves); }
   },
 
   favourite: {
     pick: function (m) {
-      return m.rng() < m.options.chance ? m.options.move : randomMove(m.rng);
+      return m.rng() < m.options.chance ? m.options.move : randomMove(m.rng, m.moves);
     }
   },
 
   // Rock → Paper → Scissors → Rock …
   cycle: {
     pick: function (m) {
-      return m.rival.length ? (lastOf(m.rival) + 1) % 3 : m.options.start;
+      return m.rival.length ? (lastOf(m.rival) + 1) % m.moves : m.options.start;
     }
   },
 
   copycat: {
     pick: function (m) {
-      return m.player.length ? lastOf(m.player) : randomMove(m.rng);
+      return m.player.length ? lastOf(m.player) : randomMove(m.rng, m.moves);
+    }
+  },
+
+  script: {
+    pick: function (m) { return m.options.seq[m.rival.length % m.options.seq.length]; }
+  },
+
+  delayed: {
+    pick: function (m) {
+      return m.player.length > 1 ? m.player[m.player.length - 2] : randomMove(m.rng, m.moves);
+    }
+  },
+
+  ambush: {
+    pick: function (m) { return counterOf(m.player.length > 1 ? m.player[m.player.length - 2] : null, m); }
+  },
+
+  winStay: {
+    pick: function (m) {
+      if (!m.rival.length) return ROCK;
+      return lastOf(m.outcomes) === 2 ? lastOf(m.rival) : (lastOf(m.rival) + 1) % m.moves;
+    }
+  },
+
+  avoid: {
+    pick: function (m) {
+      if (!m.rival.length) return randomMove(m.rng, m.moves);
+      return (lastOf(m.rival) + 1 + randomMove(m.rng, m.moves - 1)) % m.moves;
+    }
+  },
+
+  doubleBluff: {
+    pick: function (m) { return counterOf(m.rival.length ? counter(lastOf(m.rival), m.moves, m.rng) : null, m); }
+  },
+
+  rarity: {
+    pick: function (m) {
+      if (!m.player.length) return randomMove(m.rng, m.moves);
+      const counts = new Array(m.moves).fill(0);
+      m.player.forEach(function (move) { counts[move]--; });
+      return counterOf(pickMax(counts, m.rng), m);
     }
   },
 
@@ -399,12 +586,12 @@ const STRATEGIES = {
       BOSS_PREDICTORS.forEach(function (name) {
         const prediction = PREDICTORS[name](m);
         for (let r = 0; r < 3; r++) {
-          candidates.push(prediction === null ? null : (beats(prediction) + r) % 3);
+          candidates.push(prediction === null ? null : (prediction + 1 + r) % m.moves);
         }
       });
       m.mem.candidates = candidates;
       const usable = candidates.map(function (move, i) { return move === null ? -Infinity : m.mem.scores[i]; });
-      if (usable.every(function (s) { return s === -Infinity; })) return randomMove(m.rng);
+      if (usable.every(function (s) { return s === -Infinity; })) return randomMove(m.rng, m.moves);
       return candidates[pickMax(usable, m.rng)];
     },
     learn: function (m, playerMove) {
@@ -426,6 +613,7 @@ function createBrain(rival) {
     rival: [],
     outcomes: [],
     mem: {},
+    moves: rival.moves || 3,
     options: rival.options || {},
     rng: function () { return state.rng(); }
   };
@@ -433,7 +621,7 @@ function createBrain(rival) {
     memory: memory,
     pick: function () {
       let move = strategy.pick(memory);
-      if (rival.noise && memory.rng() < rival.noise) move = randomMove(memory.rng);
+      if (rival.noise && memory.rng() < rival.noise) move = randomMove(memory.rng, memory.moves);
       return move;
     },
     learn: function (playerMove, rivalMove) {
@@ -472,7 +660,10 @@ function startMatch(level) {
   state.match = {
     target: rival.target,
     you: 0,
-    rival: 0,
+    rival: rival.head || 0,
+    history: [],         // your moves
+    wonWith: [],         // the different moves you have won with
+    goods: 0,            // rounds that helped the goal
     draws: 0,
     rounds: 0,
     points: 0,
@@ -498,13 +689,55 @@ function startRound() {
     word: '',
     gained: 0
   };
+  if (allowedMoves().indexOf(state.selected) < 0) state.selected = allowedMoves()[0];
   enterPhase('choose');
-  setVerdict('Round ' + (state.match.rounds + 1) + ': choose your move!', '');
+  const banned = currentRival().ban ? ' ' + MOVE_NAMES[bannedMove()] + ' is closed.' : '';
+  setVerdict('Round ' + (state.match.rounds + 1) + ': choose your move!' + banned, '');
+}
+
+function bannedMove() {
+  return state.match.rounds % (currentRival().moves || 3);
+}
+
+// Which of your moves may be played this round
+function allowedMoves() {
+  const rival = currentRival();
+  const match = state.match;
+  const all = [0, 1, 2, 3, 4].slice(0, rival.moves || 3);
+  if (!match) return all;
+  return all.filter(function (move) {
+    if (rival.stock && usesLeft(move) <= 0) return false;
+    if (rival.ban && move === bannedMove()) return false;
+    return !(rival.noRepeat && lastOf(match.history) === move);
+  });
+}
+
+function usesLeft(move) {
+  return currentRival().stock - state.match.history.filter(function (m) { return m === move; }).length;
+}
+
+// How far along the goal is, and how close to failing
+function goalState() {
+  const rival = currentRival();
+  const match = state.match;
+  const goal = rival.goal || 'wins';
+  const have = {
+    wins: match.you, streak: match.goodStreak || 0, draws: match.draws, lose: match.rival - (rival.head || 0),
+    each: match.wonWith.length, survive: match.rounds, margin: Math.max(0, match.you - match.rival),
+    points: Math.floor(match.points / 100)
+  }[goal];
+  const need = goal === 'each' ? (rival.moves || 3) : rival.target;
+  const bad = goal === 'lose' ? match.you : match.rival + (rival.drawsLose ? match.draws : 0);
+  const allow = rival.allow || rival.target;
+  const stuck = match.history.length > 0 && allowedMoves().length === 0 && !rival.ban;
+  const lost = bad >= allow || (stuck && have < need);
+  return { have: have, need: need, bad: bad, allow: allow, won: !lost && have >= need, lost: lost };
 }
 
 // The player picks a move: start the "Rock! Paper! Scissors! Shoot!" countdown
 function chooseMove(move) {
   if (state.phase !== 'choose') return false;
+  if (allowedMoves().indexOf(move) < 0) { playSound('locked'); return false; }
   state.selected = move;
   state.round.player = move;
   state.lastBeat = -1;
@@ -522,31 +755,46 @@ function revealRound() {
   round.outcome = outcome(round.player, round.rivalMove);
   match.brain.learn(round.player, round.rivalMove);
   match.rounds++;
+  match.history.push(round.player);
+  const double = rival.double && match.rounds % rival.double === 0 ? 2 : 1;
+  // A "good" round is one that helps the goal: usually a win
+  const wanted = rival.goal === 'lose' ? 2 : rival.goal === 'draws' ? 0 : 1;
+  const good = round.outcome === wanted;
 
   if (round.outcome === 1) {
-    match.you++;
-    match.streak++;
-    match.bestStreak = Math.max(match.bestStreak, match.streak);
-    round.gained = roundPoints(match.streak);
-    match.points += round.gained;
+    match.you += double;
+    if (match.wonWith.indexOf(round.player) < 0) match.wonWith.push(round.player);
     round.word = randomItem(WIN_WORDS);
     state.bubble = randomItem(rival.loseLines);
-    setVerdict(WIN_VERBS[round.player + '-' + round.rivalMove] + '! +' + round.gained +
-      (match.streak >= 2 ? ' (streak ×' + match.streak + ')' : ''), 'win');
-    playSound('win');
-    spawnWinParticles(round.gained);
   } else if (round.outcome === 2) {
-    match.rival++;
-    match.streak = 0;
+    match.rival += double;
     round.word = randomItem(LOSE_WORDS);
     state.bubble = randomItem(rival.winLines);
-    setVerdict(WIN_VERBS[round.rivalMove + '-' + round.player] + '. ' + rival.name + ' takes the round.', 'lose');
-    playSound('lose');
   } else {
     match.draws++;
     round.word = randomItem(DRAW_WORDS);
     state.bubble = randomItem(DRAW_LINES);
-    setVerdict('Both chose ' + MOVE_NAMES[round.player] + '. It’s a draw!', 'draw');
+  }
+  if (good) {
+    match.streak++;
+    match.goodStreak = match.streak;
+    match.bestStreak = Math.max(match.bestStreak, match.streak);
+    round.gained = roundPoints(match.streak) * double;
+    match.points += round.gained;
+  } else if (round.outcome !== 0 || rival.goal === 'streak' || rival.goal === 'draws') {
+    match.streak = 0;
+    match.goodStreak = 0;
+  }
+  const points = good ? '! +' + round.gained + (match.streak >= 2 ? ' (streak ×' + match.streak + ')' : '') : '';
+  if (round.outcome === 1) {
+    setVerdict(WIN_VERBS[round.player + '-' + round.rivalMove] + (points || '. You take the round.'), 'win');
+    playSound('win');
+    if (good) spawnWinParticles(round.gained);
+  } else if (round.outcome === 2) {
+    setVerdict(WIN_VERBS[round.rivalMove + '-' + round.player] + (points || '. ' + rival.name + ' takes the round.'), 'lose');
+    playSound('lose');
+  } else {
+    setVerdict('Both chose ' + MOVE_NAMES[round.player] + '. It’s a draw' + (points || '!'), 'draw');
     playSound('draw');
   }
   enterPhase('reveal');
@@ -557,8 +805,8 @@ function revealRound() {
 // After the result has been on screen for a moment
 function afterReveal() {
   if (state.phase !== 'reveal') return false;
-  const match = state.match;
-  if (match.you >= match.target || match.rival >= match.target) {
+  const goal = goalState();
+  if (goal.won || goal.lost) {
     finishMatch();
   } else {
     startRound();
@@ -569,8 +817,9 @@ function afterReveal() {
 function finishMatch() {
   const match = state.match;
   const rival = currentRival();
-  const won = match.you >= match.target;
-  const stars = won ? starsFor(match.rival, match.target) : 0;
+  const goal = goalState();
+  const won = goal.won;
+  const stars = won ? starsFor(goal.bad, goal.allow) : 0;
   if (won) match.points += STAR_BONUS * stars;
   const newBest = won ? recordResult(state.level, stars, match.points) : false;
 
@@ -637,7 +886,15 @@ function goBack() {
 
 // Called every frame: ends timed phases
 function update(now) {
-  if (state.phase === 'countdown') {
+  if (state.phase === 'choose' && currentRival().clock) {
+    const left = currentRival().clock - (now - state.phaseStart) / 1000;
+    if (left <= 0) {
+      const moves = allowedMoves();
+      chooseMove(moves[randomMove(state.rng, moves.length)]); // too slow: a random move
+    } else {
+      setVerdict('Quick! Choose your move: ' + Math.ceil(left) + ' s', '');
+    }
+  } else if (state.phase === 'countdown') {
     const t = now - state.phaseStart;
     const beat = Math.floor(t / BEAT_MS);
     if (beat !== state.lastBeat && beat < COUNTDOWN_WORDS.length) {
@@ -911,7 +1168,16 @@ function drawHand(c, move, x, y, size, look) {
   c.lineTo(0.37, 0.57);
   c.stroke();
 
-  if (move === PAPER) {
+  if (move === SPOCK) {
+    thumbOut();
+    [-0.24, -0.16, 0.16, 0.24].forEach(function (angle, i) { straightFinger(i, angle); });
+    palm();
+  } else if (move === LIZARD) {
+    palm();
+    part(function () { roundRectPath(c, -0.55, -0.56, 0.9, 0.3, 0.15); }, look.glove); // top jaw
+    part(function () { roundRectPath(c, -0.5, -0.14, 0.68, 0.2, 0.1); }, look.glove);  // thumb jaw
+    part(function () { c.arc(0.06, -0.45, 0.06, 0, Math.PI * 2); }, INK);              // eye
+  } else if (move === PAPER) {
     thumbOut();
     [-0.12, -0.04, 0.04, 0.12].forEach(function (angle, i) { straightFinger(i, angle); });
     palm();
@@ -1382,6 +1648,7 @@ function drawParticles() {
 function drawChoiceArt() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   choiceButtons.forEach(function (button) {
+    if (button.hidden) return;
     const art = button.querySelector('.choice-art');
     const size = art.clientWidth || 64;
     art.width = Math.round(size * dpr);
@@ -1452,6 +1719,11 @@ function selectMove(move, moveFocus) {
   if (moveFocus) focusChoice();
 }
 
+function stepSelection(step) {
+  const moves = currentRival().moves || 3;
+  selectMove((state.selected + step + moves) % moves, true);
+}
+
 function focusChoice() {
   if (state.phase === 'choose') choiceButtons[state.selected].focus({ preventScroll: true });
 }
@@ -1465,7 +1737,10 @@ function levelColumns() {
 function moveLevelCursor(step) {
   state.levelCursor = Math.max(1, Math.min(LEVEL_COUNT, state.levelCursor + step));
   const card = levelGrid.querySelector('[data-level="' + state.levelCursor + '"]');
-  if (card) card.focus({ preventScroll: true });
+  if (card) {
+    card.focus({ preventScroll: true });
+    card.scrollIntoView({ block: 'nearest' });
+  }
   playSound('tick');
 }
 
@@ -1483,15 +1758,15 @@ document.addEventListener('keydown', function (event) {
 
   switch (state.phase) {
     case 'choose':
-      if (key === '1' || key === '2' || key === '3') {
+      if (/^[1-5]$/.test(key) && Number(key) <= (currentRival().moves || 3)) {
         event.preventDefault();
         if (chooseMove(Number(key) - 1)) playSound('click');
       } else if (key === 'ArrowLeft' || key === 'ArrowUp') {
         event.preventDefault();
-        selectMove((state.selected + 2) % 3, true);
+        stepSelection(-1);
       } else if (key === 'ArrowRight' || key === 'ArrowDown') {
         event.preventDefault();
-        selectMove((state.selected + 1) % 3, true);
+        stepSelection(1);
       } else if (confirm) {
         event.preventDefault();
         if (chooseMove(state.selected)) playSound('click');
@@ -1566,10 +1841,14 @@ function updateHud() {
   const match = state.match;
   const inMatch = match && state.phase !== 'intro';
   $('hud-level').textContent = state.level;
+  const goal = inMatch ? goalState() : null;
   $('hud-rival').textContent = rival.name;
   $('hud-points').textContent = inMatch ? match.points : 0;
-  renderPips($('pips-you'), inMatch ? match.you : 0, rival.target, 'Your round wins');
-  renderPips($('pips-rival'), inMatch ? match.rival : 0, rival.target, rival.name + ' round wins');
+  const need = rival.goal === 'each' ? (rival.moves || 3) : rival.target;
+  const allow = rival.allow || rival.target;
+  const plain = !rival.goal;
+  renderPips($('pips-you'), goal ? Math.min(need, goal.have) : 0, need, plain ? 'Your round wins' : 'Your goal');
+  renderPips($('pips-rival'), goal ? Math.min(allow, goal.bad) : (rival.head || 0), allow, plain ? rival.name + ' round wins' : 'Mistakes');
   const streak = inMatch ? match.streak : 0;
   $('hud-streak').hidden = streak < 2;
   $('hud-streak-n').textContent = streak;
@@ -1577,9 +1856,17 @@ function updateHud() {
 
 function updateChoices() {
   const active = state.phase === 'choose';
+  const rival = currentRival();
+  const moves = rival.moves || 3;
+  const allowed = active ? allowedMoves() : [];
   choiceButtons.forEach(function (button, i) {
+    const wasHidden = button.hidden;
+    button.hidden = i >= moves;
     button.classList.toggle('selected', active && i === state.selected);
-    button.setAttribute('aria-disabled', String(!active));
+    button.setAttribute('aria-disabled', String(!active || allowed.indexOf(i) < 0));
+    button.querySelector('.choice-left').textContent =
+      rival.stock && state.match && i < moves ? '×' + usesLeft(i) : '';
+    if (wasHidden && !button.hidden) drawChoiceArt();
   });
 }
 
@@ -1599,6 +1886,12 @@ function renderLevels() {
   levelGrid.innerHTML = '';
   RIVALS.forEach(function (rival, index) {
     const level = index + 1;
+    const tier = TIERS.find(function (t) { return t[1] === level; });
+    if (tier) {
+      const heading = document.createElement('h3');
+      heading.textContent = tier[0];
+      levelGrid.appendChild(heading);
+    }
     const locked = level > state.unlocked;
     const record = state.levels[level];
     const stars = record ? record.stars : 0;
@@ -1612,7 +1905,8 @@ function renderLevels() {
       : 'Level ' + level + ': ' + rival.name + ', ' + stars + ' of 3 stars');
     card.innerHTML = '<span class="level-num">' + level + '</span>' +
       '<span class="level-name">' + (locked ? '???' : rival.name) + '</span>' +
-      '<span class="level-stars">' + starsText(stars) + '</span>' + (locked ? LOCK_SVG : '');
+      '<span class="level-stars">' + starsText(stars) + '</span>' +
+      (record ? '<span class="level-best">' + record.best + ' pts</span>' : '') + (locked ? LOCK_SVG : '');
     card.addEventListener('click', function () {
       state.levelCursor = level;
       openIntro(level);
@@ -1632,7 +1926,10 @@ function openLevels() {
   setVerdict('Choose a rival to begin!', '');
   levelsOverlay.hidden = false;
   const card = levelGrid.querySelector('[data-level="' + state.levelCursor + '"]');
-  if (card) card.focus({ preventScroll: true });
+  if (card) {
+    card.focus({ preventScroll: true });
+    card.scrollIntoView({ block: 'center' });
+  }
 }
 
 // Shows the rival's card. Returns false (and shakes the card) if the level is locked.
@@ -1663,8 +1960,8 @@ function openIntro(level) {
   $('intro-title').textContent = rival.title;
   $('intro-quote').textContent = '“' + rival.quote + '”';
   $('intro-hint').textContent = rival.hint;
-  $('intro-target').innerHTML = 'First to <b>' + rival.target + '</b> round wins · Best: ' +
-    starsText(record ? record.stars : 0);
+  $('intro-target').innerHTML = goalText(rival) + '<br>Best: ' +
+    starsText(record ? record.stars : 0) + (record ? ' ' + record.best + ' pts' : '');
   updateHud();
   updateChoices();
   setVerdict('Level ' + level + ': ' + rival.name, '');
@@ -1679,9 +1976,10 @@ function showResult(result) {
   const match = state.match;
   const champion = result.won && state.level === LEVEL_COUNT;
   $('result-title').textContent = champion ? 'Champion!' : result.won ? 'Victory!' : 'Defeated!';
+  const score = rival.goal ? '' : ' ' + (result.won ? match.you + '–' + match.rival : match.rival + '–' + match.you);
   $('result-text').textContent = result.won
-    ? 'You beat ' + rival.name + ' ' + match.you + '–' + match.rival + '!' + (champion ? ' All ten rivals defeated!' : '')
-    : rival.name + ' wins ' + match.rival + '–' + match.you + '. Study the clue and try again!';
+    ? 'You beat ' + rival.name + score + '!' + (champion ? ' All ' + LEVEL_COUNT + ' rivals defeated!' : '')
+    : rival.name + ' wins' + score + '. Study the clue and try again!';
   $('result-stats').textContent = 'Points ' + result.points + ' · Draws ' + match.draws + ' · Best streak ×' + match.bestStreak;
   const starsBox = $('result-stars');
   Array.from(starsBox.children).forEach(function (star, i) { star.classList.toggle('on', i < result.stars); });
@@ -1737,6 +2035,8 @@ function loadProgress() {
         }
       }
     }
+    // A save from when there were fewer levels: open the one after the last win
+    if (state.levels[state.unlocked]) state.unlocked = Math.min(LEVEL_COUNT, state.unlocked + 1);
     if (typeof saved.soundOn === 'boolean') state.soundOn = saved.soundOn;
   } catch (error) { /* broken save: start fresh */ }
 }

@@ -20,6 +20,7 @@
      7. Input          (keyboard, swipe, D-pad)
      8. User interface (overlays, HUD, saving)
      9. Start-up
+    10. Level mode     (50 levels: rules, then screens)
    ========================================================= */
 
 'use strict';
@@ -72,6 +73,8 @@ const reducedMotion = window.matchMedia
 
 const state = {
   phase: 'menu',          // 'menu' | 'playing' | 'paused' | 'over'
+  level: null,            // the running level (null in the classic game)
+  waiting: false,         // a level waits for your first move
 
   // The snake is a list of grid positions. snake[0] is the HEAD.
   snake: [],
@@ -131,6 +134,7 @@ function randomFreeCell() {
 
 function startGame() {
   clearTimeout(overTimer);
+  leaveLevel();
 
   // A short snake in the middle, heading right: [head, body, tail]
   const midY = Math.floor(ROWS / 2);
@@ -161,6 +165,7 @@ function startGame() {
 function queueDirection(name) {
   const newDirection = DIRECTIONS[name];
   if (!newDirection) return;
+  state.waiting = false;
 
   // Compare with the LAST queued turn (or the current direction)
   const queue = state.directionQueue;
@@ -177,6 +182,10 @@ function queueDirection(name) {
 
 // ONE STEP of the game: the snake moves one cell.
 function step() {
+  if (state.level) {
+    levelTick();
+    return;
+  }
   // Remember where everything was, for smooth drawing
   state.prevSnake = state.snake.map(function (p) { return { x: p.x, y: p.y }; });
 
@@ -310,7 +319,7 @@ function gameLoop(now) {
   const elapsed = Math.min(250, now - lastFrameTime); // cap after tab switches
   lastFrameTime = now;
 
-  if (state.phase === 'playing') {
+  if (state.phase === 'playing' && !state.waiting) {
     state.accumulator += elapsed;
     while (state.accumulator >= state.stepMs && state.phase === 'playing') {
       state.accumulator -= state.stepMs;
@@ -401,9 +410,11 @@ function draw(now, alpha) {
   }
 
   drawScreen();
+  drawLevelBoard(now);
   drawFood(now);
   drawBonus(now);
   drawSnake(now, alpha);
+  drawDarkness();
   drawParticles();
 
   ctx.restore();
@@ -613,14 +624,15 @@ document.addEventListener('keydown', function (event) {
   }
 
   if (key === 'r' || key === 'R') {
-    if (state.phase !== 'menu') { playSound('click'); startGame(); }
+    if (state.phase !== 'menu') { playSound('click'); restart(); }
     return;
   }
 
   if (key === 'Enter') {
     if (isInteractiveElement(event.target)) return; // let the focused button work
-    if (state.phase === 'menu') startFromMenu();
-    else if (state.phase === 'over' && !gameOverOverlay.hidden) startGame();
+    if (state.phase === 'menu') {
+      if (levelScreen.hidden) startFromMenu();
+    } else if (state.phase === 'over' && !gameOverOverlay.hidden) playAgain();
   }
 });
 
@@ -705,6 +717,8 @@ function showGameOver(isNewBest) {
 
 function openMenu() {
   clearTimeout(overTimer);
+  if (state.level) startGame(); // put the classic board back behind the menu
+  leaveLevel();
   state.phase = 'menu';
   hideAllOverlays();
   menuOverlay.hidden = false;
@@ -757,14 +771,17 @@ document.getElementById('start-btn').addEventListener('click', startFromMenu);
 document.getElementById('resume-btn').addEventListener('click', togglePause);
 document.getElementById('again-btn').addEventListener('click', function () {
   playSound('click');
-  startGame();
+  playAgain();
 });
-document.getElementById('menu-btn').addEventListener('click', openMenu);
+document.getElementById('menu-btn').addEventListener('click', function () {
+  if (state.level) openLevels();
+  else openMenu();
+});
 document.getElementById('pause-btn').addEventListener('click', togglePause);
 document.getElementById('restart-btn').addEventListener('click', function () {
   playSound('click');
   if (state.phase === 'menu') startFromMenu();
-  else startGame();
+  else restart();
 });
 soundButton.addEventListener('click', toggleSound);
 
@@ -775,6 +792,714 @@ document.querySelectorAll('#menu input').forEach(function (input) {
     state.walls = document.querySelector('input[name="walls"]:checked').value;
     updateHud();
   });
+});
+
+/* =========================================================
+   10. LEVEL MODE: rules (pure functions, no screen, no timers)
+   ---------------------------------------------------------
+   A level behaves the same way every time: apples appear in the
+   same places for the same play, so a test robot can prove that
+   each level can be won.
+   ========================================================= */
+/* LEVEL-LOGIC-START */
+
+const LEVEL_SIZE = 20;
+
+const TIERS = [
+  { name: 'Beginner', from: 1, to: 7 },
+  { name: 'Easy', from: 8, to: 13 },
+  { name: 'Normal', from: 14, to: 19 },
+  { name: 'Advanced', from: 20, to: 26 },
+  { name: 'Expert', from: 27, to: 32 },
+  { name: 'Master', from: 33, to: 38 },
+  { name: 'Challenge', from: 39, to: 44 },
+  { name: 'Ultimate', from: 45, to: 50 }
+];
+
+// Wall shapes used by the levels. A rectangle is [x, y, width, height].
+const SHAPES = {
+  bar: [[4, 5, 12, 1]],
+  pillars: [[4, 4, 2, 2], [14, 4, 2, 2], [4, 14, 2, 2], [14, 14, 2, 2]],
+  divider: [[10, 0, 1, 20]],
+  ring: [[3, 3, 5, 1], [12, 3, 5, 1], [3, 16, 5, 1], [12, 16, 5, 1], [3, 4, 1, 4], [3, 12, 1, 4], [16, 4, 1, 4], [16, 12, 1, 4]],
+  comb: [[4, 0, 1, 8], [10, 0, 1, 8], [16, 0, 1, 8], [7, 12, 1, 8], [13, 12, 1, 8]],
+  lanes: [[0, 5, 15, 1], [5, 14, 15, 1]],
+  rooms: [[9, 0, 2, 4], [9, 7, 2, 6], [9, 16, 2, 4], [0, 9, 3, 2], [7, 7, 2, 2], [11, 11, 2, 2], [16, 9, 4, 2]],
+  zigzag: [[0, 4, 14, 1], [6, 8, 14, 1], [0, 12, 14, 1], [6, 16, 14, 1]],
+  spiral: [[3, 3, 14, 1], [16, 4, 1, 13], [5, 16, 11, 1], [3, 6, 1, 4], [3, 11, 1, 6], [6, 6, 8, 1], [13, 7, 1, 6]],
+  dots: [[3, 3, 1, 1], [8, 3, 1, 1], [13, 3, 1, 1], [17, 6, 1, 1], [5, 7, 1, 1], [11, 7, 1, 1], [3, 13, 1, 1],
+    [9, 13, 1, 1], [15, 13, 1, 1], [6, 17, 1, 1], [12, 17, 1, 1], [17, 16, 1, 1], [14, 9, 1, 1]],
+  vault: [[13, 13, 7, 1], [13, 14, 1, 2], [13, 18, 1, 2]],
+  cellA: [[0, 13, 7, 1], [6, 14, 1, 2], [6, 18, 1, 2]],
+  cellB: [[13, 6, 7, 1], [13, 0, 1, 2], [13, 4, 1, 2]]
+};
+
+// goal: apples (eat n), gems (collect all), order (numbered apples), length, survive (n steps)
+// Extras: walls, wrap, exit, portals [x1,y1,x2,y2], doors + keys, gates {rects, every},
+// ice rects, arrows [x,y,dir], poison [x,y], rot (poison after each apple), movers [x,y,dx,dy],
+// hunter [x,y,every], shrink (ring closes every n steps), dark (sight radius),
+// grow (cells per apple), limit (steps)
+const LEVELS = [
+  // Beginner
+  { name: 'Green Field', apples: 5 },
+  { name: 'Round the World', apples: 6, wrap: true },
+  { name: 'The Fence', apples: 6, walls: 'bar' },
+  { name: 'Four Pillars', apples: 7, walls: 'pillars' },
+  { name: 'Way Out', apples: 5, exit: [18, 2] },
+  { name: 'Gem Picker', gems: [[15, 3], [3, 3], [3, 17], [16, 16], [10, 6], [10, 14]] },
+  { name: 'Magic Door', apples: 6, walls: 'divider', portals: [[8, 4, 12, 15]] },
+  // Easy
+  { name: 'The Courtyard', apples: 8, walls: 'ring' },
+  { name: 'Hurry Up', apples: 7, limit: 220 },
+  { name: 'Lock and Key', apples: 4, walls: 'vault', doors: [[13, 16, 1, 2]], keys: [[2, 2]], exit: [17, 17] },
+  { name: 'Big Appetite', length: 24, grow: 3 },
+  { name: 'Thin Ice', apples: 7, ice: [[7, 4, 6, 5], [7, 12, 6, 5]] },
+  { name: 'One Two Three', order: [[15, 4], [4, 4], [15, 15], [4, 15], [10, 7]] },
+  // Normal
+  { name: 'The Guard', apples: 7, movers: [[10, 4, 1, 0]] },
+  { name: 'Open and Shut', apples: 7, walls: 'divider', gates: { rects: [[10, 8, 1, 5]], every: 16 }, doors: [], cut: [[10, 8, 1, 5]] },
+  { name: 'The Comb', apples: 8, walls: 'comb' },
+  { name: 'Follow the Arrows', apples: 7, arrows: [[9, 10, 'up'], [9, 5, 'right'], [15, 5, 'down'], [15, 15, 'left'], [5, 15, 'up'], [12, 10, 'down']] },
+  { name: 'Bad Apples', apples: 8, poison: [[8, 6], [12, 6], [8, 14], [12, 14], [6, 10], [15, 10], [10, 3], [10, 17], [3, 6], [17, 14]] },
+  { name: 'Portal Pairs', apples: 7, walls: 'lanes', portals: [[2, 2, 17, 17], [17, 2, 2, 17]], exit: [10, 1] },
+  // Advanced
+  { name: 'Night Watch', apples: 8, movers: [[3, 3, 1, 0], [16, 16, -1, 0]] },
+  { name: 'Lights Out', apples: 7, walls: 'pillars', dark: 5 },
+  { name: 'Rotten Orchard', apples: 10, rot: true },
+  { name: 'Closing In', apples: 8, shrink: 70 },
+  { name: 'The Hunter', apples: 8, hunter: [18, 1, 3], walls: 'pillars' },
+  { name: 'Two Locks', apples: 3, walls: 'cellA', doors: [[6, 16, 1, 2], [13, 2, 1, 2]], keys: [[17, 17], [3, 17]], more: 'cellB', exit: [17, 2] },
+  { name: 'Four Rooms', walls: 'rooms', gems: [[3, 3], [16, 3], [16, 16], [3, 16], [5, 6], [14, 6], [14, 13], [5, 13]] },
+  // Expert
+  { name: 'Switchback', apples: 8, walls: 'zigzag' },
+  { name: 'Frozen Guard', apples: 8, ice: [[2, 2, 16, 3], [2, 15, 16, 3]], movers: [[10, 7, 1, 0], [9, 13, -1, 0]] },
+  { name: 'Survivor', survive: 300, rot: true, wrap: true },
+  { name: 'Countdown', order: [[16, 2], [2, 17], [17, 17], [2, 2], [10, 5], [10, 15], [17, 10]], limit: 240 },
+  { name: 'Iron Gates', apples: 8, walls: 'rooms', gates: { rects: [[9, 4, 2, 3], [9, 13, 2, 3], [4, 9, 3, 2], [13, 9, 3, 2]], every: 20 } },
+  { name: 'Long Haul', length: 45, grow: 4, walls: 'pillars' },
+  // Master
+  { name: 'The Spiral', apples: 7, walls: 'spiral' },
+  { name: 'Minefield', apples: 9, walls: 'dots', poison: [[6, 5], [13, 5], [6, 15], [14, 16], [2, 9], [18, 12]] },
+  { name: 'Blind Portals', apples: 8, walls: 'divider', portals: [[7, 3, 13, 16], [7, 16, 13, 3]], dark: 6 },
+  { name: 'Patrol Lanes', apples: 8, walls: 'lanes', movers: [[5, 2, 1, 0], [12, 9, -1, 0], [8, 17, 1, 0]] },
+  { name: 'Arrow Maze', apples: 8, walls: 'dots', arrows: [[10, 10, 'down'], [10, 15, 'left'], [4, 15, 'up'], [4, 5, 'right'], [16, 5, 'down'], [16, 11, 'left']], wrap: true },
+  { name: 'The Collapse', walls: 'pillars', shrink: 80, gems: [[1, 1], [18, 1], [18, 18], [1, 18], [10, 4], [10, 15], [7, 10]] },
+  // Challenge
+  { name: 'Hunted in the Dark', apples: 8, hunter: [18, 18, 3], dark: 6, wrap: true },
+  { name: 'Poison Clock', apples: 10, rot: true, limit: 320, walls: 'ring' },
+  { name: 'Gatekeeper', walls: 'comb', gates: { rects: [[4, 8, 1, 4], [10, 8, 1, 4], [16, 8, 1, 4]], every: 14 }, gems: [[1, 1], [19, 1], [7, 1], [13, 1], [10, 17], [1, 18]], exit: [18, 18] },
+  { name: 'Ice Vault', apples: 6, walls: 'vault', doors: [[13, 16, 1, 2]], keys: [[2, 2]], ice: [[5, 5, 10, 7]], exit: [17, 17] },
+  { name: 'Giant', length: 60, grow: 5, wrap: true, movers: [[10, 3, 1, 0]] },
+  { name: 'Three Guards', apples: 10, walls: 'ring', movers: [[5, 5, 1, 1], [14, 8, -1, 1], [9, 13, 1, -1]] },
+  // Ultimate
+  { name: 'Night Spiral', apples: 7, walls: 'spiral', dark: 5, poison: [[1, 1], [18, 18], [9, 9]] },
+  { name: 'Ordered Chaos', order: [[17, 3], [3, 16], [16, 16], [3, 3], [10, 3], [10, 16], [2, 10], [17, 10]], movers: [[6, 6, 1, 1], [13, 13, -1, -1]] },
+  { name: 'The Last Ring', survive: 400, shrink: 110, rot: true },
+  { name: 'Pack Leader', apples: 10, hunter: [18, 1, 2], walls: 'rooms' },
+  { name: 'Grand Vault', apples: 5, walls: 'cellA', doors: [[6, 16, 1, 2], [13, 2, 1, 2]], keys: [[17, 17], [3, 17]], more: 'cellB', exit: [17, 2], movers: [[9, 3, 1, 0], [9, 12, -1, 0]] },
+  { name: 'Serpent King', apples: 12, walls: 'dots', portals: [[1, 1, 18, 18]], movers: [[10, 5, 1, 0], [10, 15, -1, 0]], hunter: [18, 1, 4], rot: true, exit: [10, 1] }
+];
+
+// Steps a good player needs (3 stars up to 1.3 times this)
+const LEVEL_PARS = [
+  54, 55, 76, 98, 83, 61, 122, 114, 92, 79,
+  79, 83, 78, 87, 76, 111, 83, 106, 88, 116,
+  123, 139, 79, 136, 74, 61, 283, 84, 300, 128,
+  181, 163, 156, 108, 94, 141, 97, 78, 93, 150,
+  171, 107, 129, 125, 112, 150, 400, 122, 106, 154
+];
+
+const START_CELLS = [[5, 10], [4, 10], [3, 10]];
+
+function cellsOf(rects) {
+  const list = [];
+  for (const [x, y, w, h] of rects || []) {
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) list.push((y + j) * LEVEL_SIZE + x + i);
+  }
+  return list;
+}
+
+function cellId(x, y) {
+  return y * LEVEL_SIZE + x;
+}
+
+function newLevelRun(number) {
+  const level = LEVELS[number - 1];
+  const walls = new Set(cellsOf(SHAPES[level.walls]).concat(cellsOf(SHAPES[level.more])));
+  for (const id of cellsOf(level.cut)) walls.delete(id);
+  const run = {
+    number: number,
+    walls: walls,
+    doors: new Set(cellsOf(level.doors)),
+    gates: new Set(level.gates ? cellsOf(level.gates.rects) : []),
+    ice: new Set(cellsOf(level.ice)),
+    snake: START_CELLS.map(function (c) { return { x: c[0], y: c[1] }; }),
+    dir: 'right',
+    grow: 0,
+    steps: 0,
+    eaten: 0,                      // apples or gems collected
+    keys: (level.keys || []).map(function (c) { return cellId(c[0], c[1]); }),
+    keysLeft: (level.keys || []).length,
+    gems: (level.gems || []).map(function (c) { return cellId(c[0], c[1]); }),
+    order: (level.order || []).map(function (c) { return cellId(c[0], c[1]); }),
+    poison: new Set((level.poison || []).map(function (c) { return cellId(c[0], c[1]); })),
+    movers: (level.movers || []).map(function (m) { return { x: m[0], y: m[1], dx: m[2], dy: m[3] }; }),
+    hunter: level.hunter ? { x: level.hunter[0], y: level.hunter[1] } : null,
+    ring: 0,                       // how many outer rings have closed
+    food: -1,
+    seed: number * 7919 + 13,
+    done: null                     // 'win' | 'lose'
+  };
+  // gates stay where the wall was cut for them
+  for (const id of run.gates) run.walls.delete(id);
+  if (level.apples || level.survive || level.length) placeFood(run);
+  return run;
+}
+
+function cloneRun(run) {
+  return Object.assign({}, run, {
+    walls: new Set(run.walls), doors: new Set(run.doors), poison: new Set(run.poison),
+    snake: run.snake.map(function (p) { return { x: p.x, y: p.y }; }),
+    keys: run.keys.slice(), gems: run.gems.slice(), order: run.order.slice(),
+    movers: run.movers.map(function (m) { return Object.assign({}, m); }),
+    hunter: run.hunter ? Object.assign({}, run.hunter) : null
+  });
+}
+
+// Gates open and close in turns: open for `every` steps, then shut for `every` steps
+function gatesShut(level, steps) {
+  return !!level.gates && Math.floor(steps / level.gates.every) % 2 === 1;
+}
+
+// The cells next to `id`, through wrapping edges and portals
+function neighbour(level, id, dir) {
+  const d = DIRECTIONS[dir];
+  let x = id % LEVEL_SIZE + d.x;
+  let y = Math.floor(id / LEVEL_SIZE) + d.y;
+  if (x < 0 || x >= LEVEL_SIZE || y < 0 || y >= LEVEL_SIZE) {
+    if (!level.wrap) return -1;
+    x = (x + LEVEL_SIZE) % LEVEL_SIZE;
+    y = (y + LEVEL_SIZE) % LEVEL_SIZE;
+  }
+  for (const [ax, ay, bx, by] of level.portals || []) {
+    if (x === ax && y === ay) return cellId(bx, by);
+    if (x === bx && y === by) return cellId(ax, ay);
+  }
+  return cellId(x, y);
+}
+
+function isPortal(level, id) {
+  return (level.portals || []).some(function (p) { return cellId(p[0], p[1]) === id || cellId(p[2], p[3]) === id; });
+}
+
+function inClosedRing(run, x, y) {
+  return Math.min(x, y, LEVEL_SIZE - 1 - x, LEVEL_SIZE - 1 - y) < run.ring;
+}
+
+// A new apple on a free square the snake can actually get to
+function placeFood(run) {
+  const level = LEVELS[run.number - 1];
+  const taken = new Set(run.snake.map(function (p) { return cellId(p.x, p.y); }));
+  const head = run.snake[0];
+  const seen = new Set([cellId(head.x, head.y)]);
+  const queue = [cellId(head.x, head.y)];
+  const free = [];
+  for (let i = 0; i < queue.length; i++) {
+    for (const dir of Object.keys(DIRECTIONS)) {
+      const next = neighbour(level, queue[i], dir);
+      if (next === -1 || seen.has(next) || run.walls.has(next) || run.doors.has(next)) continue;
+      seen.add(next);
+      queue.push(next);
+      const x = next % LEVEL_SIZE;
+      const y = Math.floor(next / LEVEL_SIZE);
+      // keep apples away from edges that are about to close
+      const inside = !level.shrink || Math.min(x, y, LEVEL_SIZE - 1 - x, LEVEL_SIZE - 1 - y) > run.ring;
+      if (inside && !taken.has(next) && !run.gates.has(next) && !run.poison.has(next) && !run.ice.has(next) &&
+        !isPortal(level, next) && !(level.arrows || []).some(function (a) { return cellId(a[0], a[1]) === next; }) &&
+        !(level.exit && cellId(level.exit[0], level.exit[1]) === next) && !run.keys.includes(next)) free.push(next);
+    }
+  }
+  run.seed = (run.seed * 48271) % 2147483647;
+  run.food = free.length ? free[run.seed % free.length] : -1;
+}
+
+// Has everything been collected (so that the exit opens)?
+function goalReached(run) {
+  const level = LEVELS[run.number - 1];
+  if (level.apples) return run.eaten >= level.apples;
+  if (level.gems) return run.gems.length === 0;
+  if (level.order) return run.order.length === 0;
+  if (level.length) return run.snake.length >= level.length;
+  return run.steps >= level.survive;
+}
+
+function lose(run) {
+  run.done = 'lose';
+}
+
+// ONE STEP of a level. `turn` is a direction name or null.
+function levelStep(run, turn) {
+  if (run.done) return;
+  const level = LEVELS[run.number - 1];
+  const head = run.snake[0];
+  const headId = cellId(head.x, head.y);
+
+  // No turning on ice; arrow tiles decide for you
+  const arrow = (level.arrows || []).find(function (a) { return a[0] === head.x && a[1] === head.y; });
+  if (arrow) run.dir = arrow[2];
+  else if (turn && !run.ice.has(headId)) {
+    const a = DIRECTIONS[turn];
+    const b = DIRECTIONS[run.dir];
+    if (a.x !== -b.x || a.y !== -b.y) run.dir = turn;
+  }
+
+  const next = neighbour(level, headId, run.dir);
+  run.steps++;
+  if (next === -1 || run.walls.has(next)) return lose(run);
+  if (run.doors.has(next)) return lose(run);
+  if (run.gates.has(next) && gatesShut(level, run.steps)) return lose(run);
+  const to = { x: next % LEVEL_SIZE, y: Math.floor(next / LEVEL_SIZE) };
+  if (run.movers.some(function (m) { return m.x === to.x && m.y === to.y; })) return lose(run);
+  if (run.hunter && run.hunter.x === to.x && run.hunter.y === to.y) return lose(run);
+
+  const food = next === run.food;
+  const gem = run.gems.indexOf(next);
+  const numbered = run.order.indexOf(next);
+  if (numbered > 0) return lose(run); // numbered apples must be eaten in order
+  if (food || gem >= 0 || numbered === 0) run.grow += level.grow || 1;
+
+  const body = run.grow > 0 ? run.snake : run.snake.slice(0, -1);
+  if (body.some(function (p) { return p.x === to.x && p.y === to.y; })) return lose(run);
+  run.snake.unshift(to);
+  if (run.grow > 0) run.grow--;
+  else run.snake.pop();
+
+  if (run.poison.has(next)) {
+    // poison costs three segments; a snake that is too small dies
+    run.poison.delete(next);
+    if (run.snake.length < 5) return lose(run);
+    run.snake.length -= 3;
+  }
+  const key = run.keys.indexOf(next);
+  if (key >= 0) {
+    run.keys[key] = -1;
+    run.keysLeft--;
+    // each key opens its own door (two cells), in the order they are listed
+    for (const id of cellsOf([level.doors[key]])) run.doors.delete(id);
+  }
+  if (gem >= 0) {
+    run.gems.splice(gem, 1);
+    run.eaten++;
+  }
+  if (numbered === 0) {
+    run.order.shift();
+    run.eaten++;
+  }
+  if (food) {
+    run.eaten++;
+    if (level.rot && run.food >= 0) {
+      // the old square spoils: poison appears where the tail is
+      const tail = run.snake[run.snake.length - 1];
+      const spot = neighbour(level, cellId(tail.x, tail.y), 'up');
+      if (run.poison.size < 8 && spot >= 0 && !run.walls.has(spot) && !run.doors.has(spot) &&
+        !run.snake.some(function (p) { return cellId(p.x, p.y) === spot; })) run.poison.add(spot);
+    }
+    placeFood(run);
+  }
+
+  moveMovers(run);
+  if (run.done) return;
+  moveHunter(run, level);
+  if (run.done) return;
+
+  if (level.shrink && run.steps % level.shrink === 0 && run.ring < 5) {
+    run.ring++;
+    for (let y = 0; y < LEVEL_SIZE; y++) {
+      for (let x = 0; x < LEVEL_SIZE; x++) if (inClosedRing(run, x, y)) run.walls.add(cellId(x, y));
+    }
+    if (run.snake.some(function (p) { return inClosedRing(run, p.x, p.y); })) return lose(run);
+    if (run.food >= 0 && run.walls.has(run.food)) placeFood(run);
+  }
+
+  const exit = level.exit;
+  if (goalReached(run) && (!exit || (run.snake[0].x === exit[0] && run.snake[0].y === exit[1]))) run.done = 'win';
+  else if (level.limit && run.steps >= level.limit) lose(run);
+}
+
+// Guards move every second step and bounce off anything solid
+function moveMovers(run) {
+  if (run.steps % 2 !== 0) return;
+  const head = run.snake[0];
+  const blocked = function (x, y) {
+    return x < 0 || y < 0 || x >= LEVEL_SIZE || y >= LEVEL_SIZE || run.walls.has(cellId(x, y)) ||
+      run.doors.has(cellId(x, y)) || run.gates.has(cellId(x, y)) ||
+      run.snake.some(function (p, i) { return i > 0 && p.x === x && p.y === y; });
+  };
+  for (const m of run.movers) {
+    if (blocked(m.x + m.dx, m.y)) m.dx = -m.dx;
+    if (blocked(m.x, m.y + m.dy)) m.dy = -m.dy;
+    if (blocked(m.x + m.dx, m.y + m.dy)) {
+      m.dx = -m.dx;
+      m.dy = -m.dy;
+      if (blocked(m.x + m.dx, m.y + m.dy)) continue;
+    }
+    m.x += m.dx;
+    m.y += m.dy;
+    if (m.x === head.x && m.y === head.y) lose(run);
+  }
+}
+
+// The hunter takes one step towards your head every few steps; walls and your body stop it
+function moveHunter(run, level) {
+  const h = run.hunter;
+  if (!h || run.steps % level.hunter[2] !== 0) return;
+  const head = run.snake[0];
+  const dx = Math.sign(head.x - h.x);
+  const dy = Math.sign(head.y - h.y);
+  const wide = Math.abs(head.x - h.x) >= Math.abs(head.y - h.y);
+  const tries = wide ? [[dx, 0], [0, dy]] : [[0, dy], [dx, 0]];
+  for (const [mx, my] of tries) {
+    if (!mx && !my) continue;
+    const x = h.x + mx;
+    const y = h.y + my;
+    if (run.walls.has(cellId(x, y)) || run.snake.some(function (p, i) { return i > 0 && p.x === x && p.y === y; })) continue;
+    h.x = x;
+    h.y = y;
+    break;
+  }
+  if (h.x === head.x && h.y === head.y) lose(run);
+}
+/* LEVEL-LOGIC-END */
+
+/* =========================================================
+   11. LEVEL MODE: screens, saving and playing
+   ---------------------------------------------------------
+   Progress has its own key, so the best scores of the classic
+   game are never touched.
+   ========================================================= */
+
+const LEVEL_KEY = 'retroverse:snake-game';
+const levelScreen = document.getElementById('level-screen');
+const appElement = document.querySelector('.app');
+
+function loadProgress() {
+  const fresh = { version: 1, unlocked: 1, levels: {} };
+  try {
+    const saved = JSON.parse(localStorage.getItem(LEVEL_KEY));
+    if (!saved || saved.version !== 1 || typeof saved.levels !== 'object' || !saved.levels) return fresh;
+    let unlocked = Math.max(1, Math.floor(saved.unlocked) || 1);
+    // A finished level always opens the next one, even in a save made with fewer levels
+    for (const key of Object.keys(saved.levels)) {
+      if (saved.levels[key] && saved.levels[key].stars > 0) unlocked = Math.max(unlocked, Number(key) + 1);
+    }
+    return { version: 1, unlocked: Math.min(LEVELS.length, unlocked), levels: saved.levels };
+  } catch (error) {
+    return fresh;
+  }
+}
+
+let progressData = loadProgress();
+
+function saveProgress() {
+  try {
+    localStorage.setItem(LEVEL_KEY, JSON.stringify(progressData));
+  } catch (error) { /* storage blocked: levels still work for this visit */ }
+}
+
+function tierOf(number) {
+  return TIERS.find(function (t) { return number >= t.from && number <= t.to; }).name;
+}
+
+// Levels get a little quicker from tier to tier
+function levelSpeed(number) {
+  return 170 - TIERS.findIndex(function (t) { return number <= t.to; }) * 7;
+}
+
+function goalText(level) {
+  let text;
+  if (level.apples) text = 'Eat ' + level.apples + ' apples';
+  else if (level.gems) text = 'Collect all ' + level.gems.length + ' gems';
+  else if (level.order) text = 'Eat the numbers 1 to ' + level.order.length + ' in order';
+  else if (level.length) text = 'Grow to length ' + level.length;
+  else text = 'Stay alive for ' + level.survive + ' steps';
+  if (level.exit) text += ', then reach the exit';
+  if (level.limit) text += ' within ' + level.limit + ' steps';
+  const notes = [];
+  if (level.wrap) notes.push('edges wrap round');
+  if (level.portals) notes.push('rings are portals');
+  if (level.keys) notes.push('keys open doors');
+  if (level.gates) notes.push('gates open and shut');
+  if (level.ice) notes.push('no turning on ice');
+  if (level.arrows) notes.push('arrows steer you');
+  if (level.poison || level.rot) notes.push('✕ costs 3 length');
+  if (level.movers) notes.push('dodge the guards');
+  if (level.hunter) notes.push('a hunter follows you');
+  if (level.shrink) notes.push('the walls close in');
+  if (level.dark) notes.push('you see only nearby');
+  return text + (notes.length ? ' · ' + notes.join(' · ') : '');
+}
+
+function renderLevels() {
+  const list = document.getElementById('level-list');
+  list.textContent = '';
+  let total = 0;
+  for (const tier of TIERS) {
+    const heading = document.createElement('h3');
+    heading.textContent = tier.name;
+    const grid = document.createElement('div');
+    grid.className = 'level-grid';
+    for (let n = tier.from; n <= tier.to; n++) {
+      const record = progressData.levels[n];
+      const stars = record ? record.stars : 0;
+      total += stars;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'level-tile' + (stars ? ' done' : '');
+      button.dataset.level = n;
+      button.disabled = n > progressData.unlocked;
+      button.setAttribute('aria-label', 'Level ' + n + ', ' + LEVELS[n - 1].name +
+        (button.disabled ? ', locked' : ', ' + stars + ' of 3 stars'));
+      const num = document.createElement('b');
+      num.textContent = n;
+      const mark = document.createElement('small');
+      mark.textContent = button.disabled ? '🔒' : '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      button.append(num, mark);
+      button.addEventListener('click', function () {
+        playSound('click');
+        startLevel(n);
+      });
+      grid.appendChild(button);
+    }
+    list.append(heading, grid);
+  }
+  document.getElementById('level-total').textContent = '★ ' + total + ' / ' + LEVELS.length * 3;
+}
+
+function openLevels() {
+  openMenu();
+  menuOverlay.hidden = true;
+  renderLevels();
+  levelScreen.hidden = false;
+  appElement.classList.add('picking');
+  const current = levelScreen.querySelector('[data-level="' + progressData.unlocked + '"]');
+  if (current) {
+    current.focus({ preventScroll: true });
+    current.scrollIntoView({ block: 'center' });
+  }
+}
+
+function leaveLevel() {
+  levelScreen.hidden = true;
+  appElement.classList.remove('picking', 'in-level');
+  document.getElementById('level-bar').hidden = true;
+  document.getElementById('level-hud').hidden = true;
+  document.getElementById('level-result').hidden = true;
+  document.getElementById('again-btn').textContent = 'Play Again';
+  document.getElementById('menu-btn').textContent = 'Menu';
+  state.level = null;
+  state.waiting = false;
+}
+
+function startLevel(number) {
+  if (number < 1 || number > LEVELS.length || number > progressData.unlocked) return;
+  clearTimeout(overTimer);
+  leaveLevel();
+  const level = LEVELS[number - 1];
+  const run = newLevelRun(number);
+  state.level = run;
+  state.snake = run.snake;
+  state.prevSnake = run.snake.map(function (p) { return { x: p.x, y: p.y }; });
+  state.direction = DIRECTIONS.right;
+  state.directionQueue = [];
+  state.food = null;
+  state.bonus = null;
+  state.won = false;
+  state.stepMs = levelSpeed(number);
+  state.accumulator = 0;
+  state.phase = 'playing';
+  particles = [];
+
+  appElement.classList.add('in-level');
+  document.getElementById('level-bar').hidden = false;
+  document.getElementById('level-hud').hidden = false;
+  document.getElementById('level-title').textContent =
+    'Level ' + number + ' · ' + tierOf(number) + ' · ' + level.name;
+  document.getElementById('level-goal').textContent = goalText(level);
+  hideAllOverlays();
+  syncLevelBoard();
+  // Nothing moves until you steer, so there is time to read the board
+  state.waiting = true;
+  updateLevelHud();
+  resizeCanvas();
+  canvas.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+// Copies what the drawing code needs from the level
+function syncLevelBoard() {
+  const run = state.level;
+  state.food = run.food >= 0 ? { x: run.food % COLS, y: Math.floor(run.food / COLS) } : null;
+  state.snake = run.snake;
+  state.direction = DIRECTIONS[run.dir];
+}
+
+function updateLevelHud() {
+  const run = state.level;
+  const level = LEVELS[run.number - 1];
+  let goal;
+  if (level.length) goal = 'LEN ' + run.snake.length + '/' + level.length;
+  else if (level.survive) goal = 'APPLES ' + run.eaten;
+  else goal = 'GOT ' + run.eaten + '/' + (level.apples || (level.gems || level.order).length);
+  const max = level.survive || level.limit;
+  document.getElementById('hud-level').textContent = 'LV ' + run.number;
+  document.getElementById('hud-goal').textContent = goal;
+  document.getElementById('hud-steps').textContent =
+    state.waiting ? 'STEER TO GO' : 'STEP ' + run.steps + (max ? '/' + max : '');
+}
+
+function levelTick() {
+  const run = state.level;
+  const turn = state.directionQueue.shift();
+  const name = turn ? Object.keys(DIRECTIONS).find(function (d) { return DIRECTIONS[d] === turn; }) : null;
+  state.prevSnake = run.snake.map(function (p) { return { x: p.x, y: p.y }; });
+  const eaten = run.eaten;
+  const keys = run.keysLeft;
+  levelStep(run, name);
+  syncLevelBoard();
+  if (run.eaten > eaten || run.keysLeft < keys) {
+    spawnCrumbs(run.snake[0], 8);
+    playSound('eat');
+  }
+  updateLevelHud();
+  if (run.done) completeLevel();
+}
+
+function levelStars(run) {
+  if (LEVELS[run.number - 1].survive) return run.eaten >= 8 ? 3 : run.eaten >= 4 ? 2 : 1;
+  const par = LEVEL_PARS[run.number - 1];
+  return run.steps <= par * 1.3 ? 3 : run.steps <= par * 2 ? 2 : 1;
+}
+
+function completeLevel() {
+  const run = state.level;
+  const number = run.number;
+  const survival = !!LEVELS[number - 1].survive;
+  const won = run.done === 'win';
+  const stars = won ? levelStars(run) : 0;
+  state.phase = 'over';
+  state.won = won;
+  state.diedAt = performance.now();
+  state.prevSnake = run.snake.map(function (p) { return { x: p.x, y: p.y }; });
+  if (won) {
+    const score = survival ? run.eaten : run.steps;
+    const old = progressData.levels[number];
+    let best = score;
+    if (old && old.best !== undefined) best = survival ? Math.max(old.best, score) : Math.min(old.best, score);
+    progressData.levels[number] = { stars: Math.max(stars, old ? old.stars : 0), best: best };
+    progressData.unlocked = Math.max(progressData.unlocked, Math.min(LEVELS.length, number + 1));
+    saveProgress();
+    playSound('bonus');
+  } else {
+    playSound('die');
+    state.shakeUntil = state.diedAt + 350;
+  }
+
+  overTimer = setTimeout(function () {
+    overTimer = null;
+    document.getElementById('over-title').textContent =
+      won ? (number === LEVELS.length ? 'All Clear!' : 'Level Clear') : 'Try Again';
+    const record = progressData.levels[number];
+    const result = document.getElementById('level-result');
+    result.textContent = won
+      ? '★'.repeat(stars) + '☆'.repeat(3 - stars) + ' · Best: ' + record.best + (survival ? ' apples' : ' steps')
+      : goalText(LEVELS[number - 1]).split(' · ')[0];
+    result.hidden = false;
+    document.getElementById('new-best').hidden = true;
+    document.getElementById('again-btn').textContent = won && number < LEVELS.length ? 'Next Level' : 'Replay';
+    document.getElementById('menu-btn').textContent = 'Levels';
+    gameOverOverlay.hidden = false;
+    document.getElementById('again-btn').focus({ preventScroll: true });
+  }, DEATH_SCREEN_DELAY_MS);
+}
+
+function restart() {
+  if (state.level) startLevel(state.level.number);
+  else startGame();
+}
+
+function playAgain() {
+  if (!state.level) {
+    startGame();
+    return;
+  }
+  const number = state.level.number;
+  startLevel(state.level.done === 'win' && number < LEVELS.length ? number + 1 : number);
+}
+
+// --- Drawing the things only levels have ---
+
+function drawLevelBoard(now) {
+  const run = state.level;
+  if (!run) return;
+  const level = LEVELS[run.number - 1];
+  const size = cellSize();
+  const at = function (id) { return { x: id % COLS, y: Math.floor(id / COLS) }; };
+  const box = function (id, colour, inset) { drawBlock(at(id).x, at(id).y, colour, inset); };
+  const label = function (id, text, colour) {
+    ctx.fillStyle = colour;
+    ctx.font = 'bold ' + Math.round(size * 1.05) + 'px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, (at(id).x + 0.5) * size, (at(id).y + 0.55) * size);
+  };
+
+  for (const id of run.ice) box(id, 'rgba(255, 255, 255, 0.55)', 0.5);
+  for (const id of run.walls) box(id, LCD[2], 0.5);
+  for (const id of run.doors) { box(id, LCD[3], 0.5); box(id, LCD[1], size * 0.3); }
+  for (const id of run.gates) {
+    if (gatesShut(level, run.steps)) box(id, LCD[3], size * 0.15);
+    else box(id, LCD[1], size * 0.3);
+  }
+  for (const [x, y, dir] of level.arrows || []) {
+    label(cellId(x, y), { up: '▲', down: '▼', left: '◀', right: '▶' }[dir], LCD[2]);
+  }
+  (level.portals || []).forEach(function (pair, i) {
+    for (const id of [cellId(pair[0], pair[1]), cellId(pair[2], pair[3])]) label(id, i ? '◎' : '○', LCD[3]);
+  });
+  if (level.exit) label(cellId(level.exit[0], level.exit[1]), goalReached(run) ? '⚑' : '⊠', LCD[3]);
+  for (const id of run.poison) label(id, '✕', LCD[3]);
+  for (const id of run.keys) if (id >= 0) label(id, '⚷', LCD[3]);
+  for (const id of run.gems) label(id, '◆', LCD[3]);
+  run.order.forEach(function (id, i) {
+    const number = level.order.length - run.order.length + i + 1;
+    if (i === 0 && Math.floor(now / 250) % 2) box(id, LCD[1], 1);
+    label(id, String(number), LCD[3]);
+  });
+  for (const m of run.movers) { drawBlock(m.x, m.y, LCD[3], 1); drawBlock(m.x, m.y, LCD[0], size * 0.35); }
+  if (run.hunter) label(cellId(run.hunter.x, run.hunter.y), '☠', LCD[3]);
+}
+
+// In the dark levels only the squares near your head can be seen
+function drawDarkness() {
+  const run = state.level;
+  if (!run || !LEVELS[run.number - 1].dark || state.phase === 'over') return;
+  const radius = LEVELS[run.number - 1].dark;
+  const head = run.snake[0];
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      if (Math.hypot(x - head.x, y - head.y) > radius) drawBlock(x, y, LCD[2], 0);
+    }
+  }
+}
+
+canvas.addEventListener('pointerup', function () { if (state.phase === 'playing') state.waiting = false; });
+document.getElementById('levels-btn').addEventListener('click', function () {
+  playSound('click');
+  openLevels();
+});
+document.getElementById('levels-back').addEventListener('click', function () {
+  playSound('click');
+  openMenu();
 });
 
 /* =========================================================

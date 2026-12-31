@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Enchanted Library Memory Match: flip the spell cards and find every pair across 12 magical levels. Game 07 of My Game Collection.">
+  <meta name="description" content="Enchanted Library Memory Match: flip the spell cards and find every pair across 50 magical levels. Game 07 of My Game Collection.">
   <title>Memory Match · My Game Collection</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -24,10 +24,12 @@
     <section class="hud" aria-label="Game status">
       <div class="stat"><span class="stat-label">Level</span><b id="hud-level">1</b></div>
       <div class="stat"><span class="stat-label">Moves</span><b id="hud-moves">0</b></div>
-      <div class="stat"><span class="stat-label">Pairs</span><b id="hud-pairs">0/0</b></div>
+      <div class="stat"><span class="stat-label" id="pairs-label">Pairs</span><b id="hud-pairs">0/0</b></div>
       <div class="stat" id="time-stat"><span class="stat-label" id="time-label">Time</span><b id="hud-time">0:00</b></div>
       <div class="stat"><span class="stat-label">Score</span><b id="hud-score">0</b></div>
     </section>
+
+    <div class="goal" id="goal" aria-live="polite" hidden></div>
 
     <!-- ===== The reading table: cards + screens on top of it ===== -->
     <div class="stage" id="stage">
@@ -41,7 +43,7 @@
         </svg>
         <h2>The Enchanted Library</h2>
         <p class="lead">Every spell card has a twin. Flip two at a time, remember what you saw, and find every pair.</p>
-        <p class="total-stars"><span class="star earned" aria-hidden="true"></span> <b id="total-stars">0</b> / <span id="max-stars">36</span> stars</p>
+        <p class="total-stars"><span class="star earned" aria-hidden="true"></span> <b id="total-stars">0</b> / <span id="max-stars">150</span> stars</p>
         <button class="btn btn-primary" id="play-btn" type="button">Open the Library</button>
         <p class="hint">Enter to play · M sound</p>
       </div>
@@ -104,7 +106,8 @@
       <p>All cards start face down. Flip two cards: if their symbols match, they stay open. If not, they turn
         back over, so remember where everything was! One <b>move</b> = flipping two cards. Clear the board in
         as few moves as you can to earn up to three stars. Matching pairs one after another builds a
-        <b>combo</b> for bonus points.</p>
+        <b>combo</b> for bonus points.
+        Later chapters add triples, shaped tables, cursed inkblots, chains, two ink colours, cards that move and a rival ghost.</p>
       <ul class="keys">
         <li><kbd>Click</kbd> / <kbd>Tap</kbd> a card to flip it</li>
         <li><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> / <kbd>WASD</kbd> Move · <kbd>Enter</kbd> / <kbd>Space</kbd> Flip</li>

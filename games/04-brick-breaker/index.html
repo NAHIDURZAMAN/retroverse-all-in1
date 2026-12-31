@@ -22,7 +22,7 @@
       <!-- Start menu -->
       <div class="overlay" id="menu">
         <h2>Brick Breaker</h2>
-        <p class="overlay-text">Smash every brick across <b>5 levels</b>.<br>Catch the falling power-ups!</p>
+        <p class="overlay-text">Classic run: smash every brick across <b>5 levels</b>.<br>Catch the falling power-ups!</p>
         <ul class="legend">
           <li><span class="pill pill-w">W</span> Wide paddle</li>
           <li><span class="pill pill-m">M</span> Multi-ball</li>
@@ -30,7 +30,10 @@
           <li><span class="pill pill-l">♥</span> Extra life</li>
         </ul>
         <p class="overlay-text">Best score: <b id="menu-best">0</b></p>
-        <button class="btn btn-primary" id="start-btn" type="button">Start Game</button>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="start-btn" type="button">Start Game</button>
+          <button class="btn" id="levels-btn" type="button">50 Levels</button>
+        </div>
       </div>
 
       <!-- Pause -->
@@ -46,6 +49,18 @@
         <p class="overlay-text" id="level-clear-text">Get ready for level 2</p>
       </div>
 
+      <!-- Level mode result -->
+      <div class="overlay" id="result" hidden>
+        <h2 id="result-title">Level Clear!</h2>
+        <p class="result-stars" id="result-stars">★★★</p>
+        <p class="overlay-text" id="result-text"></p>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="next-btn" type="button">Next Level</button>
+          <button class="btn" id="replay-btn" type="button">Replay</button>
+          <button class="btn" id="levels-btn-2" type="button">Levels</button>
+        </div>
+      </div>
+
       <!-- Game over / victory -->
       <div class="overlay" id="gameover" hidden>
         <h2 id="over-title">Game Over</h2>
@@ -58,6 +73,17 @@
       </div>
     </div>
 
+    <p class="goal-line" id="goal-line" aria-live="polite" hidden></p>
+
+    <!-- Level select -->
+    <section class="level-screen" id="levels" aria-label="Choose a level" hidden>
+      <div class="level-head">
+        <h2>Levels</h2>
+        <button class="btn" id="levels-back" type="button">Back</button>
+      </div>
+      <div id="level-list"></div>
+    </section>
+
     <nav class="controls" aria-label="Game controls">
       <button class="btn" id="pause-btn" type="button">Pause</button>
       <button class="btn" id="restart-btn" type="button">Restart</button>
@@ -69,6 +95,8 @@
       <p>Bounce the ball off your paddle to break the bricks. Where the ball lands on the paddle sets its angle.
         Grey <b>tough</b> bricks need 2 hits and metal <b>steel</b> bricks need 3. Hitting several bricks before the ball
         comes back to your paddle builds a <b>combo</b> that multiplies your points.</p>
+      <p><b>50 Levels:</b> new bricks and rules, with the goal shown under the field. Lose no balls for 3 stars,
+        one for 2. Finishing a level unlocks the next.</p>
       <ul class="keys">
         <li><kbd>Mouse</kbd> / <kbd>Drag</kbd> or <kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd> Move the paddle</li>
         <li><kbd>Space</kbd> / <kbd>Click</kbd> / <kbd>Tap</kbd> Launch the ball</li>

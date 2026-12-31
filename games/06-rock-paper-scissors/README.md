@@ -47,6 +47,10 @@ Each level is a match against a new rival. The first to win the shown number of 
 
 Level 1 is open. Win a match to unlock the next rival.
 
+### Levels 11–50
+
+The level screen groups all 50 in eight tiers: Beginner (1–6), Easy (7–12), Normal (13–18), Advanced (19–25), Expert (26–31), Master (32–38), Challenge (39–44), Ultimate (45–50). Levels 11–50 add new rival brains (secret sequences, delayed copies, win-stay, never-twice, double bluff, rare-move hunting), new goals (draw, lose on purpose, win streak, win with every move, survive, lead by N, score points) and new rules (Lizard and Spock, no repeats, limited moves, closed moves, choice clock, draws count against you, rival head start, double rounds). The rival card says which apply. In the goal levels, stars depend on how few mistakes you make.
+
 ## ✨ Features
 
 - Ten original rivals with their own faces, colours, catchphrases and reactions

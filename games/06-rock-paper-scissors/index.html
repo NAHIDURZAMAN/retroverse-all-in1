@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Comic-book Rock Paper Scissors against ten rivals, each with a secret strategy to crack. Game 06 of My Game Collection.">
+  <meta name="description" content="Comic-book Rock Paper Scissors against fifty rivals, each with a secret strategy to crack. Game 06 of My Game Collection.">
   <title>Rock Paper Scissors · My Game Collection</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -24,7 +24,7 @@
           <span class="pips" id="pips-you" role="img" aria-label="Your round wins"></span>
         </div>
         <div class="hud-mid">
-          <span class="hud-level">Level <b id="hud-level">1</b>/10</span>
+          <span class="hud-level">Level <b id="hud-level">1</b>/50</span>
           <span class="hud-points"><b id="hud-points">0</b> pts</span>
           <span class="hud-streak" id="hud-streak" hidden>Streak ×<b id="hud-streak-n">2</b></span>
         </div>
@@ -46,24 +46,32 @@
       <div class="choices" role="group" aria-label="Choose your move">
         <button class="choice" type="button" data-move="0" aria-label="Rock (key 1)">
           <canvas class="choice-art" width="64" height="64" aria-hidden="true"></canvas>
-          <span class="choice-name">Rock</span><kbd>1</kbd>
+          <span class="choice-name">Rock</span><span class="choice-left"></span><kbd>1</kbd>
         </button>
         <button class="choice" type="button" data-move="1" aria-label="Paper (key 2)">
           <canvas class="choice-art" width="64" height="64" aria-hidden="true"></canvas>
-          <span class="choice-name">Paper</span><kbd>2</kbd>
+          <span class="choice-name">Paper</span><span class="choice-left"></span><kbd>2</kbd>
         </button>
         <button class="choice" type="button" data-move="2" aria-label="Scissors (key 3)">
           <canvas class="choice-art" width="64" height="64" aria-hidden="true"></canvas>
-          <span class="choice-name">Scissors</span><kbd>3</kbd>
+          <span class="choice-name">Scissors</span><span class="choice-left"></span><kbd>3</kbd>
+        </button>
+        <button class="choice" type="button" data-move="3" aria-label="Spock (key 4)" hidden>
+          <canvas class="choice-art" width="64" height="64" aria-hidden="true"></canvas>
+          <span class="choice-name">Spock</span><span class="choice-left"></span><kbd>4</kbd>
+        </button>
+        <button class="choice" type="button" data-move="4" aria-label="Lizard (key 5)" hidden>
+          <canvas class="choice-art" width="64" height="64" aria-hidden="true"></canvas>
+          <span class="choice-name">Lizard</span><span class="choice-left"></span><kbd>5</kbd>
         </button>
       </div>
 
       <!-- ===== Menu ===== -->
       <div class="overlay" id="menu">
-        <p class="tag">Ten rivals · Ten tricks</p>
+        <p class="tag">Fifty rivals · Fifty tricks</p>
         <h2>Comic Book Showdown</h2>
         <p class="overlay-text">Every rival has a secret strategy. Read their mind, beat their trick, and become the champion!</p>
-        <p class="total-stars"><span class="star on">★</span> <b id="total-stars">0</b> / 30 stars</p>
+        <p class="total-stars"><span class="star on">★</span> <b id="total-stars">0</b> / 150 stars</p>
         <button class="btn btn-primary" id="play-btn" type="button">Play</button>
       </div>
 
@@ -132,6 +140,9 @@
         Each level is a match against a new rival: the first to win the shown number of rounds takes the match.
         Every rival has a <b>strategy</b>, and the intro screen gives you a clue. Work out what they will play
         next and pick the move that beats it. Lose fewer rounds for more stars.</p>
+      <p>Later levels change the goal (draws, losing on purpose, streaks, survival…) and the rules. Read the rival
+        card. On five-move levels <b>Spock</b> (4) beats Rock and Scissors, and <b>Lizard</b> (5) beats Paper and
+        Spock; Rock and Scissors beat Lizard, and Paper beats Spock.</p>
       <ul class="keys">
         <li><kbd>1</kbd> Rock · <kbd>2</kbd> Paper · <kbd>3</kbd> Scissors, or click / tap a move</li>
         <li><kbd>←</kbd><kbd>→</kbd> Pick a move · <kbd>Enter</kbd> / <kbd>Space</kbd> Play it</li>

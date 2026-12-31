@@ -35,8 +35,13 @@
 
     // ---------- Start-up ----------
     ok(state.phase === 'menu' && !menuOverlay.hidden, 'starts on the menu');
-    ok(document.getElementById('total-stars').textContent === '0 / 30 stars', 'menu shows 0 / 30 stars');
-    ok(LEVELS.length === 10, '10 levels');
+    ok(document.getElementById('total-stars').textContent === '0 / 150 stars', 'menu shows 0 / 150 stars');
+    ok(LEVELS.length === 50, '50 levels');
+    ok(LEVELS.slice(0, 10).map(l => [l.name, l.discs, l.target, (l.start || []).join(''), l.limitExtra || 0].join('|')).join(';') ===
+      'First Steps|3|2||0;Four Stones|4|2||0;Lantern Path|5|2||0;The Middle Shrine|5|1||0;Six Moons|6|2||0;Scattered Stones|5|2|02120|0;Seven Gates|7|2||0;The Monk\'s Vow|6|2||5;Temple in Ruins|7|1|2011202|0;The Grand Tower|8|2||0' &&
+      LEVELS.slice(0, 10).every(isClassic), 'levels 1–10 are unchanged');
+    const shapes = new Set(LEVELS.map(l => JSON.stringify([l.discs, l.target, l.start, l.goal, l.pegs, l.line, l.cycle, l.closed, l.cap, l.banned, l.stone, l.limitExtra, l.timeLimit])));
+    ok(shapes.size === 50 && new Set(LEVELS.map(l => l.name)).size === 50, 'all 50 levels differ in rules or layout');
 
     // ---------- Solvers ----------
     let allExact = true, allLegal = true;
@@ -49,19 +54,16 @@
     ok(allExact, 'recursive solver uses exactly 2^n − 1 moves for 1–10 discs');
     ok(allLegal, 'recursive solver moves are all legal and finish on the goal');
 
-    let levelsOk = true;
-    LEVELS.forEach((level, i) => {
-      const start = startPositions(level);
-      const plan = solveFrom(start, level.target);
-      const end = legalReplay(start, plan);
-      if (!end || end[level.target].length !== level.discs || plan.length !== minMovesFrom(start, level.target)) {
-        levelsOk = false;
-        T.out.push('INFO level ' + (i + 1) + ' failed');
-      }
-    });
-    ok(levelsOk, 'every level (incl. scrambled starts and the middle goal) is solved legally in the fewest moves');
     ok(minMovesFrom(new Array(8).fill(0), 2) === 255 && minMovesFrom([2, 2, 2], 2) === 0, 'minMovesFrom: 255 for 8 discs, 0 when already solved');
 
+    // The search solver agrees with the recursive one on the classic puzzle
+    let agree = true;
+    for (let t = 0; t < 40; t++) {
+      const n = 1 + Math.floor(Math.random() * 6);
+      const pos = Array.from({ length: n }, () => Math.floor(Math.random() * 3));
+      if (searchSolve({ discs: n, target: 2 }, pos).length !== minMovesFrom(pos, 2)) agree = false;
+    }
+    ok(agree, 'breadth-first search finds the same shortest length as the recursion');
     let randomOk = true;
     for (let t = 0; t < 150; t++) {
       const n = 1 + Math.floor(Math.random() * 8);
@@ -78,7 +80,7 @@
     press('Enter', document.body);
     ok(state.phase === 'levels' && !levelsOverlay.hidden, 'Enter on the menu opens the level select');
     const tiles = document.querySelectorAll('.level-tile');
-    ok(tiles.length === 10 && !tiles[0].disabled && tiles[1].disabled && tiles[9].disabled, 'level 1 open, later levels locked');
+    ok(tiles.length === 50 && !tiles[0].disabled && tiles[1].disabled && tiles[49].disabled, 'level 1 open, later levels locked');
     ok(tiles[1].querySelector('.lock') !== null, 'locked levels show a lock');
     clickEl(tiles[0]);
     ok(state.phase === 'intro' && !introOverlay.hidden && document.getElementById('intro-title').textContent === 'First Steps', 'clicking level 1 opens its intro');
@@ -225,6 +227,71 @@
     let threw = false;
     try { loadProgress(); } catch (e) { threw = true; }
     ok(!threw, 'broken saved data does not crash the game');
+
+    // ---------- A save from the 10-level version ----------
+    const old = {};
+    for (let i = 1; i <= 10; i++) old[i] = { stars: 2, best: 500 + i };
+    localStorage.setItem('retroverse:tower-of-hanoi', JSON.stringify({ version: 1, unlocked: 10, levels: old, soundOn: false, lastLevel: 10 }));
+    state.progress = { unlocked: 1, levels: {} };
+    loadProgress();
+    ok(state.progress.unlocked === 11 && state.progress.levels['10'].best === 510 && Object.keys(state.progress.levels).length === 10, 'a finished 10-level save keeps its records and opens level 11');
+    openLevels();
+    const headings = Array.from(document.querySelectorAll('.tier-title')).map(h => h.textContent);
+    ok(headings.join() === 'Beginner,Easy,Normal,Advanced,Expert,Master,Challenge,Ultimate', 'the level screen shows the 8 tiers');
+    const grid = document.getElementById('level-grid');
+    ok(levelsOverlay.scrollWidth <= levelsOverlay.clientWidth + 1 && grid.scrollWidth <= grid.clientWidth + 1 &&
+      Array.from(grid.querySelectorAll('.level-tile')).every(t => t.offsetWidth >= 44 && t.offsetHeight >= 44), '50 tiles fit without sideways scrolling and are at least 44px');
+
+    // ---------- Robot player: every level, through the real game rules ----------
+    state.soundOn = false;
+    state.progress = { unlocked: 50, levels: {} };
+    const unsolved = [];
+    const started = performance.now();
+    LEVELS.forEach((level, i) => {
+      openIntro(i);
+      beginLevel();
+      const plan = planFor(level, positionsFromPegs(state.pegs));
+      // An independent referee for the extra rules
+      let legal = !!plan;
+      const pegCount = level.pegs || 3;
+      for (const m of plan || []) {
+        const d = state.pegs[m.from][state.pegs[m.from].length - 1];
+        if (d !== m.disc || state.pegs[m.to].some(x => x < d)) legal = false;
+        if (level.stone && level.stone.includes(d)) legal = false;
+        if (level.line && Math.abs(m.from - m.to) !== 1) legal = false;
+        if (level.cycle && m.to !== (m.from + 1) % pegCount) legal = false;
+        if (level.closed && level.closed.some(c => c.includes(m.from) && c.includes(m.to))) legal = false;
+        if (level.banned && level.banned.some(b => b[0] === d && b[1] === m.to)) legal = false;
+        if (level.cap && state.pegs[m.to].length >= (level.cap[m.to] === undefined ? 99 : level.cap[m.to])) legal = false;
+        if (!tryMove(m.from, m.to)) legal = false;
+      }
+      const won = state.phase === 'won' && state.lastResult.stars === 3 && state.moves === state.minMoves &&
+        positionsFromPegs(state.pegs).join() === goalOf(level).join();
+      if (!legal || !won) unsolved.push(i + 1);
+      draw(performance.now());
+    });
+    ok(unsolved.length === 0, 'the robot wins all 50 levels in the fewest moves with 3 stars' + (unsolved.length ? ' (failed: ' + unsolved.join() + ')' : ''));
+    T.out.push('INFO robot took ' + Math.round(performance.now() - started) + ' ms');
+    ok(state.progress.unlocked === 50 && Object.keys(state.progress.levels).length === 50, 'all 50 results are saved');
+
+    // ---------- Rules and limits ----------
+    openIntro(10); beginLevel();
+    ok(!tryMove(0, 2) && tryMove(0, 1), 'neighbouring-pegs rule refuses A to C');
+    openIntro(14); beginLevel();
+    press('4', canvas);
+    ok(state.pegCount === 4 && !document.getElementById('rule-note').hidden, 'a four-peg level shows its rule');
+    openIntro(19); beginLevel();
+    ok(!canMove(1, 3), 'a stone disc cannot be moved');
+    openIntro(21); beginLevel();
+    ok(document.getElementById('rule-note').hidden && state.timeLimit === 90, 'level 22 has a 90 s limit');
+    tryMove(0, 1); state.elapsedBefore = 91000; updateHud();
+    ok(state.phase === 'failed' && state.lastResult.reason === 'time', 'running out of time fails the level');
+    await sleep(1100);
+    ok(document.getElementById('result-title').textContent === 'The Incense Burned Out', 'the time-out result screen');
+    openIntro(14); beginLevel();
+    startDemo('hint');
+    ok(state.phase === 'demo' && state.demo.plan.length === state.minMoves, '"Show me" works on a rule level');
+    stopDemo(false);
     state.soundOn = true;
   } catch (e) {
     ok(false, 'EXCEPTION ' + e.stack);

@@ -456,6 +456,162 @@ kbd {
   letter-spacing: 0.1em;
 }
 
+/* ---------- Level mode ---------- */
+.btn,
+.level-back {
+  min-height: 44px;
+}
+
+.level-bar {
+  width: min(100%, 470px);
+  text-align: center;
+}
+
+.level-bar h2 {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+  color: var(--lcd-0);
+}
+
+.level-bar p {
+  margin: 0;
+  font-weight: 400;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.level-result {
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.app.picking > .device,
+.app.picking > .help,
+.app.in-level > .title,
+.app.in-level #classic-hud,
+.app.in-level .final {
+  display: none;
+}
+
+/* Slimmer handheld in level mode, so the 20x20 board stays readable on small phones */
+.app.in-level > .device {
+  padding: 10px 8px 18px;
+}
+
+.app.in-level .screen-frame {
+  padding: 8px 6px 12px;
+}
+
+.level-screen {
+  width: min(100%, 420px);
+}
+
+.level-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--lcd-0);
+}
+
+.level-back {
+  padding: 0 16px;
+  font: inherit;
+  color: var(--text);
+  background: var(--body);
+  border: 2px solid var(--lcd-0);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.level-screen h3 {
+  margin: 18px 0 8px;
+  font-size: 0.85rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.level-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 52px;
+  padding: 4px 0;
+  font: inherit;
+  color: var(--text);
+  background: var(--body-dark);
+  border: 2px solid var(--body-light);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.level-tile small {
+  font-size: 0.65rem;
+  color: var(--lcd-0);
+}
+
+.level-tile.done {
+  border-color: var(--lcd-0);
+}
+
+.level-tile:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.level-tile:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Never cut off the top of a tall menu: it can be scrolled instead */
+#menu {
+  justify-content: safe center;
+}
+
+#menu .choice span {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+#menu .overlay-buttons {
+  flex-wrap: nowrap;
+}
+
+#menu .overlay-buttons .btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  #menu {
+    gap: 8px;
+    padding: 6px 4px;
+  }
+
+  #menu h2,
+  #menu .hint {
+    display: none;
+  }
+
+  #menu .overlay-buttons {
+    gap: 8px;
+  }
+
+  #menu .overlay-buttons .btn {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+  }
+}
+
 /* ---------- 8. Animations ---------- */
 @keyframes blink {
   50% { opacity: 0; }

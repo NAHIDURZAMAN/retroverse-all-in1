@@ -70,6 +70,7 @@ Home, Favourite, Game List, Multiplayer and Profile pages, built for phones firs
 All of them read one game list, `platform/catalog.js`; after adding a game run `npm run catalog`.
 Check the pages and every game's phone layout with `npm run test:platform`.
 Favourites and progress stay in your browser.
+Games 01–10 have 50 levels each, in eight tiers from Beginner to Ultimate; the others have 10.
 
 ### 👥 Play online with friends (Ludo, 2–4 players)
 

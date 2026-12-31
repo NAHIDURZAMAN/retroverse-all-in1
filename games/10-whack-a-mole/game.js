@@ -65,8 +65,18 @@ const CRITTERS = {
   mole:   { label: 'Mole',        good: true,  points: 10, rule: '+10 points' },
   golden: { label: 'Golden mole', good: true,  points: 30, rule: '+30 points, but quick!' },
   bunny:  { label: 'Bunny',       good: false, points: 0,  rule: "Don't hit! −20 points" },
-  bomb:   { label: 'Bomb',        good: false, points: 0,  rule: "Don't hit! −5 seconds" }
+  bomb:   { label: 'Bomb',        good: false, points: 0,  rule: "Don't hit! −5 seconds" },
+  helmet: { label: 'Helmet mole', good: true,  points: 25, rule: 'Two hits: +25 points', hp: 2 },
+  thief:  { label: 'Thief mole',  good: true,  points: 20, rule: '+20. If it escapes: −30' },
+  clock:  { label: 'Clock',       good: true,  points: 5,  rule: '+4 seconds', optional: true },
+  frost:  { label: 'Frost charm', good: true,  points: 5,  rule: 'Slows everyone for 4 s', optional: true },
+  king:   { label: 'Mole King',   good: true,  points: 50, rule: 'Every hit hurts the King', optional: true }
 };
+
+const THIEF_PENALTY = 30;       // points a thief takes when it gets away
+const CLOCK_BONUS = 4;          // seconds a clock adds
+const FROST_TIME = 4;           // seconds a frost charm slows the critters
+const EARLY_BONUS = 10;         // points per second left when a goal is met early
 
 // The 10 levels. Read each row as a recipe:
 //   cols × rows holes, a round of `time` seconds,
@@ -116,6 +126,215 @@ const LEVELS = [
     intro: 'The final round: everything at once, as fast as it gets. Save the farm!' }
 ];
 
+// Levels 11–50. Extra, all optional: goal (catch / combo / boss / rival / survive), layout,
+// lives, swings, tunnel (chance), blackout ([every, seconds]), burst.
+const MORE_LEVELS = [
+  { name: 'Morning Dew', cols: 3, rows: 3, time: 40, spawn: 0.9, up: 1.4, max: 2, sky: 'dawn',
+    weights: { mole: 1 },
+    goal: { catch: 'mole', count: 16 }, layout: ['.X.', 'XXX', '.X.'],
+    star2: 390, star3: 490,
+    intro: 'A new morning. This time just catch moles: a set number, as fast as you can.' },
+  { name: 'Hard Hats', cols: 3, rows: 3, time: 45, spawn: 1.0, up: 1.7, max: 2, sky: 'dawn',
+    weights: { mole: 0.65, helmet: 0.35 },
+    isNew: 'helmet', goal: { catch: 'helmet', count: 6 },
+    star2: 480, star3: 550,
+    intro: 'Some moles wear hard hats. Hit them twice.' },
+  { name: 'Crop Circle', cols: 3, rows: 3, time: 40, spawn: 0.85, up: 1.3, max: 2, sky: 'dawn',
+    weights: { mole: 0.75, golden: 0.1, bunny: 0.15 },
+    goal: { combo: 12 }, layout: ['XXX', 'X.X', 'XXX'],
+    star2: 330, star3: 410,
+    intro: 'The moles dug a ring. Keep your hits in a row going.' },
+  { name: 'Three Hearts', cols: 3, rows: 3, time: 45, spawn: 0.85, up: 1.3, max: 2, sky: 'dawn',
+    weights: { mole: 0.75, bunny: 0.25 },
+    lives: 3, goal: { survive: true },
+    star2: 740, star3: 870,
+    intro: 'Every escaped mole and every bonked bunny costs a heart.' },
+  { name: 'Tick Tock', cols: 4, rows: 3, time: 30, spawn: 0.75, up: 1.15, max: 2, sky: 'sunset',
+    weights: { mole: 0.83, clock: 0.07, bomb: 0.1 },
+    isNew: 'clock',
+    target: 820, star2: 940, star3: 1050,
+    intro: 'Only 30 seconds, but clocks add more time. Keep the round alive.' },
+  { name: 'Neighbour Ned', cols: 3, rows: 3, time: 45, spawn: 0.8, up: 1.6, max: 2, sky: 'sunset',
+    weights: { mole: 0.85, golden: 0.15 },
+    goal: { rival: { name: 'Ned', react: 0.8, rest: 1.1, pace: 12 } },
+    star2: 1680, star3: 2060,
+    intro: 'Your neighbour brought a mallet. Hit moles before Ned does!' },
+  { name: 'Cross Roads', cols: 3, rows: 3, time: 45, spawn: 0.75, up: 1.2, max: 3, sky: 'sunset',
+    weights: { mole: 0.55, golden: 0.25, bunny: 0.2 },
+    goal: { catch: 'golden', count: 4 }, layout: ['X.X', '.X.', 'X.X'],
+    star2: 420, star3: 500,
+    intro: 'An X-shaped patch, and gold in it.' },
+  { name: 'Precision', cols: 4, rows: 3, time: 45, spawn: 0.8, up: 1.3, max: 2, sky: 'sunset',
+    weights: { mole: 0.7, golden: 0.15, bunny: 0.15 },
+    swings: 40,
+    target: 830, star2: 1100, star3: 1360,
+    intro: 'The mallet is cracked: you only have so many swings. Make each one count.' },
+  { name: 'Night Thieves', cols: 3, rows: 3, time: 45, spawn: 0.8, up: 1.2, max: 2, sky: 'dusk',
+    weights: { mole: 0.65, thief: 0.35 },
+    isNew: 'thief', goal: { catch: 'thief', count: 9 },
+    star2: 690, star3: 820,
+    intro: 'Red-eyed thieves steal your points if they get away.' },
+  { name: 'Burrow Network', cols: 4, rows: 3, time: 45, spawn: 0.85, up: 1.5, max: 2, sky: 'dusk',
+    weights: { mole: 0.8, golden: 0.2 },
+    tunnel: 0.6,
+    target: 1320, star2: 1780, star3: 2240,
+    intro: 'The tunnels connect: critters duck down and pop up somewhere else.' },
+  { name: 'Cold Snap', cols: 3, rows: 3, time: 45, spawn: 0.65, up: 0.95, max: 3, sky: 'winter',
+    weights: { mole: 0.7, golden: 0.15, frost: 0.15 },
+    isNew: 'frost',
+    target: 1470, star2: 1940, star3: 2400,
+    intro: 'Frost arrives. Hit a frost charm to slow every critter down.' },
+  { name: 'The King Appears', cols: 3, rows: 3, time: 60, spawn: 0.8, up: 1.3, max: 2, sky: 'dusk',
+    weights: { mole: 0.75, bunny: 0.25 },
+    isNew: 'king', goal: { boss: 6 },
+    star2: 860, star3: 1080,
+    intro: 'The Mole King has arrived. Every hit hurts him: finish him off!' },
+  { name: 'Flicker', cols: 3, rows: 3, time: 45, spawn: 0.85, up: 1.6, max: 2, sky: 'night',
+    weights: { mole: 0.8, golden: 0.2 },
+    blackout: [6, 1.2],
+    target: 1290, star2: 1760, star3: 2220,
+    intro: 'The lamp keeps going out. Watch for eyes in the dark.' },
+  { name: 'Stampede', cols: 4, rows: 3, time: 45, spawn: 1.7, up: 1.3, max: 4, sky: 'dusk',
+    weights: { mole: 0.75, golden: 0.1, bunny: 0.15 },
+    burst: 3,
+    target: 1220, star2: 1790, star3: 2350,
+    intro: 'They come up three at a time.' },
+  { name: 'Two Lanes', cols: 4, rows: 3, time: 40, spawn: 0.7, up: 1.15, max: 2, sky: 'sunset',
+    weights: { mole: 0.8, bunny: 0.2 },
+    goal: { combo: 18 }, layout: ['XXXX', '....', 'XXXX'],
+    star2: 420, star3: 530,
+    intro: 'Two rows far apart. Sweep from side to side without a slip.' },
+  { name: 'Farmer Flo', cols: 4, rows: 3, time: 50, spawn: 0.7, up: 1.3, max: 3, sky: 'dusk',
+    weights: { mole: 0.7, golden: 0.15, bunny: 0.15 },
+    goal: { rival: { name: 'Flo', react: 0.7, rest: 0.9, pace: 20 } },
+    star2: 2080, star3: 2620,
+    intro: 'Flo is quicker than Ned. Do not let the moles wait.' },
+  { name: 'Frozen Diamond', cols: 3, rows: 3, time: 45, spawn: 0.7, up: 1.1, max: 3, sky: 'winter',
+    weights: { helmet: 0.3, mole: 0.55, frost: 0.15 },
+    goal: { catch: 'helmet', count: 10 }, layout: ['.X.', 'X.X', '.X.'],
+    star2: 860, star3: 970,
+    intro: 'Armoured moles on a frozen diamond.' },
+  { name: 'Minefield', cols: 4, rows: 4, time: 45, spawn: 0.6, up: 1.0, max: 4, sky: 'dusk',
+    weights: { mole: 0.5, golden: 0.1, bomb: 0.4 },
+    lives: 3, goal: { survive: true },
+    star2: 1280, star3: 1500,
+    intro: 'Bombs everywhere. Three hearts. Look before you swing.' },
+  { name: 'Tunnel Thieves', cols: 4, rows: 3, time: 50, spawn: 0.75, up: 1.4, max: 2, sky: 'night',
+    weights: { mole: 0.6, thief: 0.4 },
+    tunnel: 0.7, goal: { catch: 'thief', count: 10 },
+    star2: 720, star3: 850,
+    intro: 'Thieves that tunnel. Follow them!' },
+  { name: 'Last Swings', cols: 3, rows: 3, time: 50, spawn: 0.75, up: 1.3, max: 2, sky: 'night',
+    weights: { helmet: 0.4, golden: 0.2, mole: 0.4 },
+    swings: 45,
+    target: 890, star2: 1220, star3: 1540,
+    intro: 'Helmets need two swings and you do not have many.' },
+  { name: 'Royal Guard', cols: 4, rows: 3, time: 60, spawn: 0.7, up: 1.15, max: 3, sky: 'dusk',
+    weights: { helmet: 0.3, mole: 0.45, bomb: 0.25 },
+    goal: { boss: 8 },
+    star2: 1360, star3: 1660,
+    intro: 'The King hides behind helmet guards and bombs.' },
+  { name: 'Sunrise Sprint', cols: 4, rows: 4, time: 20, spawn: 0.42, up: 0.95, max: 4, sky: 'dawn',
+    weights: { mole: 0.76, golden: 0.2, clock: 0.04 },
+    target: 1760, star2: 1910, star3: 2060,
+    intro: 'Twenty seconds. Clocks are your lifeline.' },
+  { name: 'Blind Stars', cols: 4, rows: 3, time: 50, spawn: 0.75, up: 1.3, max: 3, sky: 'night',
+    weights: { mole: 0.6, golden: 0.25, bunny: 0.15 },
+    blackout: [5, 1.3], goal: { catch: 'golden', count: 8 },
+    star2: 740, star3: 800,
+    intro: 'Golden moles under a failing lamp.' },
+  { name: 'Iron Nerve', cols: 3, rows: 3, time: 40, spawn: 0.6, up: 1.0, max: 2, sky: 'winter',
+    weights: { mole: 0.75, bunny: 0.25 },
+    lives: 1, goal: { survive: true }, layout: ['XXX', '.X.', 'XXX'],
+    star2: 880, star3: 1020,
+    intro: 'One heart. One. Do not miss a mole, do not touch a bunny.' },
+  { name: 'Mole Rush', cols: 4, rows: 4, time: 45, spawn: 1.3, up: 1.1, max: 6, sky: 'sunset',
+    weights: { mole: 0.7, thief: 0.15, bomb: 0.15 },
+    burst: 3, lives: 5, goal: { catch: 'mole', count: 40 },
+    star2: 1270, star3: 1570,
+    intro: 'Waves of three across the whole field.' },
+  { name: 'Old Man Badger', cols: 4, rows: 4, time: 55, spawn: 0.6, up: 1.2, max: 4, sky: 'night',
+    weights: { mole: 0.65, golden: 0.15, bunny: 0.2 },
+    goal: { rival: { name: 'Badger', react: 0.62, rest: 0.8, pace: 28 } },
+    star2: 2250, star3: 2710,
+    intro: 'Old Man Badger hunts the same field.' },
+  { name: 'Chain Reaction', cols: 3, rows: 3, time: 50, spawn: 0.55, up: 1.0, max: 3, sky: 'dusk',
+    weights: { mole: 0.7, golden: 0.1, helmet: 0.2 },
+    goal: { combo: 30 },
+    star2: 1030, star3: 1280,
+    intro: 'Thirty in a row. No slips.' },
+  { name: 'Whiteout', cols: 4, rows: 3, time: 50, spawn: 0.7, up: 1.2, max: 3, sky: 'winter',
+    weights: { mole: 0.6, golden: 0.15, bunny: 0.25 },
+    blackout: [5, 1.1], tunnel: 0.4,
+    target: 1280, star2: 1560, star3: 1830,
+    intro: 'The blizzard blinks out the field while they tunnel.' },
+  { name: 'Thief King', cols: 4, rows: 3, time: 60, spawn: 0.65, up: 1.15, max: 3, sky: 'night',
+    weights: { thief: 0.45, mole: 0.35, bomb: 0.2 },
+    goal: { boss: 10 },
+    star2: 1880, star3: 2380,
+    intro: 'The King and his thieves. Every escape costs you.' },
+  { name: 'Glass Mallet', cols: 4, rows: 4, time: 50, spawn: 0.65, up: 1.1, max: 3, sky: 'dawn',
+    weights: { mole: 0.45, golden: 0.35, bunny: 0.2 },
+    swings: 30, goal: { catch: 'golden', count: 6 },
+    star2: 310, star3: 350,
+    intro: 'Few swings, sixteen holes, gold wanted.' },
+  { name: 'Zigzag', cols: 4, rows: 4, time: 50, spawn: 0.55, up: 0.95, max: 4, sky: 'sunset',
+    weights: { mole: 0.55, helmet: 0.2, bunny: 0.15, bomb: 0.1 },
+    layout: ['X.X.', '.X.X', 'X.X.', '.X.X'],
+    target: 1680, star2: 2300, star3: 2910,
+    intro: 'A zigzag field, armoured and dangerous.' },
+  { name: 'Survivor', cols: 4, rows: 4, time: 75, spawn: 0.6, up: 1.0, max: 3, sky: 'night',
+    weights: { mole: 0.65, thief: 0.15, frost: 0.08, bomb: 0.12 },
+    lives: 4, goal: { survive: true },
+    star2: 2980, star3: 3780,
+    intro: 'A long night. Four hearts must last 75 seconds.' },
+  { name: 'Ghost Lamps', cols: 3, rows: 3, time: 45, spawn: 0.7, up: 1.25, max: 3, sky: 'night',
+    weights: { mole: 0.6, helmet: 0.2, bomb: 0.2 },
+    blackout: [4, 1.1], goal: { combo: 20 },
+    star2: 610, star3: 770,
+    intro: 'Armour in the dark, and a combo to build.' },
+  { name: 'Sly Fox', cols: 4, rows: 3, time: 55, spawn: 0.65, up: 1.2, max: 3, sky: 'dusk',
+    weights: { mole: 0.6, golden: 0.2, bomb: 0.2 },
+    tunnel: 0.4, goal: { rival: { name: 'Fox', react: 0.55, rest: 0.7, pace: 32 } },
+    star2: 2220, star3: 2620,
+    intro: 'The Fox follows the tunnels as fast as you can blink.' },
+  { name: 'Winter Siege', cols: 4, rows: 4, time: 55, spawn: 1.1, up: 1.1, max: 6, sky: 'winter',
+    weights: { mole: 0.4, helmet: 0.3, bomb: 0.2, frost: 0.1 },
+    burst: 3, goal: { catch: 'helmet', count: 18 },
+    star2: 1160, star3: 1410,
+    intro: 'Armoured waves in the snow.' },
+  { name: 'Perfect Harvest', cols: 4, rows: 4, time: 50, spawn: 0.5, up: 0.95, max: 4, sky: 'dawn',
+    weights: { mole: 0.69, golden: 0.15, clock: 0.04, bunny: 0.12 },
+    goal: { combo: 40 },
+    star2: 1300, star3: 1620,
+    intro: 'Forty hits without a single slip.' },
+  { name: 'Midnight Heist', cols: 4, rows: 4, time: 55, spawn: 0.55, up: 1.1, max: 4, sky: 'night',
+    weights: { thief: 0.5, mole: 0.3, bunny: 0.2 },
+    tunnel: 0.5, blackout: [6, 1.0], goal: { catch: 'thief', count: 22 },
+    star2: 1260, star3: 1580,
+    intro: 'Thieves tunnel in the dark.' },
+  { name: 'Scarecrow Sam', cols: 4, rows: 4, time: 60, spawn: 0.5, up: 1.1, max: 4, sky: 'winter',
+    weights: { mole: 0.55, golden: 0.2, helmet: 0.1, bomb: 0.15 },
+    goal: { rival: { name: 'Sam', react: 0.6, rest: 0.7, pace: 32 } },
+    star2: 3520, star3: 4450,
+    intro: 'The fastest mallet in the county.' },
+  { name: 'Last Heart', cols: 4, rows: 3, time: 60, spawn: 0.6, up: 1.0, max: 3, sky: 'night',
+    weights: { mole: 0.6, golden: 0.1, helmet: 0.15, bomb: 0.15 },
+    lives: 2, tunnel: 0.3, goal: { survive: true },
+    star2: 3210, star3: 4050,
+    intro: 'Two hearts, a hungry field and a minute to go.' },
+  { name: 'Emperor Mole', cols: 4, rows: 4, time: 75, spawn: 0.55, up: 1.0, max: 4, sky: 'night',
+    weights: { mole: 0.35, helmet: 0.2, thief: 0.2, bomb: 0.15, frost: 0.1 },
+    blackout: [7, 0.9], tunnel: 0.3, burst: 2, goal: { boss: 12 },
+    star2: 2970, star3: 3730,
+    intro: 'The last battle: the King, his guards, his thieves and the dark. Save the farm for good!' }
+];
+LEVELS.push.apply(LEVELS, MORE_LEVELS);
+
+// The level screen groups the levels into tiers: [name, last level number]
+const TIERS = [['Beginner', 6], ['Easy', 12], ['Normal', 18], ['Advanced', 25],
+  ['Expert', 31], ['Master', 37], ['Challenge', 44], ['Ultimate', 50]];
+
 // Keyboard: each hole has a key, laid out like the holes on screen.
 // 3 columns: Q W E / A S D / Z X C (and the number pad 7 8 9 / 4 5 6 / 1 2 3).
 // 4 columns: Q W E R / A S D F / Z X C V, plus 1 2 3 4 on top for 4 rows.
@@ -148,6 +367,16 @@ const state = {
   combo: 0,             // hits in a row
   bestCombo: 0,
   stats: { hits: 0, misses: 0, escaped: 0, decoys: 0, golden: 0 },
+  caught: {},           // good critters caught, by kind
+  lives: 0,             // levels with hearts
+  swings: 0,            // levels with a limited number of swings
+  bossHp: 0,            // Mole King's health
+  sinceKing: 0,         // spawns since the King last showed up
+  rivalScore: 0,        // the rival's points
+  rivalPatch: 0,        // points building up on the rival's own patch
+  rivalWait: 0,         // seconds until the rival can swing again
+  frost: 0,             // seconds of slow motion left
+  roundTime: 0,         // seconds played this round
 
   spawnTimer: 0,        // seconds until the next critter tries to pop up
   demoTimer: 0,         // the same, for the moles playing behind the menus
@@ -275,6 +504,20 @@ const MALLET_SWING_ART = [
   '............'
 ];
 
+// New critters: a hard hat or a crown on top of the mole, plus two charms
+const HELMET_ART = ['.....yyyy.....', '...yyyyyyyy...', '..yyyyyyyyyy..', 'yyyyyyyyyyyyyy'].concat(MOLE_ART.slice(4));
+const KING_ART = ['..y..y..y..y..', '..yy.yyyy.yy..', '..yyyyyyyyyy..', '.kyryyryyryyk.'].concat(MOLE_ART.slice(4));
+const CLOCK_ART = [
+  '.....kkkk.....', '......kk......', '....kkkkkk....', '...kwwwwwwk...', '..kwwwkwwwwk..',
+  '.kwwwwkwwwwwk.', '.kwwwwkwwwwwk.', '.kwwwwkkkkwwk.', '.kwwwwwwwwwwk.', '..kwwwwwwwwk..',
+  '...kwwwwwwk...', '....kkkkkk....', '...kk....kk...'
+];
+const FROST_ART = [
+  '......cc......', '..c...cc...c..', '...c..cc..c...', '....c.cc.c....', '.....cwwc.....',
+  '.ccccwwwwcccc.', '.ccccwwwwcccc.', '.....cwwc.....', '....c.cc.c....', '...c..cc..c...',
+  '..c...cc...c..', '......cc......', '..............'
+];
+
 const PALETTES = {
   mole:   { k: '#2a1a2e', b: '#8a5a3c', B: '#6b4229', l: '#d9a877', p: '#ff8fa3', w: '#ffffff', e: '#1a1020' },
   golden: { k: '#5a3a10', b: '#f2c14e', B: '#c98f1c', l: '#fff0b3', p: '#ff8fa3', w: '#ffffff', e: '#3a2208' },
@@ -308,6 +551,12 @@ const SPRITES = {
   goldenHit: makeSprite(MOLE_HIT_ART, PALETTES.golden),
   bunny: makeSprite(BUNNY_ART, PALETTES.bunny),
   bomb: makeSprite(BOMB_ART, PALETTES.bomb),
+  helmet: makeSprite(HELMET_ART, Object.assign({ y: '#ffd21f' }, PALETTES.mole)),
+  thief: makeSprite(MOLE_ART, Object.assign({}, PALETTES.mole, { b: '#565264', B: '#3b3848', l: '#d8d4e4', e: '#ff3355' })),
+  thiefHit: makeSprite(MOLE_HIT_ART, Object.assign({}, PALETTES.mole, { b: '#565264', B: '#3b3848', l: '#d8d4e4' })),
+  king: makeSprite(KING_ART, Object.assign({ y: '#ffe14d', r: '#e8434b' }, PALETTES.mole, { b: '#8e44ad', B: '#6c3483' })),
+  clock: makeSprite(CLOCK_ART, { k: '#2a1a2e', w: '#fff6e0' }),
+  frost: makeSprite(FROST_ART, { c: '#6fd3ff', w: '#ffffff' }),
   mallet: makeSprite(MALLET_ART, PALETTES.mallet),
   malletSwing: makeSprite(MALLET_SWING_ART, PALETTES.mallet)
 };
@@ -414,6 +663,24 @@ const SKIES = {
     grass: ['#5b8c47', '#4f7f3f', '#3a6431'], flowers: ['#e07aa0', '#e6c95a'],
     dirt: ['#94603b', '#6a4026', '#24130f'],
     stars: 10, fireflies: 4
+  },
+  dawn: {
+    bands: ['#2c3e70', '#5b5f97', '#a07fb0', '#e89bae', '#ffc3a0', '#ffe6b3'],
+    sun: '#fff6d5', hillsFar: '#8b6fa0', hillsNear: '#5d4a7a',
+    barn: '#b3414d', barnTrim: '#fdf0d5', window: '#4a2a3a',
+    fence: ['#a8774a', '#6b4526'],
+    grass: ['#8fc46a', '#7fb45c', '#5c9444'], flowers: ['#ffffff', '#ff9ec4'],
+    dirt: ['#b98255', '#8a5833', '#2e1b14'],
+    stars: 4, fireflies: 0
+  },
+  winter: {
+    bands: ['#1b2a4a', '#28406a', '#3a5a88', '#5a7fa8', '#8fb0cc', '#c4dbe8'],
+    moon: '#ffffff', hillsFar: '#8fa8c8', hillsNear: '#6d86aa',
+    barn: '#7a2f3e', barnTrim: '#e8f0f8', window: '#ffd36b',
+    fence: ['#7d6a66', '#4a3d3d'],
+    grass: ['#dfeaf2', '#d0dfeb', '#a9c0d4'], flowers: null,
+    dirt: ['#8d8496', '#645c70', '#1d1824'],
+    stars: 24, fireflies: 0
   },
   night: {
     bands: ['#070a1d', '#0b1230', '#111b45', '#182758', '#20336a', '#2a3f78'],
@@ -555,7 +822,8 @@ function random() {
 }
 
 // Builds the holes for a field of cols × rows, spread over the grass
-function makeHoles(cols, rows) {
+// `layout` (optional) is one string per row: 'X' is a hole, '.' is grass
+function makeHoles(cols, rows, layout) {
   const xs = cols === 3 ? [40, 80, 120] : [26, 62, 98, 134];
   const ys = rows === 3 ? [60, 82, 104] : [56, 73, 90, 107];
   const width = cols === 3 ? 26 : 22;
@@ -563,13 +831,17 @@ function makeHoles(cols, rows) {
   const holes = [];
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
+      if (layout && layout[row][col] !== 'X') continue;
       holes.push({
         col: col, row: row, x: xs[col], y: ys[row], w: width,
         key: keys[row * cols + col],
         state: 'hidden',   // 'hidden' | 'rising' | 'up' | 'sinking' | 'hit'
         kind: null,        // which critter is in the hole
         timer: 0,          // seconds left in the current state
-        upTime: 0
+        upTime: 0,
+        hp: 0,               // hits still needed
+        age: 0,              // seconds since it popped up
+        hop: false           // will tunnel to another hole
       });
     }
   }
@@ -580,7 +852,17 @@ function makeHoles(cols, rows) {
 function setupLevel(number) {
   state.level = number;
   const level = currentLevel();
-  state.holes = makeHoles(level.cols, level.rows);
+  state.holes = makeHoles(level.cols, level.rows, level.layout);
+  state.caught = {};
+  state.lives = level.lives || 0;
+  state.swings = level.swings || 0;
+  state.bossHp = level.goal && level.goal.boss || 0;
+  state.sinceKing = 0;
+  state.rivalScore = 0;
+  state.rivalPatch = 0;
+  state.rivalWait = 1;
+  state.frost = 0;
+  state.roundTime = 0;
   state.score = 0;
   state.timeLeft = level.time;
   state.combo = 0;
@@ -644,7 +926,15 @@ function trySpawn(kind) {
 
   const index = free[Math.floor(random() * free.length)];
   const hole = state.holes[index];
+  if (!kind && state.bossHp > 0) {
+    // The King comes up every few spawns, one at a time
+    const kingOut = state.holes.some(function (h) { return h.kind === 'king'; });
+    if (!kingOut && ++state.sinceKing >= 3) { kind = 'king'; state.sinceKing = 0; }
+  }
   hole.kind = kind || weightedPick(level.weights);
+  hole.hp = CRITTERS[hole.kind].hp || 1;
+  hole.age = 0;
+  hole.hop = state.phase === 'playing' && !!level.tunnel && hole.kind !== 'bomb' && random() < level.tunnel;
   hole.state = 'rising';
   hole.timer = RISE_TIME;
   const ramp = 1 - ROUND_RAMP * 0.5 * roundProgress();
@@ -665,6 +955,9 @@ function comboMultiplier(combo) {
 
 // A good critter got away: the combo is broken
 function critterEscaped(hole) {
+  if (CRITTERS[hole.kind].optional) return;
+  if (hole.kind === 'thief') state.score = Math.max(0, state.score - THIEF_PENALTY);
+  loseLife();
   state.stats.escaped++;
   state.combo = 0;
   addFloater('MISS', hole.x, hole.y - 14, '#c9c3d6');
@@ -676,6 +969,11 @@ function updateHoles(dt, scoring) {
   for (const hole of state.holes) {
     if (hole.state === 'hidden') continue;
     hole.timer -= dt;
+    hole.age += dt;
+    if (hole.hop && hole.state === 'up' && hole.timer <= hole.upTime / 2) {
+      tunnel(hole);
+      continue;
+    }
     // A while loop, so one long frame can pass through several states
     while (hole.timer <= 0 && hole.state !== 'hidden') {
       if (hole.state === 'rising') {
@@ -694,6 +992,96 @@ function updateHoles(dt, scoring) {
   }
 }
 
+// A tunnelling critter ducks under ground and comes up somewhere else
+function tunnel(hole) {
+  hole.hop = false;
+  const free = state.holes.filter(function (other) { return other.state === 'hidden'; });
+  if (!free.length) return;
+  const other = free[Math.floor(random() * free.length)];
+  Object.assign(other, { kind: hole.kind, hp: hole.hp, age: hole.age, upTime: hole.upTime, state: 'rising', timer: RISE_TIME });
+  addDust(hole.x, hole.y, currentSky.dirt[0], 8);
+  clearHole(hole);
+}
+
+function loseLife() {
+  if (state.lives > 0) state.lives--;
+}
+
+/* ---------- Goals ---------- */
+
+// How far the player is with the level's goal: { done, need, label }
+function goalProgress() {
+  const level = currentLevel();
+  const goal = level.goal;
+  if (!goal) return { done: state.score, need: level.target, label: 'Score ' + level.target };
+  if (goal.catch) {
+    return { done: state.caught[goal.catch] || 0, need: goal.count, label: 'Catch ' + goal.count + ' × ' + CRITTERS[goal.catch].label };
+  }
+  if (goal.combo) return { done: state.bestCombo, need: goal.combo, label: 'Reach a ' + goal.combo + ' hit combo' };
+  if (goal.boss) return { done: goal.boss - state.bossHp, need: goal.boss, label: 'Beat the Mole King (' + goal.boss + ' hits)' };
+  if (goal.rival) return { done: state.score, need: state.rivalScore + 1, label: 'Outscore ' + goal.rival.name };
+  return { done: Math.floor(state.roundTime), need: level.time, label: 'Survive' };
+}
+
+function outOfLives() {
+  return currentLevel().lives > 0 && state.lives <= 0;
+}
+
+// Has the level been cleared? (Asked when the round is over.)
+function levelCleared() {
+  const goal = currentLevel().goal;
+  if (outOfLives()) return false;
+  if (goal && goal.survive) return state.timeLeft <= 0;
+  const progress = goalProgress();
+  return progress.done >= progress.need;
+}
+
+// Stars for this round: clearing gives one, star2 / star3 scores give more
+function roundStars(level, score, cleared) {
+  if (!cleared) return 0;
+  return score >= level.star3 ? 3 : score >= level.star2 ? 2 : 1;
+}
+
+// Ends the round early: hearts or swings gone, or a goal completed
+function checkRoundOver() {
+  if (state.phase !== 'playing') return;
+  const goal = currentLevel().goal;
+  const won = goal && (goal.catch || goal.combo || goal.boss) && goalProgress().done >= goalProgress().need;
+  if (won) {
+    const bonus = Math.floor(Math.max(0, state.timeLeft)) * EARLY_BONUS;
+    state.score += bonus;
+    if (bonus) addFloater('TIME +' + bonus, VIEW_W / 2, 60, '#ffe14d');
+  }
+  if (won || outOfLives() || (currentLevel().swings && state.swings <= 0)) {
+    const timeLeft = state.timeLeft;
+    endRound();
+    state.timeLeft = timeLeft;
+  }
+}
+
+// The rival whacks critters that have been up too long for your liking
+function updateRival(dt) {
+  const rival = currentLevel().goal && currentLevel().goal.rival;
+  if (!rival) return;
+  // They also work a patch of their own: `pace` points per second
+  state.rivalPatch += rival.pace * dt;
+  while (state.rivalPatch >= 10) {
+    state.rivalPatch -= 10;
+    state.rivalScore += 10;
+  }
+  state.rivalWait -= dt;
+  if (state.rivalWait > 0) return;
+  const hole = state.holes.find(function (h) {
+    return isHittable(h) && CRITTERS[h.kind].good && !CRITTERS[h.kind].optional && h.age >= rival.react;
+  });
+  if (!hole) return;
+  state.rivalScore += CRITTERS[hole.kind].points;
+  state.rivalWait = rival.rest;
+  addFloater('THEIRS', hole.x, hole.y - 16, '#ff6b6b');
+  hole.state = 'hit';
+  hole.timer = HIT_TIME;
+}
+
 // The player swings at a hole. Returns what happened:
 // 'hit' | 'golden' | 'bunny' | 'bomb' | 'miss' | 'ignored'
 function whack(index) {
@@ -702,7 +1090,13 @@ function whack(index) {
   if (!hole) return 'ignored';
   state.cursor = index;
   swingMallet(hole.x, hole.y - 6);
+  if (state.swings > 0) state.swings--;
+  const result = strike(hole);
+  checkRoundOver();
+  return result;
+}
 
+function strike(hole) {
   if (!isHittable(hole)) {
     // Swinging at an empty hole: a miss breaks the combo
     state.stats.misses++;
@@ -713,6 +1107,14 @@ function whack(index) {
   }
 
   const kind = hole.kind;
+  if (hole.hp > 1) {            // a helmet takes the first blow
+    hole.hp--;
+    hole.state = 'up';
+    hole.timer = Math.max(hole.timer, 0.7);
+    addDust(hole.x, hole.y - 10, '#c9cdd1', 6);
+    playSound('bonk');
+    return 'crack';
+  }
   hole.state = 'hit';
   hole.timer = HIT_TIME;
 
@@ -720,6 +1122,10 @@ function whack(index) {
     state.combo++;
     state.bestCombo = Math.max(state.bestCombo, state.combo);
     state.stats.hits++;
+    state.caught[kind] = (state.caught[kind] || 0) + 1;
+    if (kind === 'clock') state.timeLeft += CLOCK_BONUS;
+    if (kind === 'frost') state.frost = FROST_TIME;
+    if (kind === 'king' && state.bossHp > 0) state.bossHp--;
     const multiplier = comboMultiplier(state.combo);
     const points = CRITTERS[kind].points * multiplier;
     state.score += points;
@@ -743,6 +1149,7 @@ function whack(index) {
   // A decoy! Penalties, and the combo is gone
   state.stats.decoys++;
   state.combo = 0;
+  loseLife();
   if (kind === 'bunny') {
     state.score = Math.max(0, state.score - BUNNY_PENALTY);
     addFloater('-' + BUNNY_PENALTY, hole.x, hole.y - 16, '#ff8fb1');
@@ -776,6 +1183,7 @@ function endRound() {
    5. LEVELS AND PROGRESS
    ========================================================= */
 
+// Stars for a score on a score-goal level
 function starsForScore(level, score) {
   if (score >= level.star3) return 3;
   if (score >= level.star2) return 2;
@@ -804,9 +1212,9 @@ function isUnlocked(number) {
 }
 
 // Stores the result of a finished round; returns a summary for the results screen
-function recordResult(number, score) {
+function recordResult(number, score, cleared) {
   const level = LEVELS[number - 1];
-  const stars = starsForScore(level, score);
+  const stars = cleared === undefined ? starsForScore(level, score) : roundStars(level, score, cleared);
   const previous = state.progress.levels[number] || { stars: 0, best: 0 };
   const newBest = score > previous.best;
   state.progress.levels[number] = {
@@ -862,6 +1270,8 @@ function loadProgress() {
       }
     }
     if (typeof saved.soundOn === 'boolean') state.soundOn = saved.soundOn;
+    // A save made with fewer levels: if its last level is done, open the next one
+    if (state.progress.unlocked < LEVELS.length && levelStars(state.progress.unlocked) > 0) state.progress.unlocked++;
   } catch (error) { /* broken save: start fresh */ }
 }
 
@@ -887,13 +1297,20 @@ function update(dt) {
     }
   } else if (state.phase === 'playing') {
     state.timeLeft -= dt;
+    state.roundTime += dt;
     state.spawnTimer -= dt;
     if (state.spawnTimer <= 0) {
+      for (let i = 1; i < (currentLevel().burst || 1); i++) trySpawn();
       trySpawn();
       state.spawnTimer += nextSpawnDelay();
       if (state.spawnTimer <= 0) state.spawnTimer = nextSpawnDelay();
     }
-    updateHoles(dt, true);
+    // Frost slows the critters (not the clock)
+    updateHoles(state.frost > 0 ? dt * 0.5 : dt, true);
+    state.frost = Math.max(0, state.frost - dt);
+    updateRival(dt);
+    checkRoundOver();
+    if (state.phase !== 'playing') return;
     // Hurry up: tick once per second during the last seconds
     const whole = Math.ceil(state.timeLeft);
     if (whole <= HURRY_SECONDS && whole > 0 && whole !== state.lastTick) {
@@ -1068,8 +1485,9 @@ function spriteFor(hole) {
   const hit = hole.state === 'hit';
   if (hole.kind === 'mole') return hit ? SPRITES.moleHit : SPRITES.mole;
   if (hole.kind === 'golden') return hit ? SPRITES.goldenHit : SPRITES.golden;
-  if (hole.kind === 'bunny') return SPRITES.bunny;
-  return SPRITES.bomb;
+  if (hole.kind === 'helmet') return hit ? SPRITES.moleHit : hole.hp > 1 ? SPRITES.helmet : SPRITES.mole;
+  if (hole.kind === 'thief') return hit ? SPRITES.thiefHit : SPRITES.thief;
+  return SPRITES[hole.kind];
 }
 
 function drawHole(c, hole, index) {
@@ -1127,7 +1545,7 @@ function drawHole(c, hole, index) {
 
 function drawCritterExtras(c, hole, top) {
   // Stars spinning round a bonked mole
-  if (hole.state === 'hit' && (hole.kind === 'mole' || hole.kind === 'golden')) {
+  if (hole.state === 'hit' && ['mole', 'golden', 'helmet', 'thief', 'king'].indexOf(hole.kind) !== -1) {
     for (let i = 0; i < 3; i++) {
       const angle = state.time * 9 + i * 2.1;
       c.fillStyle = '#ffe14d';
@@ -1229,10 +1647,34 @@ function drawMallet(c) {
   }
 }
 
+// Blackout levels: the lamp goes out for a moment every few seconds
+function isDark() {
+  const blackout = currentLevel().blackout;
+  return !!blackout && isGameplayPhase() && state.roundTime > 1 && state.roundTime % blackout[0] < blackout[1];
+}
+
+function drawDarkness(c) {
+  if (isDark()) {
+    c.fillStyle = 'rgba(5, 4, 14, 0.9)';
+    c.fillRect(0, 0, VIEW_W, VIEW_H);
+    // Eyes still glint in the dark
+    for (const hole of state.holes) {
+      if (!isHittable(hole)) continue;
+      c.fillStyle = CRITTERS[hole.kind].good ? '#ffffff' : '#ff6b6b';
+      c.fillRect(hole.x - 3, hole.y - 7, 1, 1);
+      c.fillRect(hole.x + 2, hole.y - 7, 1, 1);
+    }
+  }
+  if (state.frost > 0) {
+    c.fillStyle = 'rgba(150, 210, 255, 0.18)';
+    c.fillRect(0, 0, VIEW_W, VIEW_H);
+  }
+}
+
 function drawBanner(c) {
   let text = '';
   if (state.phase === 'countdown') text = state.countdown > 0.55 ? 'READY' : 'GO!';
-  else if (state.phase === 'timeup') text = 'TIME!';
+  else if (state.phase === 'timeup') text = state.timeLeft > 0 ? (outOfLives() ? 'OUCH!' : 'DONE!') : 'TIME!';
   if (text) drawText(c, text, VIEW_W / 2, 46, '#ffe14d', 3, 'center', '#2a1a2e');
 }
 
@@ -1250,6 +1692,7 @@ function draw() {
 
   // Holes from the back row to the front row, so nearer critters overlap
   state.holes.forEach(function (hole, i) { drawHole(c, hole, i); });
+  drawDarkness(c);
   drawEffects(c);
   drawMallet(c);
   drawBanner(c);
@@ -1357,15 +1800,26 @@ function isInteractiveElement(element) {
 // Which hole belongs to a key in the current level? (-1 if none)
 function holeIndexForKey(key) {
   if (key.length !== 1) return -1;
-  const level = currentLevel();
-  if (level.cols === 3) {
-    const letter = KEYS_3x3.indexOf(key);
-    return letter !== -1 ? letter : NUMPAD_3x3.indexOf(key);
-  }
-  return (level.rows === 4 ? KEYS_4x4 : KEYS_4x3).indexOf(key);
+  if (currentLevel().cols === 3 && NUMPAD_3x3.indexOf(key) !== -1) key = KEYS_3x3[NUMPAD_3x3.indexOf(key)];
+  return state.holes.findIndex(function (hole) { return hole.key === key; });
 }
 
 const ARROWS = { arrowup: [0, -1], arrowdown: [0, 1], arrowleft: [-1, 0], arrowright: [1, 0] };
+
+// The closest hole in an arrow key's direction (or the same one at the edge)
+function holeTowards(from, dx, dy) {
+  const start = state.holes[from];
+  let best = from;
+  let bestCost = Infinity;
+  state.holes.forEach(function (hole, i) {
+    const ahead = (hole.col - start.col) * dx + (hole.row - start.row) * dy;
+    const aside = Math.abs((hole.col - start.col) * dy) + Math.abs((hole.row - start.row) * dx);
+    if (ahead <= 0) return;
+    const cost = ahead + aside * 2;
+    if (cost < bestCost) { bestCost = cost; best = i; }
+  });
+  return best;
+}
 
 function keyboardWhack(index) {
   state.mallet.followsMouse = false;
@@ -1399,10 +1853,7 @@ document.addEventListener('keydown', function (event) {
 
   if (inRound && ARROWS[key]) {
     event.preventDefault();
-    const level = currentLevel();
-    const col = Math.max(0, Math.min(level.cols - 1, state.holes[state.cursor].col + ARROWS[key][0]));
-    const row = Math.max(0, Math.min(level.rows - 1, state.holes[state.cursor].row + ARROWS[key][1]));
-    state.cursor = row * level.cols + col;
+    state.cursor = holeTowards(state.cursor, ARROWS[key][0], ARROWS[key][1]);
     state.showKeys = true;
     return;
   }
@@ -1462,7 +1913,7 @@ function starsHtml(count) {
 // Sprite pictures for the help and level intros
 const spriteImages = {};
 function makeSpriteImages() {
-  ['mole', 'golden', 'bunny', 'bomb'].forEach(function (kind) {
+  Object.keys(CRITTERS).forEach(function (kind) {
     try { spriteImages[kind] = SPRITES[kind].toDataURL(); } catch (error) { spriteImages[kind] = ''; }
   });
 }
@@ -1496,7 +1947,8 @@ function updateHud(force) {
   const level = currentLevel();
   setText('hud-level', String(state.level));
   setText('hud-score', String(state.score));
-  setText('hud-target', String(level.target));
+  setText('hud-target', level.goal ? '★' : String(level.target));
+  updateGoalLine(level);
   setText('hud-time', String(Math.ceil(Math.max(0, state.timeLeft))));
   setText('hud-combo', '×' + comboMultiplier(state.combo));
   const hurry = state.phase === 'playing' && state.timeLeft <= HURRY_SECONDS;
@@ -1504,7 +1956,8 @@ function updateHud(force) {
     hudCache.hurry = hurry;
     document.getElementById('time-box').classList.toggle('hurry', hurry);
   }
-  const percent = Math.min(100, Math.round(state.score / level.target * 100));
+  const progress = goalProgress();
+  const percent = Math.min(100, Math.round(progress.done / progress.need * 100));
   if (hudCache.percent !== percent) {
     hudCache.percent = percent;
     document.getElementById('target-fill').style.width = percent + '%';
@@ -1523,6 +1976,45 @@ function updateHud(force) {
   }
 }
 
+// The line under the status bar: goal progress, hearts, swings, rival
+function updateGoalLine(level) {
+  const parts = [];
+  const goal = level.goal;
+  if (goal) {
+    if (goal.rival) parts.push(goal.rival.name + ' ' + state.rivalScore);
+    else if (goal.boss) parts.push('King ' + state.bossHp + ' hits left');
+    else if (goal.survive) parts.push('Survive!');
+    else parts.push((goal.catch ? CRITTERS[goal.catch].label : 'Best combo') + ' ' + Math.min(goalProgress().done, goalProgress().need) + ' / ' + goalProgress().need);
+  }
+  if (level.lives) parts.push('♥'.repeat(Math.max(0, state.lives)) || 'No hearts');
+  if (level.swings) parts.push('Swings ' + state.swings);
+  setText('hud-goal', parts.join(' · '));
+  document.getElementById('hud-goal').hidden = parts.length === 0;
+}
+
+// The level's special rules as short sentences (for the intro screen)
+function ruleTexts(level) {
+  const texts = [];
+  if (level.lives) texts.push(level.lives + ' hearts: escapes and wrong hits cost one');
+  if (level.swings) texts.push('Only ' + level.swings + ' swings');
+  if (level.tunnel) texts.push('Critters tunnel to other holes');
+  if (level.blackout) texts.push('The lamp flickers out');
+  if (level.burst) texts.push('Critters come in groups');
+  return texts;
+}
+
+function goalText(level) {
+  const holes = level.layout ? level.layout.join('').split('X').length - 1 : 0;
+  const field = holes ? holes + ' holes' : level.cols + ' × ' + level.rows + ' holes';
+  if (!level.goal) return 'Score ' + level.target + ' in ' + level.time + ' seconds · ' + field;
+  const goal = level.goal;
+  const what = goal.catch ? 'Catch ' + goal.count + ' × ' + CRITTERS[goal.catch].label
+    : goal.combo ? 'Reach a ' + goal.combo + ' hit combo'
+      : goal.boss ? 'Beat the Mole King: ' + goal.boss + ' hits'
+        : goal.rival ? 'Outscore ' + goal.rival.name : 'Survive';
+  return what + (goal.survive || goal.rival ? ' for ' : ' in ') + level.time + ' seconds · ' + field;
+}
+
 // --- Screens ---
 function openMenu() {
   state.phase = 'menu';
@@ -1536,10 +2028,13 @@ function openMenu() {
 function renderLevelGrid() {
   levelGrid.innerHTML = LEVELS.map(function (level, i) {
     const number = i + 1;
+    const tier = TIERS.findIndex(function (t) { return number <= t[1]; });
+    const first = number === 1 || number === TIERS[tier - 1 < 0 ? 0 : tier - 1][1] + 1;
+    const heading = first ? '<h3 class="tier-title">' + TIERS[tier][0] + '</h3>' : '';
     const locked = !isUnlocked(number);
     const stars = levelStars(number);
     const label = 'Level ' + number + ', ' + level.name + (locked ? ', locked' : ', ' + stars + ' of 3 stars');
-    return '<button type="button" class="level-btn' + (locked ? ' locked' : '') + (number === state.level ? ' current' : '') +
+    return heading + '<button type="button" class="level-btn' + (locked ? ' locked' : '') + (number === state.level ? ' current' : '') +
       '" data-level="' + number + '"' + (locked ? ' disabled' : '') + ' aria-label="' + label + '">' +
       '<span class="level-num">' + (locked ? pixelSvg(LOCK_SHAPE, 'px-lock') : number) + '</span>' +
       '<span class="level-name">' + level.name + '</span>' +
@@ -1568,13 +2063,16 @@ function openIntro(number) {
   hideAllOverlays();
   document.getElementById('intro-num').textContent = 'Level ' + number + ' of ' + LEVELS.length;
   document.getElementById('intro-name').textContent = level.name;
-  document.getElementById('intro-goal').textContent =
-    'Score ' + level.target + ' in ' + level.time + ' seconds · ' + level.cols + ' × ' + level.rows + ' holes';
+  document.getElementById('intro-goal').textContent = goalText(level);
   document.getElementById('intro-text').textContent = level.intro;
+  const rules = document.getElementById('intro-rules');
+  rules.textContent = ruleTexts(level).join(' · ');
+  rules.hidden = !rules.textContent;
   const kinds = Object.keys(level.weights).filter(function (kind) { return level.weights[kind] > 0; });
+  if (level.goal && level.goal.boss) kinds.push('king');
   document.getElementById('intro-legend').innerHTML = legendHtml(kinds, level.isNew);
   document.getElementById('intro-stars').innerHTML =
-    '<span>' + starsHtml(1) + ' ' + level.target + '</span>' +
+    '<span>' + starsHtml(1) + ' ' + (level.goal ? 'clear' : level.target) + '</span>' +
     '<span>' + starsHtml(2) + ' ' + level.star2 + '</span>' +
     '<span>' + starsHtml(3) + ' ' + level.star3 + '</span>';
   introOverlay.hidden = false;
@@ -1601,7 +2099,7 @@ function restartLevel() {
 }
 
 function finishRound() {
-  const result = recordResult(state.level, state.score);
+  const result = recordResult(state.level, state.score, currentLevel().goal || currentLevel().lives ? levelCleared() : undefined);
   state.lastResult = result;
   state.phase = 'results';
   showResults(result);
@@ -1613,17 +2111,17 @@ function showResults(result) {
   const finalLevel = result.level === LEVELS.length;
   document.getElementById('result-title').textContent = result.cleared
     ? (finalLevel ? 'Farm Saved!' : 'Field Cleared!')
-    : "Time's Up!";
+    : outOfLives() ? 'Out of Hearts!' : "Time's Up!";
   document.getElementById('result-stars').innerHTML = starsHtml(result.stars);
   document.getElementById('result-stars').setAttribute('aria-label', result.stars + ' of 3 stars');
-  document.getElementById('result-score').textContent = 'Score ' + result.score + ' / ' + level.target;
+  document.getElementById('result-score').textContent = 'Score ' + result.score + (level.goal ? '' : ' / ' + level.target);
   document.getElementById('result-detail').textContent =
     'Hits ' + state.stats.hits + ' · Best combo ' + state.bestCombo +
     ' · Missed ' + (state.stats.misses + state.stats.escaped) + ' · Oops ' + state.stats.decoys;
   document.getElementById('result-note').textContent = result.cleared
     ? (finalLevel ? 'You cleared every level. Go back for three stars everywhere!'
       : result.unlockedNext ? 'Level ' + (result.level + 1) + ' unlocked!' : '')
-    : 'You needed ' + (level.target - result.score) + ' more points. Try again!';
+    : failureText(level, result);
   document.getElementById('new-best').hidden = !result.newBest;
 
   const nextButton = document.getElementById('next-btn');
@@ -1635,6 +2133,14 @@ function showResults(result) {
   (canGoOn ? nextButton : retryButton).focus({ preventScroll: true });
   playSound(result.cleared ? 'clear' : 'fail');
   if (result.stars) playSound('stars', result.stars);
+}
+
+function failureText(level, result) {
+  if (outOfLives()) return 'All your hearts are gone. Try again!';
+  if (!level.goal) return 'You needed ' + (level.target - result.score) + ' more points. Try again!';
+  if (level.goal.rival) return level.goal.rival.name + ' scored ' + state.rivalScore + '. Be quicker!';
+  const progress = goalProgress();
+  return progress.label + ': ' + progress.done + ' of ' + progress.need + '. Try again!';
 }
 
 function togglePause() {
@@ -1728,7 +2234,7 @@ function init() {
   soundButton.textContent = 'Sound: ' + (state.soundOn ? 'On' : 'Off');
   soundButton.setAttribute('aria-pressed', String(state.soundOn));
   makeSpriteImages();
-  document.getElementById('help-legend').innerHTML = legendHtml(['mole', 'golden', 'bunny', 'bomb']);
+  document.getElementById('help-legend').innerHTML = legendHtml(Object.keys(CRITTERS));
   drawTitleArt();
   fitCanvas();
   openMenu();

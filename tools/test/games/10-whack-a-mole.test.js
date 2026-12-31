@@ -2,6 +2,18 @@
 // driven by calling update(dt) by hand, so no test waits real seconds.
 (async function () {
   const realRandom = random;
+  const FIRST_TEN = JSON.stringify([
+    ['First Dig', 3, 3, 40, 1, 1.4, 1, 'sunset', { mole: 1 }, 180, 330, 480],
+    ['Gold Rush', 3, 3, 40, 0.95, 1.3, 1, 'sunset', { mole: 0.82, golden: 0.18 }, 220, 400, 580],
+    ['Bunny Trouble', 3, 3, 45, 0.9, 1.2, 2, 'sunset', { mole: 0.68, golden: 0.12, bunny: 0.2 }, 260, 480, 720],
+    ['Dusk Patrol', 3, 3, 45, 0.8, 1.05, 2, 'dusk', { mole: 0.65, golden: 0.12, bunny: 0.23 }, 280, 520, 780],
+    ['Wide Field', 4, 3, 45, 0.78, 1.05, 2, 'dusk', { mole: 0.65, golden: 0.12, bunny: 0.23 }, 280, 520, 780],
+    ['Short Fuse', 4, 3, 50, 0.72, 1, 2, 'dusk', { mole: 0.6, golden: 0.1, bunny: 0.15, bomb: 0.15 }, 300, 560, 860],
+    ['Night Shift', 4, 3, 50, 0.66, 0.92, 3, 'night', { mole: 0.6, golden: 0.1, bunny: 0.15, bomb: 0.15 }, 320, 600, 920],
+    ['Full Field', 4, 4, 55, 0.62, 0.9, 3, 'night', { mole: 0.6, golden: 0.1, bunny: 0.15, bomb: 0.15 }, 340, 640, 980],
+    ['Firefly Frenzy', 4, 4, 55, 0.54, 0.8, 3, 'night', { mole: 0.55, golden: 0.12, bunny: 0.17, bomb: 0.16 }, 340, 660, 1020],
+    ['Moonlight Mayhem', 4, 4, 60, 0.48, 0.72, 4, 'night', { mole: 0.52, golden: 0.12, bunny: 0.18, bomb: 0.18 }, 360, 720, 1120]
+  ]);
   // Puts a level straight into the 'playing' phase with an empty field
   function startPlaying(n) {
     state.progress.unlocked = Math.max(state.progress.unlocked, n);
@@ -24,12 +36,16 @@
     ok(frameId === 0, 'the loop can be stopped for testing');
 
     // --- Level data ---
-    ok(LEVELS.length === 10, '10 levels');
-    ok(LEVELS.every(l => l.target < l.star2 && l.star2 < l.star3), 'every level: target < 2-star < 3-star score');
+    ok(LEVELS.length === 50, '50 levels');
+    ok(JSON.stringify(LEVELS.slice(0, 10).map(l => [l.name, l.cols, l.rows, l.time, l.spawn, l.up, l.max, l.sky, l.weights, l.target, l.star2, l.star3])).length === FIRST_TEN.length &&
+      JSON.stringify(LEVELS.slice(0, 10).map(l => [l.name, l.cols, l.rows, l.time, l.spawn, l.up, l.max, l.sky, l.weights, l.target, l.star2, l.star3])) === FIRST_TEN, 'levels 1–10 are unchanged');
+    const shapes = LEVELS.slice(10).map(l => JSON.stringify([l.layout || [l.cols, l.rows], l.weights, l.goal, l.lives, l.swings, l.tunnel, l.blackout, l.burst, l.time]));
+    ok(new Set(shapes).size === 40 && new Set(LEVELS.map(l => l.name)).size === 50, 'levels 11–50 each differ in goal, field or rules');
+    ok(LEVELS.every(l => l.star2 < l.star3 && (l.goal ? l.target === undefined : l.target < l.star2)), 'every level: star thresholds in order');
     ok(LEVELS.every(l => l.max <= l.cols * l.rows && Object.keys(l.weights).every(k => CRITTERS[k])), 'max critters fit the holes, weights only use real critters');
-    ok(LEVELS.every((l, i) => i === 0 || l.spawn <= LEVELS[i - 1].spawn && l.up <= LEVELS[i - 1].up), 'difficulty curve: spawns and visible time never get slower');
+    ok(LEVELS.slice(0, 10).every((l, i) => i === 0 || l.spawn <= LEVELS[i - 1].spawn && l.up <= LEVELS[i - 1].up), 'difficulty curve: spawns and visible time never get slower');
     let keysOk = true;
-    LEVELS.forEach((l, i) => { setupLevel(i + 1); const keys = state.holes.map(h => h.key); if (new Set(keys).size !== l.cols * l.rows || keys.some(k => !k)) keysOk = false; });
+    LEVELS.forEach((l, i) => { setupLevel(i + 1); const keys = state.holes.map(h => h.key); if (new Set(keys).size !== (l.layout ? l.layout.join('').replace(/\./g, '').length : l.cols * l.rows) || keys.some(k => !k)) keysOk = false; });
     ok(keysOk, 'every hole of every level has its own key');
     ok([MOLE_ART, MOLE_HIT_ART, BUNNY_ART, BOMB_ART].every(a => a.length === SPRITE_H && a.every(r => r.length === SPRITE_W)), 'critter sprites are all 14 × 13 pixels');
 
@@ -42,7 +58,7 @@
     // --- Level select and locks ---
     openLevels();
     const buttons = levelGrid.querySelectorAll('.level-btn');
-    ok(state.phase === 'levels' && buttons.length === 10 && !buttons[0].disabled && buttons[1].disabled, 'level select: level 1 open, level 2 locked');
+    ok(state.phase === 'levels' && buttons.length === 50 && !buttons[0].disabled && buttons[1].disabled, 'level select: level 1 open, level 2 locked');
     ok(openIntro(2) === false && state.phase === 'levels', 'a locked level cannot be opened');
     pressKey('Escape'); ok(state.phase === 'menu', 'Esc on levels goes back to the menu');
 
@@ -188,13 +204,91 @@
     ok(state.progress.unlocked === 1 && totalStars() === 0, 'a broken save starts fresh without errors');
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 99, unlocked: 10, levels: {} })); loadProgress();
     ok(state.progress.unlocked === 1, 'a save from an unknown version is ignored');
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, unlocked: 50, levels: { 1: { stars: 9, best: -5 } } })); loadProgress();
-    ok(state.progress.unlocked === 10 && levelStars(1) === 3 && levelBest(1) === 0, 'bad numbers in a save are clamped');
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, unlocked: 99, levels: { 1: { stars: 9, best: -5 } } })); loadProgress();
+    ok(state.progress.unlocked === 50 && levelStars(1) === 3 && levelBest(1) === 0, 'bad numbers in a save are clamped');
 
     // --- Sound toggle ---
     const s = state.soundOn; pressKey('m');
     ok(state.soundOn === !s && soundButton.textContent.includes(state.soundOn ? 'On' : 'Off') && JSON.parse(localStorage.getItem(STORAGE_KEY)).soundOn === state.soundOn, 'M toggles the sound and saves it');
     pressKey('m');
+
+    // --- A save from the 10-level version ---
+    const old = {};
+    for (let i = 1; i <= 10; i++) old[i] = { stars: 2, best: 500 + i };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, unlocked: 10, levels: old, soundOn: false }));
+    loadProgress();
+    ok(state.progress.unlocked === 11 && levelBest(10) === 510 && totalStars() === 20, 'a finished 10-level save keeps its records and opens level 11');
+    openLevels();
+    ok(Array.from(levelGrid.querySelectorAll('.tier-title')).map(h => h.textContent).join() === 'Beginner,Easy,Normal,Advanced,Expert,Master,Challenge,Ultimate', 'the level screen shows the 8 tiers');
+    ok(levelsOverlay.scrollWidth <= levelsOverlay.clientWidth + 1 && levelGrid.scrollWidth <= levelGrid.clientWidth + 1 &&
+      Array.from(levelGrid.querySelectorAll('.level-btn')).every(b => b.offsetWidth >= 44 && b.offsetHeight >= 44), '50 tiles fit without sideways scrolling and are at least 44px');
+
+    // --- New mechanics ---
+    state.progress.unlocked = 50;
+    startPlaying(12);
+    popAt(1, 'helmet').hp = 2;
+    ok(whack(1) === 'crack' && state.holes[1].state === 'up' && state.score === 0 && whack(1) === 'hit' && state.caught.helmet === 1, 'a helmet mole needs two hits');
+    startPlaying(14);
+    popAt(0, 'bunny'); whack(0); popAt(1, 'bunny'); whack(1); popAt(2, 'bunny'); whack(2);
+    ok(state.lives === 0 && state.phase === 'timeup', 'losing three hearts ends the round');
+    update(END_DELAY + 0.01);
+    ok(!state.lastResult.cleared && document.getElementById('result-title').textContent === 'Out of Hearts!', 'and the level is not cleared');
+    startPlaying(18);
+    for (let i = 0; i < 40; i++) whack(0);
+    ok(state.swings === 0 && state.phase === 'timeup', 'running out of swings ends the round');
+    startPlaying(19); state.score = 100; popAt(0, 'thief').timer = 0.01; state.holes[0].state = 'sinking'; update(0.05);
+    ok(state.score === 100 - THIEF_PENALTY, 'an escaped thief takes points');
+    startPlaying(15); popAt(0, 'clock'); const tc = state.timeLeft; whack(0);
+    ok(state.timeLeft === tc + CLOCK_BONUS, 'a clock adds time');
+    startPlaying(21); popAt(0, 'frost'); whack(0);
+    ok(state.frost === FROST_TIME, 'a frost charm slows the critters');
+    startPlaying(20); random = () => 0; trySpawn('mole');
+    const first = state.holes.findIndex(h => h.kind); const hop = state.holes[first];
+    hop.hop = true; hop.state = 'up'; hop.timer = 0.1; update(0.01);
+    ok(state.holes[first].state === 'hidden' && state.holes.some((h, i) => i !== first && h.kind === 'mole'), 'a tunnelling mole comes up in another hole');
+    random = realRandom;
+    startPlaying(16); popAt(0, 'mole').age = 5; state.rivalWait = 0; update(0.01);
+    ok(state.rivalScore === 10 && state.holes[0].state === 'hit' && document.getElementById('hud-goal').textContent !== undefined, 'the rival takes a mole you left too long');
+    startPlaying(13);
+    ok(state.holes.length === 8 && holeTowards(3, 1, 0) === 4 && (keyDown('s'), true) && !state.holes.some(h => h.key === 's'), 'a ring field has 8 holes and arrows jump the gap');
+
+    // --- Robot player: every level with seeded randomness ---
+    state.soundOn = false;
+    // One swing at a time, a reaction delay and a pause between swings; never hits decoys
+    const robot = (n, react, gap) => {
+      let seed = 4321 + n;
+      random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+      state.progress.unlocked = 50;
+      openIntro(n); beginLevel(); update(COUNTDOWN_TIME + 0.01);
+      const goal = currentLevel().goal;
+      let wait = 0;
+      for (let frame = 0; frame < 9000 && state.phase === 'playing'; frame++) {
+        update(1 / 60); wait -= 1 / 60;
+        if (wait > 0 || state.phase !== 'playing') continue;
+        let best = -1, age = react;
+        state.holes.forEach((h, i) => {
+          if (!isHittable(h) || !CRITTERS[h.kind].good || h.age < age) return;
+          if (currentLevel().swings && goal && goal.catch && h.kind !== goal.catch) return;
+          age = h.age; best = i;
+        });
+        if (best >= 0) { whack(best); wait = gap; }
+      }
+      update(END_DELAY + 0.01);
+      return state.lastResult;
+    };
+    const lost = [], noThree = [];
+    for (let n = 1; n <= 50; n++) {
+      const res = robot(n, 0.45, 0.3);
+      if (!res || state.phase !== 'results' || !res.cleared || res.stars < 1) lost.push(n);
+      const quick = robot(n, 0.35, 0.25);
+      if (n > 10 && quick.stars < 3) noThree.push(n + ':' + quick.score);
+      draw();
+    }
+    ok(lost.length === 0, 'a robot with human-like reactions clears all 50 levels' + (lost.length ? ' (failed: ' + lost.join() + ')' : ''));
+    ok(noThree.length === 0, '3 stars are reachable on levels 11–50' + (noThree.length ? ' (not: ' + noThree.join() + ')' : ''));
+    ok(totalStars() >= 100 && Object.keys(JSON.parse(localStorage.getItem(STORAGE_KEY)).levels).length === 50, 'all 50 results are saved');
+    random = realRandom;
+    state.soundOn = true;
 
     openMenu();
     ok(state.phase === 'menu' && document.getElementById('menu-stars').textContent === String(totalStars()), 'the menu shows the total stars');

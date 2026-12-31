@@ -118,6 +118,99 @@
     ok((state.rows === 16 && state.cols === 30) || (state.rows === 30 && state.cols === 16), 'expert is 30×16 (or 16×30 on portrait)');
     pressKey('r'); ok(state.phase === 'ready' && state.difficulty === 'expert', 'R = new game, same difficulty');
     pressKey('m'); ok(!state.soundOn, 'M mutes'); pressKey('m');
+
+    // --- 50 levels ---
+    localStorage.removeItem(LEVEL_KEY); state.levels = {}; state.unlocked = 1;
+    const classicSave = localStorage.getItem(STORAGE_KEY);
+    ok(LEVELS.length === 50 && TIERS.length === 8, '50 levels in 8 tiers');
+    ok(new Set(LEVELS.map(l => [l.rows, l.cols, l.n, l.shape, l.goal, !!l.time, !!l.digs, !!l.lives, !!l.noFlag, !!l.fog].join())).size === 50 &&
+      new Set(LEVELS.map(l => l.name)).size === 50, 'no two levels share size and rules');
+    openLevels();
+    const tiles = () => document.querySelectorAll('.level-tile');
+    ok(tiles().length === 50 && document.querySelectorAll('#level-grid h3').length === 8 && document.querySelectorAll('.level-tile.locked').length === 49, 'level screen: 50 tiles, 8 tier headings, 49 locked');
+    const box = document.getElementById('levels');
+    ok(box.scrollWidth <= box.clientWidth && tiles()[0].offsetWidth >= 44 && tiles()[0].offsetHeight >= 44, 'no sideways scroll, big tiles');
+    ok(startLevel(2) === false, 'locked level cannot start');
+
+    // Independent robot: it looks only at what a player can see (open numbers,
+    // pearls, the mine total) and tries every mine layout for small groups.
+    function think(mines) {
+      const unknown = i => !state.cells[i].rock && !state.cells[i].revealed && !mines.has(i);
+      let clues = [];
+      state.cells.forEach((c, i) => {
+        if (!c.revealed || c.fog) return;
+        const set = neighbours(i).filter(unknown);
+        if (set.length) clues.push({ set, k: c.adjacent - neighbours(i).filter(n => mines.has(n)).length });
+      });
+      const rest = state.cells.map((c, i) => i).filter(unknown);
+      clues.push({ set: rest, k: state.mineCount - mines.size });
+      const safe = new Set(), found = new Set(), seen = new Set(clues.map(c => c.set.join()));
+      for (let pass = 0; pass < 3; pass++) {
+        for (const c of clues) {
+          if (c.k === 0) c.set.forEach(n => safe.add(n));
+          if (c.k === c.set.length) c.set.forEach(n => found.add(n));
+        }
+        if (safe.size || found.size) break;
+        const extra = [];
+        for (const a of clues) for (const b of clues) {
+          if (a.set.length < b.set.length && a.set.every(n => b.set.includes(n))) {
+            const set = b.set.filter(n => !a.set.includes(n));
+            if (!seen.has(set.join())) { seen.add(set.join()); extra.push({ set, k: b.k - a.k }); }
+          }
+        }
+        clues = clues.concat(extra);
+      }
+      return { safe, found };
+    }
+    function playLevel(n) {
+      if (!startLevel(n)) return 'did not start';
+      const spec = LEVELS[n - 1], mines = new Set();
+      for (let turn = 0; turn < 500 && state.phase === 'playing'; turn++) {
+        const { safe, found } = think(mines);
+        if (!safe.size && !found.size) return 'would have to guess';
+        found.forEach(i => { mines.add(i); if (spec.goal === 'buoy' && state.phase === 'playing') toggleFlag(i); });
+        for (const i of safe) if (state.phase === 'playing' && !state.cells[i].revealed) reveal(i);
+      }
+      return state.phase === 'won' ? 'won' : state.phase + ' ' + state.lossReason;
+    }
+    const failed = [];
+    const t0 = performance.now();
+    for (let n = 1; n <= 50; n++) {
+      const result = playLevel(n);
+      if (result !== 'won') failed.push(n + ': ' + result);
+      else if (!(state.levels[n].stars === 3)) failed.push(n + ': stars ' + state.levels[n].stars);
+    }
+    ok(failed.length === 0, 'robot wins all 50 levels without guessing, 3 stars ' + failed.join('; '));
+    T.out.push('(50 levels built and played in ' + Math.round(performance.now() - t0) + ' ms)');
+    ok(state.unlocked === 50 && JSON.parse(localStorage.getItem(LEVEL_KEY)).version === 1, 'progress saved, level 50 unlocked');
+    ok(localStorage.getItem(STORAGE_KEY) === classicSave, 'classic save untouched by level mode');
+    const layout = () => state.cells.map(c => +c.mine).join('');
+    startLevel(20); const first = layout(); delete boardCache[20]; startLevel(20);
+    ok(layout() === first, 'a level has the same board every time');
+    // --- level rules ---
+    startLevel(1); clickEl(document.getElementById('hint-btn'));
+    ok(state.hint >= 0 && state.hintsUsed === 1, 'hint points at a square');
+    startLevel(9); state.startTime -= 151000; checkTime();
+    ok(state.phase === 'lost' && state.lossReason === 'Time is up', 'time limit loses');
+    startLevel(10); toggleFlag(state.cells.findIndex(c => !c.revealed && !c.rock));
+    ok(state.flags === 0, 'no-buoy level refuses flags');
+    startLevel(6); reveal(state.cells.findIndex(c => c.mine));
+    ok(state.phase === 'playing' && state.lives === 2 && state.flags === 1, 'a spare life survives a mine');
+    startLevel(16); state.digs = state.digLimit - 1; reveal(state.cells.findIndex(c => !c.revealed && !c.mine && !c.rock));
+    ok(state.phase === 'lost' || state.phase === 'won', 'dig limit ends the game');
+    startLevel(16); state.digs = state.digLimit - 1; checkDigs();
+    ok(state.phase === 'playing', 'the last dig is still allowed');
+    startLevel(12); draw(performance.now());
+    const br = canvas.getBoundingClientRect(), cs = br.width / (state.cols + 0.5);
+    ok(cellFromEvent({ clientX: br.left + cs * 1.2, clientY: br.top + cs * 1.5 }) === state.cols, 'brick grid: tap hits the shifted square');
+    pressKey('Escape'); ok(state.phase === 'levels', 'Esc goes back to the levels');
+    pressKey('Escape'); ok(state.phase === 'menu', 'Esc again opens the menu');
+    startFromMenu(); ok(state.level === 0 && state.topo === 'square' && document.getElementById('level-bar').hidden, 'classic game still works after levels');
+    // --- loading ---
+    localStorage.setItem(LEVEL_KEY, JSON.stringify({ version: 1, unlocked: 3, levels: { 1: { stars: 3, best: 9 }, 2: { stars: 2, best: 20 } } }));
+    state.levels = {}; state.unlocked = 1; loadLevels();
+    ok(state.unlocked === 3 && state.levels[2].stars === 2, 'a shorter save loads without reset');
+    localStorage.clear();
   } catch (e) { ok(false, 'EXCEPTION ' + e.stack); }
   finish();
 })();

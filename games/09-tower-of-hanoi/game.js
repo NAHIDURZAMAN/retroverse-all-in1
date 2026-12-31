@@ -34,7 +34,7 @@
    1. CONSTANTS
    ========================================================= */
 
-const PEG_NAMES = ['A', 'B', 'C'];
+const PEG_NAMES = ['A', 'B', 'C', 'D'];
 
 // Every level: how many discs, which peg is the Goal (0 = A, 1 = B, 2 = C),
 // an optional scrambled start, and an optional move limit.
@@ -61,6 +61,105 @@ const LEVELS = [
   { name: 'The Grand Tower', discs: 8, target: 2,
     intro: 'The great tower: 8 discs and 255 moves at best. Legend says the temple monks are moving a tower of 64.' }
 ];
+
+// Levels 11–50. Rules (all optional): pegs (3 or 4), line, cycle, closed, cap, banned, stone,
+// start, goal, limitExtra, timeLimit (seconds).
+const MORE_LEVELS = [
+  // ---------- Easy ----------
+  { name: 'Stepping Stones', discs: 2, target: 2, line: true,
+    intro: 'A new law: discs may only step to a NEIGHBOURING peg. There is no jumping between A and C.' },
+  { name: 'Two Shrines', discs: 4, target: 2, goal: [1, 2, 1, 2],
+    intro: 'Two shrines to fill: put each disc on the peg where its faint outline waits.' },
+  // ---------- Normal ----------
+  { name: 'Narrow Bridge', discs: 3, target: 2, line: true,
+    intro: 'Three discs, neighbouring steps only. Every disc must cross the middle peg.' },
+  { name: 'The River Flows', discs: 3, target: 2, cycle: true,
+    intro: 'The temple river flows one way: A → B → C → A. A disc can never go back against it.' },
+  { name: 'The Fourth Pillar', discs: 5, pegs: 4, target: 3,
+    intro: 'A fourth peg has risen. With two spare pegs the work shrinks, if you use both well.' },
+  { name: 'Tiny Alcoves', discs: 5, pegs: 4, target: 3, cap: { 1: 1, 2: 1 },
+    intro: 'The two middle alcoves are tiny: pegs B and C can hold only ONE disc each.' },
+  { name: 'Sun and Moon', discs: 5, target: 2, goal: [2, 1, 2, 1, 2],
+    intro: 'Separate the sun discs from the moon discs: follow the outlines on B and C.' },
+  { name: 'Cracked Floor', discs: 4, target: 2, banned: [[3, 1]],
+    intro: 'The floor under peg B is cracked: disc 3 (the second biggest) may never rest there.' },
+  // ---------- Advanced ----------
+  { name: 'Four Winds', discs: 6, pegs: 4, target: 3,
+    intro: 'Six discs, four pegs. Build small towers on the spare pegs before you move the giant.' },
+  { name: 'The Sleeping Stone', discs: 5, pegs: 4, target: 3, start: [0, 0, 1, 0, 0], goal: [3, 3, 1, 3, 3], stone: [3],
+    intro: 'Disc 3 has turned to stone on peg B and will not move. Build around it.' },
+  { name: 'Broken Bridge', discs: 3, target: 2, line: true, start: [2, 0, 1],
+    intro: 'Scattered discs AND neighbouring steps only. Plan the biggest disc first.' },
+  { name: 'Incense Clock', discs: 5, target: 1, timeLimit: 90,
+    intro: 'Finish before the incense stick burns out: 90 seconds. The clock starts with your first move.' },
+  { name: 'Against the Current', discs: 4, target: 1, cycle: true,
+    intro: 'The one-way river again, and the Goal is the middle peg.' },
+  { name: 'Trading Places', discs: 5, target: 2, start: [0, 1, 0, 1, 0], goal: [1, 0, 1, 0, 1],
+    intro: 'The two shrines must trade places: every disc ends on the other side.' },
+  { name: 'Crowded Alcove', discs: 6, target: 2, cap: { 1: 4 }, start: [1, 0, 1, 0, 0, 2],
+    intro: 'Scattered discs, and peg B holds at most FOUR. Park with care.' },
+  // ---------- Expert ----------
+  { name: 'The Sealed Door', discs: 4, target: 1, closed: [[0, 1]],
+    intro: 'The door between A and B is sealed: no disc may pass directly between them.' },
+  { name: 'Storm of Stones', discs: 6, pegs: 4, target: 0, start: [1, 3, 2, 1, 3, 2],
+    intro: 'A storm threw the discs over four pegs. Gather the tower on peg A, far on the left.' },
+  { name: 'Forbidden Ground', discs: 5, target: 2, banned: [[5, 1], [1, 2]], goal: [1, 2, 2, 2, 2],
+    intro: 'The giant may not touch B, and the gold disc may not touch C: it ends alone on B.' },
+  { name: 'The Long Bridge', discs: 4, target: 2, line: true,
+    intro: 'Four discs, neighbouring steps only. Eighty careful moves: keep the rhythm.' },
+  { name: 'Measured Steps', discs: 6, target: 2, goal: [1, 1, 2, 2, 0, 0], limitExtra: 6,
+    intro: 'Three shrines in pairs, and only 6 spare moves. Look before you lift.' },
+  { name: 'Twin Guardians', discs: 6, pegs: 4, target: 3, start: [0, 0, 1, 0, 2, 0], goal: [3, 3, 1, 3, 2, 3], stone: [3, 5],
+    intro: 'Two stone guardians sleep on B and C. Raise all the other discs on peg D.' },
+  // ---------- Master ----------
+  { name: 'The Great Wheel', discs: 5, target: 2, cycle: true,
+    intro: 'Five discs on the one-way river. The wheel turns many times before the tower stands.' },
+  { name: 'Seven Winds', discs: 7, pegs: 4, target: 3, limitExtra: 8,
+    intro: 'Seven discs on four pegs with only 8 spare moves.' },
+  { name: 'The Heavy Giant', discs: 6, pegs: 4, target: 3, cap: { 1: 3, 2: 2 }, banned: [[6, 1], [6, 2]],
+    intro: 'Small alcoves on B and C (three discs on B, two on C), and the giant is too heavy to stop in either.' },
+  { name: 'Whirlpool', discs: 5, target: 0, cycle: true, start: [1, 2, 0, 2, 1],
+    intro: 'Scattered discs caught in the one-way river. Bring them all home to peg A.' },
+  { name: 'Burning Incense', discs: 8, pegs: 4, target: 3, timeLimit: 150,
+    intro: 'Eight discs, four pegs, 150 seconds. Think first: the clock waits for your first move.' },
+  { name: 'The Seven Offerings', discs: 7, target: 2, goal: [0, 1, 2, 0, 1, 2, 2], limitExtra: 8,
+    intro: 'Each disc has its own shrine. Place the biggest first, and waste no more than 8 moves.' },
+  // ---------- Challenge ----------
+  { name: 'Mountain Path', discs: 4, pegs: 4, target: 3, line: true,
+    intro: 'Four pegs in a row, neighbouring steps only. A long walk from A to D.' },
+  { name: 'Prayer Wheel', discs: 4, pegs: 4, target: 3, cycle: true,
+    intro: 'The river now circles four pegs: A → B → C → D → A.' },
+  { name: 'The Iron Bridge', discs: 5, target: 2, line: true,
+    intro: 'Five discs, neighbouring steps: 242 moves at best. The pattern repeats in threes.' },
+  { name: 'Humble Alcoves', discs: 7, pegs: 4, target: 3, cap: { 1: 3, 2: 2 },
+    intro: 'Peg B holds three discs and peg C only two.' },
+  { name: 'Guardian and Curse', discs: 6, pegs: 4, target: 3, start: [0, 0, 0, 1, 0, 0], goal: [3, 3, 3, 1, 3, 3], stone: [4], banned: [[6, 2]],
+    intro: 'A stone guardian on B, and the giant is cursed never to stand on C.' },
+  { name: 'Ruined River', discs: 6, target: 1, cycle: true, start: [0, 2, 1, 0, 2, 0], limitExtra: 12,
+    intro: 'A ruined temple on the one-way river, with 12 spare moves.' },
+  { name: 'The Mirror Temple', discs: 6, pegs: 4, target: 3, start: [0, 1, 0, 1, 0, 1], goal: [3, 2, 3, 2, 3, 2], limitExtra: 6,
+    intro: 'Mirror the two towers from the left side to the right side of the temple.' },
+  // ---------- Ultimate ----------
+  { name: 'Nine Dragons', discs: 9, pegs: 4, target: 3, limitExtra: 10,
+    intro: 'Nine dragon discs and four pegs: 41 moves at best, 10 to spare.' },
+  { name: 'Dragon Wheel', discs: 5, pegs: 4, target: 2, cycle: true, goal: [1, 2, 1, 2, 3], limitExtra: 10,
+    intro: 'Three shrines on the four-peg river. The current only flows forward.' },
+  { name: 'Shattered Bridge', discs: 5, target: 0, line: true, start: [2, 1, 0, 2, 2], limitExtra: 15,
+    intro: 'Five scattered discs, neighbouring steps, 15 spare moves. Rebuild on peg A.' },
+  { name: 'The Four Guardians', discs: 8, pegs: 4, target: 3, start: [0, 0, 0, 0, 0, 1, 2, 0], goal: [3, 3, 3, 3, 3, 1, 2, 3], stone: [6, 7],
+    intro: 'Two guardians sleep on the middle pegs. Raise the other six discs on peg D.' },
+  { name: 'Emperor\'s Trial', discs: 6, pegs: 4, target: 2, closed: [[0, 2], [1, 3]], cap: { 1: 2, 3: 2 }, goal: [2, 1, 2, 3, 2, 2],
+    intro: 'The diagonal paths are sealed (no A↔C, no B↔D), and B and D hold two discs each.' },
+  { name: 'The Eternal Temple', discs: 6, pegs: 4, target: 3, line: true,
+    intro: 'The last trial: six discs, four pegs in a row, neighbouring steps only. The monks bow to whoever finishes.' }
+];
+LEVELS.push.apply(LEVELS, MORE_LEVELS);
+
+// The level screen groups the levels into tiers: [name, last level number]
+const TIERS = [['Beginner', 6], ['Easy', 12], ['Normal', 18], ['Advanced', 25],
+  ['Expert', 31], ['Master', 37], ['Challenge', 44], ['Ultimate', 50]];
+
+const STONE_COLORS = ['#c9cdd1', '#8b9298', '#4b5258'];
 
 // Disc colours by size: [light, main, dark] for a carved, glossy look
 const DISC_COLORS = [
@@ -107,6 +206,8 @@ const state = {
   target: 2,
   minMoves: 7,
   moveLimit: 0,            // 0 = no limit
+  timeLimit: 0,            // seconds, 0 = no limit
+  pegCount: 3,
 
   // Each peg is a STACK of disc sizes: index 0 is the bottom, the last item is the top
   pegs: [[], [], []],
@@ -216,7 +317,116 @@ function minMovesFrom(positions, target) {
   return total;
 }
 
-// Converting between "pegs" (three stacks) and "positions" (peg of each disc)
+/* ---------- Levels with extra rules: breadth-first search ----------
+   The recursive solver only knows the classic puzzle. Levels with extra
+   rules are solved by trying every position that is one move away, then two
+   moves away, and so on, until the goal shows up. The first time it does,
+   that path is a shortest one. */
+
+function pegCountOf(level) { return level.pegs || 3; }
+
+function goalOf(level) {
+  return level.goal ? level.goal.slice() : new Array(level.discs).fill(level.target);
+}
+
+// The classic puzzle: 3 pegs, no extra rules, one goal tower
+function isClassic(level) {
+  return !(level.pegs || level.line || level.cycle || level.closed || level.cap ||
+    level.banned || level.stone || level.goal);
+}
+
+// May disc `disc` travel from peg `from` to peg `to`, when `count` discs
+// are already there? (The smaller-on-bigger rule is checked separately.)
+function ruleAllows(level, disc, from, to, count) {
+  if (level.stone && level.stone.indexOf(disc) !== -1) return false;
+  if (level.line && Math.abs(from - to) !== 1) return false;
+  if (level.cycle && to !== (from + 1) % pegCountOf(level)) return false;
+  if (level.closed && level.closed.some(function (p) {
+    return (p[0] === from && p[1] === to) || (p[0] === to && p[1] === from);
+  })) return false;
+  if (level.banned && level.banned.some(function (b) { return b[0] === disc && b[1] === to; })) return false;
+  if (level.cap && level.cap[to] !== undefined && count >= level.cap[to]) return false;
+  return true;
+}
+
+// Returns the shortest list of moves from `positions` to the goal, or null
+function searchSolve(level, positions) {
+  const pegCount = pegCountOf(level);
+  const n = positions.length;
+  const power = [];
+  for (let i = 0; i <= n; i++) power.push(Math.pow(pegCount, i));
+  const encode = function (list) {
+    return list.reduce(function (sum, peg, i) { return sum + peg * power[i]; }, 0);
+  };
+  const start = encode(positions);
+  const goal = encode(goalOf(level));
+  const previous = new Int32Array(power[n]).fill(-1);   // the position each one was reached from
+  previous[start] = start;
+  let frontier = [start];
+  while (frontier.length && previous[goal] < 0) {
+    const next = [];
+    for (const code of frontier) {
+      const top = new Array(pegCount).fill(Infinity);
+      const count = new Array(pegCount).fill(0);
+      for (let i = n - 1; i >= 0; i--) {
+        const peg = Math.floor(code / power[i]) % pegCount;
+        top[peg] = i + 1;
+        count[peg]++;
+      }
+      for (let from = 0; from < pegCount; from++) {
+        const disc = top[from];
+        if (disc === Infinity) continue;
+        for (let to = 0; to < pegCount; to++) {
+          if (to === from || top[to] < disc || !ruleAllows(level, disc, from, to, count[to])) continue;
+          const after = code + (to - from) * power[disc - 1];
+          if (previous[after] < 0) {
+            previous[after] = code;
+            next.push(after);
+          }
+        }
+      }
+    }
+    frontier = next;
+  }
+  if (previous[goal] < 0) return null;
+  const moves = [];
+  for (let code = goal; code !== start; code = previous[code]) {
+    const before = previous[code];
+    for (let i = 0; i < n; i++) {
+      const to = Math.floor(code / power[i]) % pegCount;
+      const from = Math.floor(before / power[i]) % pegCount;
+      if (from !== to) moves.push({ disc: i + 1, from: from, to: to, stack: [] });
+    }
+  }
+  return moves.reverse();
+}
+
+// The shortest solution of a level from any position
+function planFor(level, positions) {
+  return isClassic(level) ? solveFrom(positions, level.target) : searchSolve(level, positions);
+}
+
+// The level's extra rules as short sentences
+function ruleTexts(level) {
+  const texts = [];
+  if (pegCountOf(level) === 4) texts.push('Four pegs');
+  if (level.line) texts.push('Neighbouring pegs only');
+  if (level.cycle) texts.push('One way: ' + PEG_NAMES.slice(0, pegCountOf(level)).concat('A').join(' → '));
+  if (level.closed) {
+    texts.push('Sealed: ' + level.closed.map(function (p) { return PEG_NAMES[p[0]] + ' ↔ ' + PEG_NAMES[p[1]]; }).join(', '));
+  }
+  if (level.cap) {
+    texts.push(Object.keys(level.cap).map(function (p) { return PEG_NAMES[p] + ' holds ' + level.cap[p]; }).join(', '));
+  }
+  if (level.banned) {
+    texts.push(level.banned.map(function (b) { return 'Disc ' + b[0] + ' never on ' + PEG_NAMES[b[1]]; }).join(', '));
+  }
+  if (level.stone) texts.push('Stone disc' + (level.stone.length > 1 ? 's ' : ' ') + level.stone.join(' & ') + ' cannot move');
+  if (level.goal) texts.push('Match the outlines');
+  return texts;
+}
+
+// Converting between "pegs" (one stack per peg) and "positions" (peg of each disc)
 function positionsFromPegs(pegs) {
   const positions = [];
   pegs.forEach(function (stack, peg) {
@@ -225,8 +435,9 @@ function positionsFromPegs(pegs) {
   return positions;
 }
 
-function pegsFromPositions(positions) {
-  const pegs = [[], [], []];
+function pegsFromPositions(positions, count) {
+  const pegs = [];
+  for (let p = 0; p < (count || 3); p++) pegs.push([]);
   for (let disc = positions.length; disc >= 1; disc--) {   // biggest first = at the bottom
     pegs[positions[disc - 1]].push(disc);
   }
@@ -251,7 +462,8 @@ function canMove(from, to) {
   if (from === to) return false;
   if (state.pegs[from].length === 0) return false;           // nothing to move
   const destination = topDisc(to);
-  return destination === 0 || destination > topDisc(from);    // empty, or a bigger disc below
+  if (destination !== 0 && destination < topDisc(from)) return false;   // needs an empty peg or a bigger disc
+  return ruleAllows(LEVELS[state.levelIndex], topDisc(from), from, to, state.pegs[to].length);
 }
 
 // Set up a level (the board shows its start position)
@@ -263,8 +475,11 @@ function setupLevel(index) {
   state.discs = level.discs;
   state.target = level.target;
   const positions = startPositions(level);
-  state.pegs = pegsFromPositions(positions);
-  state.minMoves = minMovesFrom(positions, level.target);
+  state.pegCount = pegCountOf(level);
+  state.pegs = pegsFromPositions(positions, state.pegCount);
+  state.minMoves = isClassic(level) ? minMovesFrom(positions, level.target) : searchSolve(level, positions).length;
+  state.timeLimit = level.timeLimit || 0;
+  state.hover = -1;
   state.moveLimit = level.limitExtra ? state.minMoves + level.limitExtra : 0;
   state.moves = 0;
   state.history = [];
@@ -355,7 +570,8 @@ function undo() {
 }
 
 function isSolved() {
-  return state.pegs[state.target].length === state.discs;
+  const goal = goalOf(LEVELS[state.levelIndex]);
+  return positionsFromPegs(state.pegs).every(function (peg, i) { return peg === goal[i]; });
 }
 
 function afterMove() {
@@ -399,13 +615,13 @@ function levelComplete() {
   resultTimer = setTimeout(showResult, reducedMotion ? 300 : RESULT_DELAY_MS);
 }
 
-function levelFailed() {
+function levelFailed(reason) {
   stopClock();
   stopDemo(true);
   state.phase = 'failed';
   state.held = null;
   state.drag = null;
-  state.lastResult = { won: false, stars: 0, score: 0, seconds: Math.floor(elapsedMs() / 1000), moves: state.moves, newBest: false };
+  state.lastResult = { won: false, stars: 0, score: 0, seconds: Math.floor(elapsedMs() / 1000), moves: state.moves, newBest: false, reason: reason || 'moves' };
   playSound('fail');
   resultTimer = setTimeout(showResult, reducedMotion ? 300 : RESULT_DELAY_MS);
 }
@@ -481,13 +697,14 @@ function startDemo(mode) {
   } else {
     if (state.phase !== 'result') return false;
     resultOverlay.hidden = true;
-    state.pegs = pegsFromPositions(startPositions(LEVELS[state.levelIndex]));
+    state.pegs = pegsFromPositions(startPositions(LEVELS[state.levelIndex]), state.pegCount);
     state.anim = null;
     particles = [];
   }
   state.held = null;
   state.drag = null;
-  const plan = solveFrom(positionsFromPegs(state.pegs), state.target);
+  const plan = planFor(LEVELS[state.levelIndex], positionsFromPegs(state.pegs));
+  if (!plan || !plan.length) return false;
   const stepMs = mode === 'hint'
     ? DEMO_TIMING.hintStepMs
     : Math.max(DEMO_TIMING.minStepMs, Math.min(DEMO_TIMING.maxStepMs, DEMO_TIMING.replayTotalMs / Math.max(1, plan.length)));
@@ -552,7 +769,8 @@ function stopDemo(silent) {
 function updateDemoBanner(move) {
   const demo = state.demo;
   document.getElementById('demo-progress').textContent =
-    'Move ' + demo.index + ' / ' + demo.plan.length + (move ? ' · recursion depth ' + move.stack.length : '');
+    'Move ' + demo.index + ' / ' + demo.plan.length +
+    (move ? (move.stack.length ? ' · recursion depth ' + move.stack.length : ' · shortest-path search') : '');
   const list = document.getElementById('demo-stack');
   list.textContent = '';
   if (!move) return;
@@ -676,8 +894,8 @@ function geometry() {
   const narrow = view.w < 900;
   const baseY = view.h - (narrow ? 96 : 78);            // top of the stone platform
   const discH = Math.min(narrow ? 26 : 34, (baseY - 150) / (n + 1.6));   // slimmer on phones
-  const columnWidth = view.w / 3;
-  const maxW = columnWidth - (narrow ? 16 : 26);
+  const columnWidth = view.w / state.pegCount;
+  const maxW = columnWidth - (narrow ? (state.pegCount > 3 ? 8 : 16) : 26);
   const minW = Math.max(36, maxW * 0.3);
   const pegTop = baseY - discH * (Math.max(n, 5) + 0.9);
   return {
@@ -688,7 +906,7 @@ function geometry() {
 }
 
 function pegX(peg) {
-  return view.w / 3 * (peg + 0.5);
+  return view.w / state.pegCount * (peg + 0.5);
 }
 
 // Centre height of the disc in slot `slot` (0 = bottom)
@@ -757,7 +975,9 @@ function roundRectPath(x, y, w, h, r) {
 }
 
 function drawDisc(cx, cy, w, h, size, glow) {
-  const colors = DISC_COLORS[(size - 1) % DISC_COLORS.length];
+  const stone = LEVELS[state.levelIndex].stone;
+  const isStone = stone !== undefined && stone.indexOf(size) !== -1;
+  const colors = isStone ? STONE_COLORS : DISC_COLORS[(size - 1) % DISC_COLORS.length];
   const x = cx - w / 2;
   const y = cy - h / 2 + 1;
   const hh = h - 2;
@@ -964,9 +1184,48 @@ function drawPlatform(g) {
   ctx.fillRect(0, top + 60, W, view.h - top - 60);
 }
 
+// Faint outlines showing where each disc must end up (mixed-goal levels)
+function drawGoalOutlines(g) {
+  const level = LEVELS[state.levelIndex];
+  if (!level.goal) return;
+  const wanted = pegsFromPositions(level.goal, state.pegCount);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(242, 207, 107, 0.85)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 5]);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold ' + Math.round(g.discH * 0.55) + 'px sans-serif';
+  ctx.fillStyle = 'rgba(242, 207, 107, 0.9)';
+  wanted.forEach(function (stack, peg) {
+    stack.forEach(function (disc, slot) {
+      const w = discWidth(g, disc);
+      const y = slotY(g, slot);
+      if (state.pegs[peg][slot] !== disc) {
+        roundRectPath(pegX(peg) - w / 2, y - g.discH / 2 + 2, w, g.discH - 4, g.discH * 0.3);
+        ctx.stroke();
+        ctx.fillText(String(disc), pegX(peg), y);
+      }
+    });
+  });
+  ctx.restore();
+}
+
+// Small numbers on the discs, for levels whose rules name a disc
+function drawDiscNumber(x, y, h, size) {
+  const level = LEVELS[state.levelIndex];
+  if (!level.goal && !level.banned && !level.stone) return;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold ' + Math.round(h * 0.6) + 'px sans-serif';
+  ctx.fillStyle = 'rgba(30, 20, 5, 0.85)';
+  ctx.fillText(String(size), x, y + 1);
+}
+
 function drawPeg(g, peg, now) {
   const x = pegX(peg);
-  const isGoal = peg === state.target;
+  const level = LEVELS[state.levelIndex];
+  const isGoal = goalOf(level).indexOf(peg) !== -1;
 
   // Gold glow under the Goal peg
   if (isGoal) {
@@ -1027,7 +1286,21 @@ function drawPeg(g, peg, now) {
   ctx.font = 'bold ' + Math.round(view.w < 900 ? 26 : 22) + 'px "Palatino Linotype", "Book Antiqua", Palatino, "URW Palladio L", P052, Georgia, serif';
   ctx.fillStyle = isGoal ? '#f2cf6b' : 'rgba(232, 224, 205, 0.85)';
   const labelY = g.baseY + 44;
+  if (state.pegCount > 3 && view.w < 900) ctx.font = 'bold 22px Georgia, serif';
   ctx.fillText(isGoal ? PEG_NAMES[peg] + ' · GOAL' : PEG_NAMES[peg], x, labelY);
+
+  // This peg's own rules, under its name
+  const notes = [];
+  if (level.cap && level.cap[peg] !== undefined) notes.push('max ' + level.cap[peg]);
+  if (level.banned) {
+    const no = level.banned.filter(function (b) { return b[1] === peg; }).map(function (b) { return b[0]; });
+    if (no.length) notes.push('not ' + no.join(','));
+  }
+  if (notes.length) {
+    ctx.font = 'bold ' + (view.w < 900 ? 22 : 16) + 'px sans-serif';
+    ctx.fillStyle = '#ffb4a0';
+    ctx.fillText(notes.join(' · '), x, g.baseY + (view.w < 900 ? 76 : 64));
+  }
 
   // Keyboard cursor: a small gold arrow under the peg
   if (state.showCursor && state.cursor === peg && (state.phase === 'playing')) {
@@ -1058,7 +1331,7 @@ function drawPegGlow(g, x, rgb, alpha) {
 }
 
 function drawStacks(g, now, animDisc) {
-  for (let peg = 0; peg < 3; peg++) {
+  for (let peg = 0; peg < state.pegCount; peg++) {
     const stack = state.pegs[peg];
     for (let slot = 0; slot < stack.length; slot++) {
       const disc = stack[slot];
@@ -1066,6 +1339,7 @@ function drawStacks(g, now, animDisc) {
       if (disc === animDisc) continue;                                   // gliding: drawn later
       if (isTop && (state.held === peg || (state.drag && state.drag.from === peg))) continue;
       drawDisc(pegX(peg), slotY(g, slot), discWidth(g, disc), g.discH, disc, false);
+      drawDiscNumber(pegX(peg), slotY(g, slot), g.discH, disc);
     }
   }
 }
@@ -1119,7 +1393,8 @@ function draw(now) {
   drawBackground(now);
   drawPlatform(g);
   drawTempleFrame(now);
-  for (let peg = 0; peg < 3; peg++) drawPeg(g, peg, now);
+  for (let peg = 0; peg < state.pegCount; peg++) drawPeg(g, peg, now);
+  drawGoalOutlines(g);
 
   const position = animPosition(now);
   const animDisc = position && state.anim ? state.anim.disc : 0;
@@ -1127,15 +1402,20 @@ function draw(now) {
   drawParticles();
 
   // On top: the gliding disc, the lifted disc, the dragged disc
-  if (animDisc) drawDisc(position.x, position.y, discWidth(g, animDisc), g.discH, animDisc, false);
+  if (animDisc) {
+    drawDisc(position.x, position.y, discWidth(g, animDisc), g.discH, animDisc, false);
+    drawDiscNumber(position.x, position.y, g.discH, animDisc);
+  }
   if (state.held !== null && state.pegs[state.held].length) {
     const disc = topDisc(state.held);
     const bob = reducedMotion ? 0 : Math.sin(now / 180) * 3;
     drawDisc(pegX(state.held), g.liftY + bob, discWidth(g, disc), g.discH, disc, true);
+    drawDiscNumber(pegX(state.held), g.liftY + bob, g.discH, disc);
   }
   if (state.drag && state.pegs[state.drag.from].length) {
     const disc = topDisc(state.drag.from);
     drawDisc(state.drag.x, state.drag.y, discWidth(g, disc), g.discH, disc, true);
+    drawDiscNumber(state.drag.x, state.drag.y, g.discH, disc);
   }
   ctx.restore();
 }
@@ -1191,7 +1471,7 @@ function pointFromEvent(event) {
 }
 
 function pegAtPoint(point) {
-  return Math.max(0, Math.min(2, Math.floor(point.x / (view.w / 3))));
+  return Math.max(0, Math.min(state.pegCount - 1, Math.floor(point.x / (view.w / state.pegCount))));
 }
 
 let pointerPress = null;   // the current mouse/finger press: { peg, x, y, dragging, pointerId }
@@ -1298,13 +1578,13 @@ document.addEventListener('keydown', function (event) {
 
   if (!canPlay()) return;
 
-  if (key === '1' || key === '2' || key === '3') {
+  if (['1', '2', '3', '4'].indexOf(key) !== -1 && Number(key) <= state.pegCount) {
     state.showCursor = true;
     tapPeg(Number(key) - 1);
   } else if (key === 'arrowleft' || key === 'arrowright') {
     event.preventDefault();
     state.showCursor = true;
-    state.cursor = Math.max(0, Math.min(2, state.cursor + (key === 'arrowleft' ? -1 : 1)));
+    state.cursor = Math.max(0, Math.min(state.pegCount - 1, state.cursor + (key === 'arrowleft' ? -1 : 1)));
   } else if (key === 'arrowup') {
     event.preventDefault();
     state.showCursor = true;
@@ -1362,12 +1642,22 @@ function updateLevelLabels() {
   setText('level-number', 'Level ' + (state.levelIndex + 1) + ' of ' + LEVELS.length);
   setText('level-title', LEVELS[state.levelIndex].name);
   document.getElementById('left-counter').hidden = state.moveLimit === 0;
+  const rules = ruleTexts(LEVELS[state.levelIndex]);
+  setText('rule-note', rules.join(' · '));
+  document.getElementById('rule-note').hidden = rules.length === 0;
 }
 
 function updateHud() {
   setText('moves', String(state.moves));
   setText('fewest', String(state.minMoves));
-  setText('timer', formatTime(Math.floor(elapsedMs() / 1000)));
+  if (state.timeLimit) {
+    const remaining = Math.max(0, Math.ceil(state.timeLimit - elapsedMs() / 1000));
+    setText('timer', formatTime(remaining));
+    if (state.phase === 'playing' && elapsedMs() >= state.timeLimit * 1000) levelFailed('time');
+  } else {
+    setText('timer', formatTime(Math.floor(elapsedMs() / 1000)));
+  }
+  setText('timer-label', state.timeLimit ? 'Time left' : 'Time');
   if (state.moveLimit) {
     const left = Math.max(0, state.moveLimit - state.moves);
     setText('moves-left', String(left));
@@ -1426,7 +1716,15 @@ const LOCK_SVG = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect
 function renderLevelGrid() {
   const grid = document.getElementById('level-grid');
   grid.textContent = '';
+  let tierIndex = 0;
   LEVELS.forEach(function (level, index) {
+    if (index === 0 || index >= TIERS[tierIndex - 1][1]) {
+      const heading = document.createElement('h3');
+      heading.className = 'tier-title';
+      heading.textContent = TIERS[tierIndex][0];
+      grid.appendChild(heading);
+      tierIndex++;
+    }
     const locked = index + 1 > state.progress.unlocked;
     const record = state.progress.levels[String(index + 1)] || { stars: 0, best: 0 };
     const tile = document.createElement('button');
@@ -1459,10 +1757,12 @@ function openIntro(index) {
   facts.textContent = '';
   const items = [
     ['Discs', String(level.discs)],
-    ['Goal', 'peg ' + PEG_NAMES[level.target] + (level.target === 1 ? ' (middle)' : '')],
+    ['Goal', level.goal ? 'the outlines' : 'peg ' + PEG_NAMES[level.target] + (level.target === 1 && !level.pegs ? ' (middle)' : '')],
     ['Fewest moves', String(state.minMoves)]
   ];
   if (state.moveLimit) items.push(['Move limit', String(state.moveLimit)]);
+  if (state.timeLimit) items.push(['Time limit', formatTime(state.timeLimit)]);
+  ruleTexts(level).forEach(function (text) { items.push(['Rule', text]); });
   const record = state.progress.levels[String(index + 1)];
   if (record && record.best) items.push(['Best', record.best + ' pts · ' + '★'.repeat(record.stars)]);
   items.forEach(function (item) {
@@ -1492,7 +1792,8 @@ function showResult() {
   state.phase = 'result';
   hideAllOverlays();
   const isLast = state.levelIndex === LEVELS.length - 1;
-  setText('result-title', result.won ? (isLast ? 'The Grand Tower Stands!' : 'Tower Complete!') : 'The Vow Is Broken');
+  const failTitle = result.reason === 'time' ? 'The Incense Burned Out' : 'The Vow Is Broken';
+  setText('result-title', result.won ? (isLast ? 'The Eternal Temple Stands!' : 'Tower Complete!') : failTitle);
   const starBox = document.getElementById('result-stars');
   starBox.setAttribute('aria-label', result.stars + ' of 3 stars');
   starBox.querySelectorAll('.star').forEach(function (star, i) {
@@ -1505,7 +1806,9 @@ function showResult() {
   setText('result-text', result.won
     ? result.moves + ' moves (fewest possible: ' + state.minMoves + ') · ' + formatTime(result.seconds) +
       (state.hintUsed ? ' · used "Show me"' : '')
-    : 'Out of moves: ' + result.moves + ' of ' + state.moveLimit + ' used.');
+    : result.reason === 'time'
+      ? 'Out of time: ' + formatTime(state.timeLimit) + ' was the limit.'
+      : 'Out of moves: ' + result.moves + ' of ' + state.moveLimit + ' used.');
   const nextButton = document.getElementById('next-btn');
   nextButton.hidden = !result.won || isLast;
   resultOverlay.hidden = false;
@@ -1561,6 +1864,9 @@ function loadProgress() {
         }
       });
     }
+    // A save made with fewer levels: if its last level is done, open the next one
+    const last = state.progress.levels[String(state.progress.unlocked)];
+    if (last && last.stars > 0) state.progress.unlocked = Math.min(LEVELS.length, state.progress.unlocked + 1);
     if (typeof saved.soundOn === 'boolean') state.soundOn = saved.soundOn;
     if (Number.isInteger(saved.lastLevel)) {
       state.levelIndex = Math.max(0, Math.min(state.progress.unlocked - 1, saved.lastLevel - 1));

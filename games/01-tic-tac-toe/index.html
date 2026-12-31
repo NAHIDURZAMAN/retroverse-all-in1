@@ -36,6 +36,12 @@
       </div>
     </section>
 
+    <!-- Level mode: which level and what to do -->
+    <section class="level-bar" id="level-bar" hidden>
+      <h2 id="level-title">Level 1</h2>
+      <p id="level-goal">Get 3 in a row</p>
+    </section>
+
     <!-- Status line. aria-live makes screen readers announce changes. -->
     <p class="status" id="status" aria-live="polite">Choose a mode to start</p>
 
@@ -62,7 +68,10 @@
           <label class="choice"><input type="radio" name="difficulty" value="hard"><span>Hard</span></label>
         </fieldset>
 
-        <button class="btn btn-primary" id="start-btn" type="button">Start</button>
+        <div class="overlay-buttons">
+          <button class="btn btn-primary" id="start-btn" type="button">Start</button>
+          <button class="btn" id="levels-btn" type="button">50 Levels</button>
+        </div>
       </div>
 
       <!-- Round result (shown after a win or a draw) -->
@@ -75,6 +84,15 @@
         </div>
       </div>
     </div>
+
+    <!-- ===== Level select (50 levels in 8 tiers) ===== -->
+    <section class="level-screen" id="level-screen" aria-label="Choose a level" hidden>
+      <div class="level-head">
+        <button class="btn" id="levels-back" type="button">← Back</button>
+        <span id="level-total">★ 0 / 150</span>
+      </div>
+      <div id="level-list"></div>
+    </section>
 
     <!-- ===== Buttons under the board ===== -->
     <nav class="controls" aria-label="Game controls">
@@ -89,6 +107,8 @@
       <summary>How to play</summary>
       <p>Take turns placing your mark. Get <strong>three in a row</strong> across, down or diagonally to win.
         If all nine squares fill up with no winner, it's a draw. The starting player switches every round.</p>
+      <p><strong>50 Levels</strong> mode has new goals and twists on bigger boards. Win a level to unlock the next;
+        finish in few moves (or few tries) for three stars.</p>
       <ul class="keys">
         <li><kbd>Click</kbd> / <kbd>Tap</kbd> Place a mark</li>
         <li><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move the cursor</li>

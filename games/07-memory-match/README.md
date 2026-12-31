@@ -2,7 +2,7 @@
 
 > **Level:** ⭐ Beginner · **Genre:** Memory / card puzzle · **Status:** ✅ Complete
 
-Midnight in the Enchanted Library. Every spell card on the reading table has a twin hidden somewhere among the others. Flip two at a time, remember what you saw, and find every pair across 12 chapters.
+Midnight in the Enchanted Library. Every spell card on the reading table has a twin hidden somewhere among the others. Flip two at a time, remember what you saw, and find every pair across 50 chapters.
 
 ![Memory Match gameplay](../../assets/screenshots/07-memory-match.png)
 
@@ -48,6 +48,23 @@ Level 1 is open. Clearing a chapter unlocks the next one. Your best stars and sc
 | 10 | Grand Archive | 36 | none | ≤ 32 | ≤ 47 |
 | 11 | Midnight Bell | 36 | **Timed** 150 s and **move limit** 48 | ≤ 32 | ≤ 47 |
 | 12 | Forbidden Wing | 36 | **Restless** (every 4 misses) and **timed** 200 s | ≤ 32 | ≤ 47 |
+
+### Chapters 13 to 50
+
+The level screen groups the 50 chapters in eight tiers: Beginner (1-6), Easy (7-12), Normal (13-18), Advanced (19-25), Expert (26-31), Master (32-37), Challenge (38-44) and Ultimate (45-50). Later chapters mix these rules:
+
+| Rule | What happens |
+|---|---|
+| Triples | Cards come in threes |
+| Shaped tables | Diamond, ring, cross, pyramid, heart, towers, hourglass, stairs and more |
+| Inkblots | Cursed cards with no twin; touching one costs 2 moves |
+| Chains | Some sets can't be turned until you find enough others |
+| Order | Sets must be collected in the order shown above the cards |
+| Hunt | Only the marked pairs have to be found |
+| Two inks | Symbol and ink colour must both match |
+| Swaps / Walk | Hidden cards trade places or step along, with a glow that shows where |
+| Fragile | Too many misses closes the chapter |
+| Duel | A ghost takes turns with you; finish with more pairs |
 
 - **Stars:** 3 stars for at most *pairs × 1.8* moves, 2 stars for at most *pairs × 2.6*, otherwise 1 star. On timed chapters you also need time left: 40 % of the candle for 3 stars, 15 % for 2.
 - **Score:** 100 per pair, +50 for every step of a combo (2nd match in a row +50, 3rd +100, …), a time bonus of 10 points per second under par, and 25 points for every move you didn't use on move-limit chapters.
@@ -166,10 +183,10 @@ Broken or missing data is ignored safely (`try`/`catch`), and the `version` numb
 
 ## ✅ Testing checklist
 
-Automated test script run in real Chrome and Firefox (83 checks per browser, no console errors):
+Automated test script run in real Chrome and Firefox (Chrome; no console errors):
 
 - [x] Title screen, level select with locks, locked tiles can't be opened, intro deals a face-down deck
-- [x] 18 symbols draw; 12 levels with even card counts; the shuffle is fair; 320 decks all hold exact pairs
+- [x] 18 symbols draw; 50 levels that hold whole sets; a robot with only a player's knowledge wins each one; the shuffle is fair; 320 decks all hold exact pairs
 - [x] First flip starts the clock; a face-up or matched card can't be flipped again; matches stay open
 - [x] Mismatches lock the board, block a third card, turn back over and unlock; combos build and reset
 - [x] Peek shows every card and blocks flipping until it ends; move limits and the candle end the level

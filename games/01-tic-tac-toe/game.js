@@ -13,6 +13,7 @@
      7. Input          (mouse, touch and keyboard)
      8. User interface (menus, scoreboard, status text, saving)
      9. Start-up
+    10. Level mode    (50 levels: rules, then screens)
    ========================================================= */
 
 'use strict';
@@ -84,6 +85,7 @@ const state = {
   winLine: null,                // e.g. [0, 4, 8] when someone wins
   cpuThinking: false,           // true while the CPU is waiting to move
   soundOn: true,
+  level: null,                  // the running level game (null in the normal modes)
   scores: {},                   // { 'pvp': {X, O, draw}, 'cpu-hard': {...}, ... }
 
   // Animation bookkeeping (timestamps from performance.now())
@@ -142,12 +144,17 @@ function checkResult(board) {
 // Can a human click or press a key to move right now?
 function isHumanTurn() {
   if (state.phase !== 'playing' || state.cpuThinking) return false;
+  if (state.level) return state.level.turn === HUMAN;
   return state.mode === 'pvp' || state.currentPlayer === HUMAN;
 }
 
 // Called when a human picks a square (mouse, touch or keyboard)
 function handleHumanMove(index) {
   if (!isHumanTurn()) return;
+  if (state.level) {
+    levelTap(index);
+    return;
+  }
   if (state.board[index] !== null) {
     playSound('invalid'); // square already taken
     return;
@@ -177,6 +184,7 @@ function placeMark(index) {
 // Clears the board and begins a new round
 function startRound() {
   clearTimers();
+  leaveLevel();
   state.board = Array(9).fill(null);
   state.placedAt = Array(9).fill(0);
   state.winner = null;
@@ -461,15 +469,20 @@ function progress(startTime, duration, now) {
   return clamp01((now - startTime) / duration);
 }
 
+// Squares across the board: 3 normally, up to 6 in level mode
+function gridSize() {
+  return state.level ? LEVELS[state.level.number - 1].size : 3;
+}
+
 function cellSize() {
-  return boardSize / 3;
+  return boardSize / gridSize();
 }
 
 function cellCenter(index) {
   const size = cellSize();
   return {
-    x: (index % 3) * size + size / 2,
-    y: Math.floor(index / 3) * size + size / 2
+    x: (index % gridSize()) * size + size / 2,
+    y: Math.floor(index / gridSize()) * size + size / 2
   };
 }
 
@@ -478,8 +491,9 @@ function cellFromPoint(x, y) {
   const size = cellSize();
   const col = Math.floor(x / size);
   const row = Math.floor(y / size);
-  if (col < 0 || col > 2 || row < 0 || row > 2) return -1;
-  return row * 3 + col;
+  const n = gridSize();
+  if (col < 0 || col >= n || row < 0 || row >= n) return -1;
+  return row * n + col;
 }
 
 function roundedRect(x, y, w, h, r) {
@@ -505,6 +519,7 @@ function draw(now) {
   }
 
   drawBackground(size);
+  drawLevelSquares();
   drawHighlights(now);
   drawGrid(now, size);
   drawMarks(now);
@@ -540,8 +555,12 @@ function drawHighlights(now) {
   if (state.showCursor) target = state.cursorCell;
   if (target === -1) return;
 
-  const x = (target % 3) * size + inset;
-  const y = Math.floor(target / 3) * size + inset;
+  if (state.level && LEVELS[state.level.number - 1].gravity && state.board[target] === null) {
+    target = dropCell(state.level, target); // show where the mark would land
+  }
+
+  const x = (target % gridSize()) * size + inset;
+  const y = Math.floor(target / gridSize()) * size + inset;
   const w = size - inset * 2;
 
   // Soft background highlight
@@ -583,8 +602,8 @@ function drawGrid(now, size) {
   ctx.shadowBlur = 12;
 
   ctx.beginPath();
-  for (let i = 1; i <= 2; i++) {
-    const offset = (size / 3) * i;
+  for (let i = 1; i < gridSize(); i++) {
+    const offset = cellSize() * i;
     ctx.moveTo(offset, pad);           // vertical lines grow downwards
     ctx.lineTo(offset, pad + length);
     ctx.moveTo(pad, offset);           // horizontal lines grow to the right
@@ -595,9 +614,9 @@ function drawGrid(now, size) {
 }
 
 function drawMarks(now) {
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < state.board.length; i++) {
     const mark = state.board[i];
-    if (mark === null) continue;
+    if (mark === null || mark === '#') continue;
 
     const p = progress(state.placedAt[i], MARK_ANIM_MS, now);
     const isWinningMark = state.winLine !== null && state.winLine.includes(i);
@@ -612,6 +631,7 @@ function drawMarks(now) {
         ctx.globalAlpha = 0.3;
       }
     }
+    if (isAboutToVanish(i)) ctx.globalAlpha = 0.4;
     drawMark(mark, i, p, scale, true);
     ctx.restore();
   }
@@ -672,7 +692,10 @@ function drawWinLine(now) {
 
   const p = easeOutCubic(progress(state.roundEndedAt, WIN_LINE_ANIM_MS, now));
   const a = cellCenter(state.winLine[0]);
-  const c = cellCenter(state.winLine[2]);
+  const c = cellCenter(state.winLine[state.winLine.length - 1]);
+  // A line that wraps round the edge can't be drawn as one stroke
+  const span = (state.winLine.length - 1) * cellSize() * 1.01;
+  if (Math.abs(c.x - a.x) > span || Math.abs(c.y - a.y) > span) return;
 
   // Stretch the line a little past the first and last square
   const dx = c.x - a.x;
@@ -800,9 +823,10 @@ const CURSOR_KEYS = {
 };
 
 function moveCursor(dx, dy) {
-  const col = (state.cursorCell % 3 + dx + 3) % 3; // wraps around the edges
-  const row = (Math.floor(state.cursorCell / 3) + dy + 3) % 3;
-  state.cursorCell = row * 3 + col;
+  const n = gridSize();
+  const col = (state.cursorCell % n + dx + n) % n; // wraps around the edges
+  const row = (Math.floor(state.cursorCell / n) + dy + n) % n;
+  state.cursorCell = row * n + col;
   state.showCursor = true;
   playSound('move');
 }
@@ -833,7 +857,8 @@ document.addEventListener('keydown', function (event) {
 
   if (key === 'r' || key === 'R') {
     playSound('click');
-    startRound();
+    if (state.level) startLevel(state.level.number);
+    else startRound();
     return;
   }
 
@@ -854,7 +879,7 @@ document.addEventListener('keydown', function (event) {
     return;
   }
 
-  if (key >= '1' && key <= '9') {
+  if (key >= '1' && key <= '9' && gridSize() === 3) {
     const cell = Number(key) - 1;
     state.cursorCell = cell;
     handleHumanMove(cell);
@@ -931,7 +956,10 @@ function updateStatus() {
   let text = '';
   let style = '';
 
-  if (state.phase === 'menu') {
+  if (state.level) {
+    text = levelStatusText();
+    style = state.level.done ? 'gold' : state.level.turn === 'X' ? 'turn-x' : 'turn-o';
+  } else if (state.phase === 'menu') {
     text = 'Choose a mode to start';
   } else if (state.phase === 'playing') {
     if (state.cpuThinking) {
@@ -1004,6 +1032,7 @@ function showResult() {
 
 function openMenu() {
   clearTimers();
+  leaveLevel();
   state.phase = 'menu';
   state.cpuThinking = false;
   resultOverlay.hidden = true;
@@ -1071,7 +1100,8 @@ document.getElementById('start-btn').addEventListener('click', startFromMenu);
 
 document.getElementById('again-btn').addEventListener('click', function () {
   playSound('click');
-  startRound();
+  if (state.level) nextFromResult();
+  else startRound();
 });
 
 document.getElementById('restart-btn').addEventListener('click', function () {
@@ -1079,12 +1109,16 @@ document.getElementById('restart-btn').addEventListener('click', function () {
   if (state.phase === 'menu') {
     startFromMenu(); // "Restart" from the menu simply starts the game
   } else {
-    startRound();
+    if (state.level) startLevel(state.level.number);
+    else startRound();
   }
 });
 
 document.getElementById('menu-btn').addEventListener('click', openMenu);
-document.getElementById('result-menu-btn').addEventListener('click', openMenu);
+document.getElementById('result-menu-btn').addEventListener('click', function () {
+  if (state.level) openLevels();
+  else openMenu();
+});
 soundButton.addEventListener('click', toggleSound);
 resetButton.addEventListener('click', resetScores);
 
@@ -1098,6 +1132,672 @@ document.querySelectorAll('input[name="mode"]').forEach(function (radio) {
 
 document.querySelectorAll('input[name="difficulty"]').forEach(function (radio) {
   radio.addEventListener('change', function () { playSound('move'); });
+});
+
+/* =========================================================
+   10. LEVEL MODE: rules (pure functions, no screen, no timers)
+   ---------------------------------------------------------
+   A level is a small puzzle. The computer in level mode has no
+   randomness: the same moves always get the same answers, so a
+   level can be learned (and a test robot can prove it winnable).
+   ========================================================= */
+/* LEVEL-LOGIC-START */
+
+const TIERS = [
+  { name: 'Beginner', from: 1, to: 7 },
+  { name: 'Easy', from: 8, to: 13 },
+  { name: 'Normal', from: 14, to: 19 },
+  { name: 'Advanced', from: 20, to: 26 },
+  { name: 'Expert', from: 27, to: 32 },
+  { name: 'Master', from: 33, to: 38 },
+  { name: 'Challenge', from: 39, to: 44 },
+  { name: 'Ultimate', from: 45, to: 50 }
+];
+
+// size = board width, k = marks in a row. `map` rows: X O preset marks,
+// # blocked square, * gold square, . empty.
+const LEVELS = [
+  // Beginner
+  { name: 'First Line', size: 3, k: 3, ai: 'rookie', goal: 'win' },
+  { name: 'Second Move', size: 3, k: 3, ai: 'rookie', goal: 'win', cpuFirst: true },
+  { name: 'The Blocker', size: 3, k: 3, ai: 'blocker', goal: 'win' },
+  { name: 'Hold the Line', size: 3, k: 3, ai: 'greedy', goal: 'draw', cpuFirst: true },
+  { name: 'Head Start', size: 3, k: 3, ai: 'guard', goal: 'win', map: 'X../.../...' },
+  { name: 'More Room', size: 4, k: 3, ai: 'rookie', goal: 'win' },
+  { name: 'Back to Front', size: 3, k: 3, ai: 'rookie', goal: 'misere' },
+  // Easy
+  { name: 'Quick Hands', size: 3, k: 3, ai: 'blocker', goal: 'win', limit: 4, cpuFirst: true },
+  { name: 'Falling Marks', size: 4, k: 3, ai: 'blocker', goal: 'win', gravity: true },
+  { name: 'Cut Corners', size: 4, k: 3, ai: 'guard', goal: 'win', map: '#..#/..../..../#..#' },
+  { name: 'The Perfect Rival', size: 3, k: 3, ai: 'perfect', goal: 'draw' },
+  { name: 'Golden Square', size: 3, k: 3, ai: 'blocker', goal: 'gold', map: '.../.../..*' },
+  { name: 'Two Moves Left', size: 3, k: 3, ai: 'smart', goal: 'win', limit: 2, map: '.X./XOO/.OX' },
+  // Normal
+  { name: 'Four Across', size: 4, k: 4, ai: 'rookie', goal: 'win' },
+  { name: 'Vanishing Act', size: 3, k: 3, ai: 'guard', goal: 'win', vanish: 3 },
+  { name: 'Sharp Start', size: 4, k: 3, ai: 'guard', goal: 'win', cpuFirst: true },
+  { name: 'Perfect Defence', size: 3, k: 3, ai: 'perfect', goal: 'draw', cpuFirst: true },
+  { name: 'Hot Potato', size: 4, k: 3, ai: 'guard', goal: 'misere' },
+  { name: 'Wide Open', size: 5, k: 4, ai: 'blocker', goal: 'win' },
+  // Advanced
+  { name: 'Line Count', size: 4, k: 3, ai: 'guard', goal: 'score' },
+  { name: 'Round the Edge', size: 4, k: 4, ai: 'guard', goal: 'win', wrap: true },
+  { name: 'Stacking Four', size: 5, k: 4, ai: 'guard', goal: 'win', gravity: true },
+  { name: 'Double Trouble', size: 5, k: 3, ai: 'guard', goal: 'double' },
+  { name: 'Short Memory', size: 4, k: 3, ai: 'guard', goal: 'win', vanish: 4, cpuFirst: true },
+  { name: 'Twice as Fast', size: 5, k: 4, ai: 'rookie', goal: 'win', cpuTwice: true },
+  { name: 'Treasure Row', size: 5, k: 4, ai: 'guard', goal: 'gold', map: '*...*/...../...../...../*...*' },
+  // Expert
+  { name: 'Hole in the Middle', size: 5, k: 4, ai: 'smart', goal: 'win', map: '...../...../..#../...../.....' },
+  { name: 'Stone Wall', size: 4, k: 4, ai: 'sharp', goal: 'draw', cpuFirst: true },
+  { name: 'Do Not Touch', size: 5, k: 3, ai: 'guard', goal: 'misere', cpuFirst: true },
+  { name: 'Find the Fork', size: 4, k: 3, ai: 'sharp', goal: 'win', limit: 3, map: 'O.../...X/X..O/.OX.' },
+  { name: 'Donut World', size: 5, k: 4, ai: 'smart', goal: 'win', wrap: true, cpuFirst: true },
+  { name: 'Line Harvest', size: 5, k: 3, ai: 'smart', goal: 'score' },
+  // Master
+  { name: 'Grand Board', size: 6, k: 4, ai: 'smart', goal: 'win' },
+  { name: 'Deep Drop', size: 5, k: 4, ai: 'smart', goal: 'win', gravity: true, cpuFirst: true },
+  { name: 'Ghost Duel', size: 3, k: 3, ai: 'sharp', goal: 'win', vanish: 3, cpuFirst: true },
+  { name: 'Long Siege', size: 6, k: 4, ai: 'sharp', goal: 'survive', limit: 12, cpuFirst: true },
+  { name: 'Five Alive', size: 6, k: 5, ai: 'guard', goal: 'win' },
+  { name: 'Against the Clock', size: 5, k: 4, ai: 'smart', goal: 'win', limit: 6 },
+  // Challenge
+  { name: 'Two on One', size: 6, k: 5, ai: 'smart', goal: 'survive', limit: 6, cpuTwice: true },
+  { name: 'Endless Field', size: 6, k: 4, ai: 'sharp', goal: 'win', wrap: true },
+  { name: 'Poison Lines', size: 6, k: 3, ai: 'smart', goal: 'misere' },
+  { name: 'Twin Fours', size: 6, k: 4, ai: 'smart', goal: 'double' },
+  { name: 'The Long Combo', size: 5, k: 4, ai: 'sharp', goal: 'win', limit: 4, map: 'X..O./...X./OXX../.O.../O....' },
+  { name: 'Territory War', size: 6, k: 4, ai: 'sharp', goal: 'score' },
+  // Ultimate
+  { name: 'Gravity Master', size: 6, k: 4, ai: 'sharp', goal: 'win', gravity: true },
+  { name: 'The Maze', size: 6, k: 4, ai: 'guard', goal: 'win', map: '...#../.#..../....#./.#..../....#./..#...' },
+  { name: 'Double Turn', size: 6, k: 5, ai: 'sharp', goal: 'win', youTwice: true, cpuFirst: true },
+  { name: 'Fading Fortress', size: 5, k: 4, ai: 'sharp', goal: 'win', vanish: 5 },
+  { name: 'Four Crowns', size: 6, k: 4, ai: 'sharp', goal: 'gold', map: '*....*/....../....../....../....../*....*' },
+  { name: 'The Grand Final', size: 6, k: 4, ai: 'sharp', goal: 'double', wrap: true, cpuFirst: true }
+];
+
+// Your moves in a very good solution of each level (3 stars if you match it)
+const LEVEL_PARS = [
+  3, 3, 4, 3, 3, 3, 4, 4, 4, 3,
+  5, 4, 2, 4, 5, 3, 4, 5, 4, 8,
+  5, 6, 5, 3, 4, 4, 8, 8, 8, 2,
+  5, 13, 5, 6, 5, 12, 5, 5, 6, 5,
+  15, 7, 3, 18, 6, 4, 7, 5, 10, 7
+];
+
+const lineCache = {};
+
+// Every possible line of k squares on the board (edges join up when `wrap`)
+function levelLines(level) {
+  const key = level.size + '/' + level.k + '/' + (level.wrap ? 'w' : '');
+  if (lineCache[key]) return lineCache[key];
+  const n = level.size;
+  const seen = new Set();
+  const lines = [];
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) {
+        const line = [];
+        for (let i = 0; i < level.k; i++) {
+          let cx = x + dx * i;
+          let cy = y + dy * i;
+          if (level.wrap) {
+            cx = (cx + n) % n;
+            cy = (cy + n) % n;
+          }
+          if (cx < 0 || cx >= n || cy >= n) break;
+          line.push(cy * n + cx);
+        }
+        if (line.length < level.k) continue;
+        const id = line.slice().sort(function (a, b) { return a - b; }).join();
+        if (!seen.has(id)) {
+          seen.add(id);
+          lines.push(line);
+        }
+      }
+    }
+  }
+  lines.at = Array.from({ length: n * n }, function () { return []; });
+  for (const line of lines) for (const i of line) lines.at[i].push(line);
+  lineCache[key] = lines;
+  return lines;
+}
+
+function newLevelGame(number) {
+  const level = LEVELS[number - 1];
+  const map = level.map ? level.map.replace(/\//g, '') : '.'.repeat(level.size * level.size);
+  const game = {
+    number: number,
+    board: Array.from(map, function (c) { return c === 'X' || c === 'O' || c === '#' ? c : null; }),
+    gold: [],
+    order: { X: [], O: [] },   // oldest mark first (for vanishing marks)
+    moves: 0,                  // marks you have placed
+    turn: level.cpuFirst ? 'O' : 'X',
+    left: 1,                   // marks still to place this turn
+    done: null,                // 'win' | 'lose'
+    line: null
+  };
+  for (let i = 0; i < map.length; i++) {
+    if (map[i] === '*') game.gold.push(i);
+    if (map[i] === 'X' || map[i] === 'O') game.order[map[i]].push(i);
+  }
+  if (level.youTwice && game.turn === 'X') game.left = 2;
+  if (level.cpuTwice && game.turn === 'O') game.left = 2;
+  return game;
+}
+
+function cloneGame(game) {
+  return {
+    number: game.number, board: game.board.slice(), gold: game.gold,
+    order: { X: game.order.X.slice(), O: game.order.O.slice() },
+    moves: game.moves, turn: game.turn, left: game.left, done: game.done, line: game.line
+  };
+}
+
+// The squares that can be played. With gravity only the lowest empty one per column.
+function openCells(game) {
+  const level = LEVELS[game.number - 1];
+  const cells = [];
+  if (!level.gravity) {
+    for (let i = 0; i < game.board.length; i++) if (game.board[i] === null) cells.push(i);
+    return cells;
+  }
+  for (let x = 0; x < level.size; x++) {
+    const cell = dropCell(game, x);
+    if (cell !== -1) cells.push(cell);
+  }
+  return cells;
+}
+
+// With gravity, a tap anywhere in a column drops the mark to the bottom
+function dropCell(game, index) {
+  const n = LEVELS[game.number - 1].size;
+  for (let y = n - 1; y >= 0; y--) {
+    const cell = y * n + (index % n);
+    if (game.board[cell] === null) return cell;
+  }
+  return -1;
+}
+
+function fullLines(game, player) {
+  return levelLines(LEVELS[game.number - 1]).filter(function (line) {
+    return line.every(function (i) { return game.board[i] === player; });
+  });
+}
+
+// Puts the mark of whoever's turn it is on `index` and applies the level's rules
+function levelPlace(game, index) {
+  const level = LEVELS[game.number - 1];
+  const player = game.turn;
+  game.board[index] = player;
+  game.order[player].push(index);
+  if (level.vanish && game.order[player].length > level.vanish) {
+    game.board[game.order[player].shift()] = null;
+  }
+  if (player === 'X') game.moves++;
+
+  const lines = fullLines(game, player);
+  const me = player === 'X';
+  if (level.goal === 'misere') {
+    if (lines.length) endLevelGame(game, me ? 'lose' : 'win', lines[0]);
+  } else if (level.goal === 'double') {
+    if (lines.length >= 2) endLevelGame(game, me ? 'win' : 'lose', lines[0]);
+  } else if (level.goal === 'gold' && me) {
+    const gold = lines.find(function (line) { return line.some(function (i) { return game.gold.includes(i); }); });
+    if (gold) endLevelGame(game, 'win', gold);
+  } else if (level.goal !== 'score' && lines.length) {
+    endLevelGame(game, me ? 'win' : 'lose', lines[0]);
+  }
+  if (game.done) return;
+
+  if (openCells(game).length === 0) {
+    let result = level.goal === 'draw' || level.goal === 'survive' ? 'win' : 'lose';
+    if (level.goal === 'score') result = fullLines(game, 'X').length > fullLines(game, 'O').length ? 'win' : 'lose';
+    endLevelGame(game, result, null);
+    return;
+  }
+  if (me && level.limit && level.goal !== 'survive' && game.moves >= level.limit) {
+    endLevelGame(game, 'lose', null);
+    return;
+  }
+
+  game.left--;
+  if (game.left > 0) return;
+  game.turn = me ? 'O' : 'X';
+  game.left = (game.turn === 'X' ? level.youTwice : level.cpuTwice) ? 2 : 1;
+  if (game.turn === 'X' && level.goal === 'survive' && game.moves >= level.limit) endLevelGame(game, 'win', null);
+}
+
+function endLevelGame(game, result, line) {
+  game.done = result;
+  game.line = line;
+}
+
+// A repeatable "random" number from the position, so the rival never surprises twice
+function positionHash(game, salt) {
+  let h = 2166136261 ^ (game.number * 31 + salt);
+  for (const c of game.board) h = Math.imul(h ^ (c === null ? 46 : c.charCodeAt(0)), 16777619);
+  return (h >>> 0) % 100003;
+}
+
+// Would `player` complete a line by playing `index`?
+function makesLine(game, index, player) {
+  const level = LEVELS[game.number - 1];
+  // With vanishing marks, placing a new one first lifts the oldest
+  const lifted = level.vanish && game.order[player].length >= level.vanish ? game.order[player][0] : -1;
+  return levelLines(level).at[index].some(function (line) {
+    return line.every(function (i) { return i === index || (i !== lifted && game.board[i] === player); });
+  });
+}
+
+// How useful a square is for `player`: longer unblocked lines count much more
+function squareValue(game, index, player) {
+  let value = 0;
+  for (const line of levelLines(LEVELS[game.number - 1]).at[index]) {
+    let mine = 0;
+    let dead = false;
+    for (const i of line) {
+      if (game.board[i] === player) mine++;
+      else if (game.board[i] !== null) dead = true;
+    }
+    if (!dead) value += Math.pow(5, mine);
+  }
+  return value;
+}
+
+// How many different squares would win next turn after `player` plays `index`
+function threatsAfter(game, index, player) {
+  const level = LEVELS[game.number - 1];
+  const spots = new Set();
+  for (const line of levelLines(level).at[index]) {
+    let gap = -1;
+    let gaps = 0;
+    for (const i of line) {
+      if (i === index || game.board[i] === player) continue;
+      gap = game.board[i] === null ? i : -2;
+      gaps++;
+    }
+    // with gravity, only a square that can be reached next turn counts
+    if (gaps === 1 && gap >= 0 && (!level.gravity || dropCell(game, gap) === gap)) spots.add(gap);
+  }
+  return spots.size;
+}
+
+function chooseLevelMove(game) {
+  const level = LEVELS[game.number - 1];
+  const cells = openCells(game);
+  const pick = function (list) { return list[positionHash(game, 7) % list.length]; };
+  const best = function (list, score) {
+    let top = -Infinity;
+    let choices = [];
+    for (const i of list) {
+      const s = score(i);
+      if (s > top) {
+        top = s;
+        choices = [i];
+      } else if (s === top) choices.push(i);
+    }
+    return pick(choices);
+  };
+
+  if (level.goal === 'misere') {
+    const safe = cells.filter(function (i) { return !makesLine(game, i, 'O'); });
+    const list = safe.length ? safe : cells;
+    return level.ai === 'smart' ? best(list, function (i) { return -squareValue(game, i, 'O'); }) : pick(list);
+  }
+  if (level.ai === 'perfect') {
+    return best(cells, function (i) {
+      const board = game.board.slice();
+      board[i] = 'O';
+      return minimax(board, 'X', 1);
+    });
+  }
+  if (level.ai === 'rookie') return pick(cells);
+
+  if (level.ai !== 'blocker' && level.goal !== 'score') {
+    const win = cells.find(function (i) { return makesLine(game, i, 'O'); });
+    if (win !== undefined) return win;
+  }
+  if (level.ai !== 'greedy' && level.goal !== 'score') {
+    const block = cells.find(function (i) { return makesLine(game, i, 'X'); });
+    if (block !== undefined) return block;
+  }
+  if (level.ai === 'blocker' || level.ai === 'guard') return pick(cells);
+  if (level.ai === 'greedy') return best(cells, function (i) { return squareValue(game, i, 'O'); });
+  return best(cells, function (i) {
+    let value = squareValue(game, i, 'O') * 1.1 + squareValue(game, i, 'X');
+    if (level.ai === 'sharp' && level.goal !== 'score') {
+      if (threatsAfter(game, i, 'O') > 1) value += 5000;
+      if (threatsAfter(game, i, 'X') > 1) value += 2000;
+    }
+    return value;
+  });
+}
+/* LEVEL-LOGIC-END */
+
+/* =========================================================
+   11. LEVEL MODE: screens, saving and playing
+   ---------------------------------------------------------
+   Progress has its own key, so the scores of the normal modes
+   are never touched.
+   ========================================================= */
+
+const LEVEL_KEY = 'retroverse:tic-tac-toe';
+const levelScreen = document.getElementById('level-screen');
+const appElement = document.querySelector('.app');
+const levelTries = {};          // tries per level since the page opened
+let levelDelay = CPU_DELAY_MS;  // the tests set 0 so the rival answers at once
+
+function loadProgress() {
+  const fresh = { version: 1, unlocked: 1, levels: {} };
+  try {
+    const saved = JSON.parse(localStorage.getItem(LEVEL_KEY));
+    if (!saved || saved.version !== 1 || typeof saved.levels !== 'object' || !saved.levels) return fresh;
+    let unlocked = Math.max(1, Math.floor(saved.unlocked) || 1);
+    // A finished level always opens the next one, even in a save made with fewer levels
+    for (const key of Object.keys(saved.levels)) {
+      if (saved.levels[key] && saved.levels[key].stars > 0) unlocked = Math.max(unlocked, Number(key) + 1);
+    }
+    return { version: 1, unlocked: Math.min(LEVELS.length, unlocked), levels: saved.levels };
+  } catch (error) {
+    return fresh;
+  }
+}
+
+let progressData = loadProgress();
+
+function saveProgress() {
+  try {
+    localStorage.setItem(LEVEL_KEY, JSON.stringify(progressData));
+  } catch (error) {
+    // Storage blocked: levels still work for this visit.
+  }
+}
+
+// Winning goals are ranked by moves; holding and counting goals by tries
+function countsMoves(level) {
+  return level.goal === 'win' || level.goal === 'misere' || level.goal === 'gold' || level.goal === 'double';
+}
+
+function levelStars(number) {
+  const level = LEVELS[number - 1];
+  if (!countsMoves(level)) return Math.max(1, 4 - (levelTries[number] || 1));
+  const moves = state.level.moves;
+  const par = LEVEL_PARS[number - 1];
+  return moves <= par ? 3 : moves <= par + 2 ? 2 : 1;
+}
+
+function goalText(level) {
+  const row = level.k + ' in a row';
+  const text = {
+    win: 'Get ' + row + (level.limit ? ' within ' + level.limit + ' moves' : ''),
+    draw: 'Never let the CPU get ' + row,
+    survive: 'Survive ' + level.limit + ' moves without the CPU getting ' + row,
+    misere: 'Force the CPU to make ' + row + '. Make it yourself and you lose',
+    score: 'When the board is full, own more lines of ' + level.k + ' than the CPU',
+    double: 'Be first to make TWO lines of ' + level.k,
+    gold: 'Make ' + row + ' through a gold square'
+  }[level.goal];
+  const twists = [];
+  if (level.wrap) twists.push('lines wrap round the edges');
+  if (level.gravity) twists.push('marks fall down');
+  if (level.vanish) twists.push('only your newest ' + level.vanish + ' marks stay (same for the CPU)');
+  if (level.cpuTwice) twists.push('the CPU places two marks a turn');
+  if (level.youTwice) twists.push('you place two marks a turn');
+  return text + (twists.length ? ' · ' + twists.join(' · ') : '');
+}
+
+function tierOf(number) {
+  return TIERS.find(function (t) { return number >= t.from && number <= t.to; }).name;
+}
+
+function renderLevels() {
+  const list = document.getElementById('level-list');
+  list.textContent = '';
+  let total = 0;
+  for (const tier of TIERS) {
+    const heading = document.createElement('h3');
+    heading.textContent = tier.name;
+    const grid = document.createElement('div');
+    grid.className = 'level-grid';
+    for (let n = tier.from; n <= tier.to; n++) {
+      const record = progressData.levels[n];
+      const stars = record ? record.stars : 0;
+      total += stars;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'level-tile' + (stars ? ' done' : '');
+      button.dataset.level = n;
+      button.disabled = n > progressData.unlocked;
+      button.setAttribute('aria-label', 'Level ' + n + ', ' + LEVELS[n - 1].name +
+        (button.disabled ? ', locked' : ', ' + stars + ' of 3 stars'));
+      const num = document.createElement('b');
+      num.textContent = n;
+      const mark = document.createElement('small');
+      mark.textContent = button.disabled ? '🔒' : '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      button.append(num, mark);
+      button.addEventListener('click', function () {
+        playSound('click');
+        startLevel(n);
+      });
+      grid.appendChild(button);
+    }
+    list.append(heading, grid);
+  }
+  document.getElementById('level-total').textContent = '★ ' + total + ' / ' + LEVELS.length * 3;
+}
+
+function openLevels() {
+  openMenu();
+  menuOverlay.hidden = true;
+  renderLevels();
+  levelScreen.hidden = false;
+  appElement.classList.add('picking');
+  const current = levelScreen.querySelector('[data-level="' + progressData.unlocked + '"]');
+  if (current) {
+    current.focus({ preventScroll: true });
+    current.scrollIntoView({ block: 'center' });
+  }
+}
+
+// Puts the ordinary 3x3 game back (also hides the level screen)
+function leaveLevel() {
+  levelScreen.hidden = true;
+  appElement.classList.remove('picking', 'in-level');
+  document.getElementById('level-bar').hidden = true;
+  document.getElementById('again-btn').textContent = 'Play Again';
+  document.getElementById('result-menu-btn').textContent = 'Menu';
+  if (!state.level) return;
+  state.level = null;
+  state.board = Array(9).fill(null);
+  state.placedAt = Array(9).fill(0);
+  state.winLine = null;
+  state.winner = null;
+  state.cursorCell = 4;
+  particles = [];
+}
+
+function startLevel(number) {
+  if (number < 1 || number > LEVELS.length || number > progressData.unlocked) return;
+  clearTimers();
+  leaveLevel();
+  const level = LEVELS[number - 1];
+  levelTries[number] = (levelTries[number] || 0) + 1;
+  state.level = newLevelGame(number);
+  state.board = state.level.board;
+  state.placedAt = Array(state.board.length).fill(0);
+  state.winner = null;
+  state.winLine = null;
+  state.cpuThinking = false;
+  state.currentPlayer = state.level.turn;
+  state.cursorCell = Math.floor(level.size / 2) * level.size + Math.floor(level.size / 2);
+  state.hoverCell = -1;
+  state.phase = 'playing';
+  state.roundStartedAt = performance.now();
+  particles = [];
+
+  appElement.classList.add('in-level');
+  document.getElementById('level-bar').hidden = false;
+  document.getElementById('level-title').textContent =
+    'Level ' + number + ' · ' + tierOf(number) + ' · ' + level.name;
+  document.getElementById('level-goal').textContent = goalText(level);
+  menuOverlay.hidden = true;
+  resultOverlay.hidden = true;
+  resizeCanvas();
+  canvas.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+  continueLevel();
+}
+
+function levelTap(index) {
+  const game = state.level;
+  const cell = LEVELS[game.number - 1].gravity ? dropCell(game, index) : index;
+  if (cell === -1 || state.board[cell] !== null) {
+    playSound('invalid');
+    return;
+  }
+  playLevelMark(cell);
+}
+
+function playLevelMark(cell) {
+  state.placedAt[cell] = performance.now();
+  playSound(state.level.turn === 'X' ? 'placeX' : 'placeO');
+  levelPlace(state.level, cell);
+  continueLevel();
+}
+
+// After every mark: end the level, wait for you, or let the CPU answer
+function continueLevel() {
+  const game = state.level;
+  if (game.done) {
+    completeLevel();
+    return;
+  }
+  state.currentPlayer = game.turn;
+  state.cpuThinking = game.turn === CPU;
+  updateStatus();
+  if (!state.cpuThinking) return;
+  const answer = function () {
+    cpuTimer = null;
+    state.cpuThinking = false;
+    playLevelMark(chooseLevelMove(state.level));
+  };
+  if (levelDelay > 0) cpuTimer = setTimeout(answer, levelDelay);
+  else answer();
+}
+
+function completeLevel() {
+  const game = state.level;
+  const number = game.number;
+  const level = LEVELS[number - 1];
+  const won = game.done === 'win';
+  let stars = 0;
+  state.phase = 'over';
+  state.cpuThinking = false;
+  state.winner = won ? HUMAN : CPU;
+  state.winLine = game.line;
+  state.roundEndedAt = performance.now();
+
+  if (won) {
+    stars = levelStars(number);
+    const score = countsMoves(level) ? game.moves : levelTries[number];
+    const old = progressData.levels[number];
+    progressData.levels[number] = {
+      stars: Math.max(stars, old ? old.stars : 0),
+      best: old && old.best ? Math.min(old.best, score) : score
+    };
+    progressData.unlocked = Math.max(progressData.unlocked, Math.min(LEVELS.length, number + 1));
+    saveProgress();
+    playSound('win');
+    if (game.line) spawnConfetti(game.line, HUMAN);
+  } else {
+    playSound('lose');
+    state.shakeUntil = state.roundEndedAt + SHAKE_MS;
+  }
+  updateStatus();
+
+  const show = function () {
+    resultTimer = null;
+    resultTitle.textContent = won ? (number === LEVELS.length ? 'All Clear!' : 'Level Clear') : 'Try Again';
+    resultTitle.className = 'overlay-title ' + (won ? 'draw' : 'win-o');
+    const best = progressData.levels[number] && progressData.levels[number].best;
+    resultText.textContent = won
+      ? '★'.repeat(stars) + '☆'.repeat(3 - stars) + ' · Best: ' + best + (countsMoves(level) ? ' moves' : ' tries')
+      : goalText(level).split(' · ')[0];
+    document.getElementById('again-btn').textContent =
+      won && number < LEVELS.length ? 'Next Level' : 'Replay';
+    document.getElementById('result-menu-btn').textContent = 'Levels';
+    resultOverlay.hidden = false;
+    document.getElementById('again-btn').focus({ preventScroll: true });
+  };
+  if (levelDelay > 0) resultTimer = setTimeout(show, RESULT_DELAY_MS);
+  else show();
+}
+
+function nextFromResult() {
+  const number = state.level.number;
+  const next = state.level.done === 'win' && number < LEVELS.length;
+  startLevel(next ? number + 1 : number);
+}
+
+function levelStatusText() {
+  const game = state.level;
+  const level = LEVELS[game.number - 1];
+  if (game.done) return game.done === 'win' ? 'Goal reached!' : 'Not this time';
+  if (state.cpuThinking) return 'CPU is thinking…';
+  let text = 'Your turn';
+  if (level.youTwice) text += ' (' + game.left + ' left)';
+  if (level.limit) text += ' · move ' + (game.moves + 1) + '/' + level.limit;
+  if (level.goal === 'score') {
+    text += ' · lines ' + fullLines(game, 'X').length + '-' + fullLines(game, 'O').length;
+  }
+  if (level.goal === 'double') {
+    text += ' · lines ' + fullLines(game, 'X').length + '/2';
+  }
+  return text;
+}
+
+// Blocked and gold squares are painted under the marks
+function drawLevelSquares() {
+  if (!state.level) return;
+  const size = cellSize();
+  const n = gridSize();
+  for (let i = 0; i < state.board.length; i++) {
+    const x = (i % n) * size + size * 0.1;
+    const y = Math.floor(i / n) * size + size * 0.1;
+    if (state.board[i] === '#') {
+      ctx.fillStyle = '#4a3f86';
+      roundedRect(x, y, size * 0.8, size * 0.8, 6);
+      ctx.fill();
+    }
+    if (state.level.gold.includes(i)) {
+      ctx.fillStyle = 'rgba(255, 210, 63, 0.28)';
+      roundedRect(x, y, size * 0.8, size * 0.8, 6);
+      ctx.fill();
+      ctx.strokeStyle = COLORS.win;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+}
+
+// The mark that will disappear when its owner places the next one is faded
+function isAboutToVanish(index) {
+  const game = state.level;
+  if (!game || game.done) return false;
+  const vanish = LEVELS[game.number - 1].vanish;
+  const mark = game.board[index];
+  return !!vanish && !!game.order[mark] && game.order[mark].length >= vanish && game.order[mark][0] === index;
+}
+
+document.getElementById('levels-btn').addEventListener('click', function () {
+  playSound('click');
+  openLevels();
+});
+document.getElementById('levels-back').addEventListener('click', function () {
+  playSound('click');
+  openMenu();
 });
 
 /* =========================================================
