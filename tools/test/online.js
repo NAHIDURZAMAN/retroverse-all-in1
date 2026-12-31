@@ -101,13 +101,13 @@ async function main() {
   await tab(third, '♥ Room');
   await waitText(third, 'Ludo');
   check(true, 'the room has its own favourite list, shared by members');
-  await guest.click('text=I want to play');
+  await guest.locator('.item', { hasText: 'Ludo' }).getByRole('button', { name: 'I want to play' }).click();
   await waitText(host, 'Babu wants to play Ludo');
   check(true, 'a member can ask to play a game');
 
   // ---- Choose a game, get ready, play ----
   await tab(host, 'Games');
-  await host.locator('.item').getByRole('button', { name: 'Play', exact: true }).click();
+  await host.locator('.item', { hasText: 'Ludo' }).getByRole('button', { name: 'Play', exact: true }).click();
   await waitText(guest, 'Play Ludo?');
   check(await host.locator('.offer button.primary').isDisabled(), 'the game cannot start until someone else is ready');
   await guest.click("text=Yes, I'm ready");
@@ -154,6 +154,80 @@ async function main() {
   await guest.waitForFunction(() => !document.querySelector('iframe'));
   await waitText(guest, 'Everyone ok?');
   check(true, 'after the game all are back in the same room, chat kept');
+
+  // ---- Tic Tac Toe, Connect Four and Chess between two players ----
+  const choose = async (title) => {
+    await tab(host, 'Games');
+    await host.locator('.item', { hasText: title }).getByRole('button', { name: 'Play', exact: true }).click();
+    await guest.click("text=Yes, I'm ready");
+    await host.click('text=Start game');
+    const f = [await board(host), await board(guest)];
+    await host.waitForFunction(() => document.querySelector('.status').textContent.length > 0, null, { timeout: 30000 });
+    await guest.waitForFunction(() => document.querySelector('.status').textContent.length > 0, null, { timeout: 30000 });
+    return f;
+  };
+  const says = (p, text) => p.waitForFunction((t) => document.querySelector('.status').textContent.includes(t), text, { timeout: 20000 });
+  const finishGame = async () => { await host.click('.bar >> text=End game'); await guest.waitForFunction(() => !document.querySelector('iframe')); };
+
+  let [a, b] = await choose('Tic Tac Toe');
+  await says(host, 'Your turn');
+  await says(guest, 'Waiting for Asha');
+  await b.evaluate(() => handleHumanMove(4));
+  await sleep(400);
+  check(await a.evaluate(() => state.board[4] === null), 'Tic Tac Toe: cannot move out of turn');
+  const play = async (cells) => {
+    for (let i = 0; i < cells.length; i++) {
+      await (i % 2 ? b : a).locator('#game, canvas').first().waitFor();
+      await (i % 2 ? b : a).evaluate((c) => handleHumanMove(c), cells[i]);
+      await (i % 2 ? a : b).waitForFunction((c) => state.board[c] !== null, cells[i]);
+    }
+  };
+  await play([0, 3, 1, 4, 2]);
+  await says(host, 'You win');
+  await says(guest, 'Asha wins');
+  check(true, 'Tic Tac Toe: a full game, with the winner on both phones');
+  await b.click('#again-btn');
+  await a.waitForFunction(() => state.phase === 'playing' && state.board.every((c) => c === null));
+  await says(guest, 'Your turn');
+  check(true, 'Tic Tac Toe: rematch, and the other player starts');
+  await finishGame();
+
+  [a, b] = await choose('Connect Four');
+  for (const [i, col] of [0, 1, 0, 1, 0, 1, 0].entries()) {
+    await (i % 2 ? b : a).evaluate((c) => humanDrop(c), col);
+    await (i % 2 ? a : b).waitForFunction((n) => state.history.length >= n, i + 1);
+  }
+  await says(host, 'You win');
+  await says(guest, 'Asha wins');
+  check(true, 'Connect Four: a full game, with the winner on both phones');
+  await finishGame();
+
+  [a, b] = await choose('Chess');
+  await says(host, 'Your turn');
+  const move = async (frame, other, from, to, count) => {
+    await frame.waitForFunction((n) => S.history.length === n && !S.slide, count - 1);
+    await frame.evaluate(([f, t]) => { choose(squareIndex(f)); choose(squareIndex(t)); }, [from, to]);
+    await other.waitForFunction((n) => S.history.length >= n, count, { timeout: 15000 }).catch(async (e) => {
+      for (const fr of [frame, other]) console.log(JSON.stringify(await fr.evaluate(() => ({ h: S.history.length, st: game.state, turn: S.pos.turn, picked: S.picked, status: parent.document.querySelector('.status').textContent, choose: String(choose).slice(0, 40), tryMove: String(tryMove).slice(0, 60) }))));
+      throw e;
+    });
+  };
+  await b.evaluate(() => { choose(squareIndex('e7')); choose(squareIndex('e5')); });
+  await sleep(400);
+  check(await a.evaluate(() => S.history.length === 0), 'Chess: cannot move out of turn');
+  await move(a, b, 'f2', 'f3', 1);
+  await move(b, a, 'e7', 'e5', 2);
+  await guest.reload();
+  b = await board(guest);
+  await b.waitForFunction(() => typeof S !== 'undefined' && S.history.length === 2, null, { timeout: 30000 });
+  check(true, 'Chess: a reloaded player gets the board back');
+  await move(a, b, 'g2', 'g4', 3);
+  await move(b, a, 'd8', 'h4', 4);
+  await says(guest, 'You win');
+  await says(host, 'Babu wins');
+  check(true, 'Chess: checkmate shows on both phones');
+  if (shots) await guest.screenshot({ path: `${shots}/room-chess.png` });
+  await finishGame();
 
   // ---- More than one room, and reopening ----
   const other = await player('Dipu');

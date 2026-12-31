@@ -160,7 +160,7 @@
             <button class="btn" type="submit">Join room</button></form><p id="code-error" role="alert"></p></section>
         </div>
         ${myRooms()}
-        <h2>Same device</h2><p class="note">These games can be played by two or more people on one screen. Online rooms have Ludo only for now.</p>
+        <h2>Same device</h2><p class="note">These games can be played by two or more people on one screen. Online rooms have Ludo, Chess, Tic Tac Toe and Connect Four.</p>
         <div class="grid">${GAMES.filter((g) => g.twoPlayer).map((g) => card(g, data)).join('')}</div>`;
     },
 
@@ -177,7 +177,7 @@
           [(data.matches || []).filter((m) => m.won).length, 'Online wins'], [(data.matches || []).filter((m) => !m.won).length, 'Online losses']]
           .map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
         <h2>Online matches</h2>
-        ${(data.matches || []).length ? `<ul class="list">${data.matches.slice(0, 10).map((m) => `<li><span>Ludo · ${m.players} players · ${m.won ? 'You won' : `${esc(m.winner)} won`}</span><span>${ago(m.time)}</span></li>`).join('')}</ul>` : '<p class="note">No online matches yet.</p>'}
+        ${(data.matches || []).length ? `<ul class="list">${data.matches.slice(0, 10).map((m) => `<li><span>${esc(m.title || 'Ludo')} · ${m.players} players · ${m.won ? 'You won' : `${esc(m.winner)} won`}</span><span>${ago(m.time)}</span></li>`).join('')}</ul>` : '<p class="note">No online matches yet.</p>'}
         <h2>Achievements</h2><ul class="list">${achievements(s, dailies).map(([icon, name, now, need]) =>
           `<li class="${now >= need ? '' : 'locked'}"><span>${icon} ${name}</span><span>${now >= need ? '✅' : `${now}/${need}`}</span></li>`).join('')}</ul>
         ${row('Favourite games', Object.keys(data.favourites).filter((id) => byId[id]).map((id) => byId[id]), data, '<a href="#/favourites">View all</a>')}

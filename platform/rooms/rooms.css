@@ -47,3 +47,5 @@ iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
 .playing header, .playing nav, .playing .panel { display: none !important; }
 .playing .stage { flex: 1; order: -1; }
 .playing .chat { flex: none; height: 38%; }
+.status { min-height: 26px; padding: 2px 10px; text-align: center; font-weight: 700; color: #ffcf4a; }
+.status:empty { min-height: 0; padding: 0; }

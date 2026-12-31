@@ -31,5 +31,6 @@
       post({ t: 'loaded' });
     },
     leave: () => post({ t: 'back' }),
+    status: (text) => post({ t: 'status', text }),
   };
 })();

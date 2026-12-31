@@ -6,6 +6,9 @@
   /* global Peer, qrcode */
   const Store = window.RetroStore;
   const GAMES = {
+    'tic-tac-toe': { title: 'Tic Tac Toe', icon: '❌', url: 'games/01-tic-tac-toe/index.html', min: 2, max: 2 },
+    'four-in-a-row': { title: 'Connect Four', icon: '🔴', url: 'games/11-four-in-a-row/index.html', min: 2, max: 2 },
+    'royal-courtyard': { title: 'Chess', icon: '♟️', url: 'games/49-royal-courtyard/index.html', min: 2, max: 2 },
     'courtyard-ludo': { title: 'Ludo', icon: '🎲', url: 'games/100-courtyard-ludo/index.html', min: 2, max: 4, bots: true },
   };
   const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -330,7 +333,7 @@
   }
 
   /* ========================  GAME FRAME  ======================== */
-  let frame = null, frameRound = '', frameReady = false;
+  let frame = null, frameRound = '', frameReady = false, statusText = '';
 
   const toFrame = (msg) => { if (frame && frameReady) frame.contentWindow.postMessage(Object.assign({ rv: 1 }, msg), location.origin); };
 
@@ -341,6 +344,9 @@
       frameReady = true;
       const g = room.game;
       toFrame({ t: 'start', host: isHost, seat: seatOf(myId), bots: g.bots, room: { code, seats: g.players.map((p) => ({ name: p.name })) } });
+    } else if (msg.t === 'status') {
+      statusText = clean(msg.text, 60);
+      parts.status.textContent = statusText;
     } else if (msg.t === 'send') {
       if (isHost) broadcast({ t: 'game', data: msg.data }); else send(link, { t: 'game', data: msg.data });
     } else if (msg.t === 'back') {
@@ -360,10 +366,10 @@
     const form = el('form', { className: 'say', onsubmit: (e) => { e.preventDefault(); if (clean(input.value, 300)) act({ t: 'chat', text: input.value }); input.value = ''; } },
       input, el('button', { type: 'submit', className: 'primary', textContent: 'Send' }));
     parts = { head: el('header'), banner: el('div', { className: 'banner', role: 'status' }), offer: el('div', { className: 'offer' }), tabs: el('nav'), panel: el('div', { className: 'panel' }),
-      log, form, stage: el('div', { className: 'stage', hidden: true }), bar: el('div', { className: 'bar' }) };
+      log, form, stage: el('div', { className: 'stage', hidden: true }), bar: el('div', { className: 'bar' }), status: el('div', { className: 'status', role: 'status' }) };
     parts.chat = el('div', { className: 'chat' }, log, form);
     fill(app, parts.head, parts.banner, parts.offer, parts.tabs, parts.panel, parts.chat, parts.stage);
-    parts.stage.append(parts.bar);
+    parts.stage.append(parts.status, parts.bar);
   }
 
   /* The chat box is never rebuilt, so half-typed messages and the keyboard stay. */
@@ -406,7 +412,7 @@
     const mine = g.ready.includes(myId);
     const enough = room.members.filter((m) => m.online && g.ready.includes(m.id)).length >= (g.bots ? 1 : info.min);
     fill(parts.offer, el('b', { textContent: `${info.icon} Play ${info.title}?` }),
-      el('small', { textContent: `Ready (${names.length}/${info.max}): ${names.join(', ') || 'nobody yet'}` }),
+      el('small', { textContent: `Ready (${Math.min(names.length, info.max)}/${info.max}): ${names.join(', ') || 'nobody yet'}` }),
       isHost && info.bots && el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: g.bots, onchange: (e) => { g.bots = e.target.checked; sync(); } }), ' Computer joins'),
       el('div', { className: 'buttons' },
         isHost ? button('Start game', startGame, { className: 'primary', disabled: !enough }) : button(mine ? 'Not ready' : "Yes, I'm ready", () => act({ t: 'ready', ready: !mine }), { className: 'primary' }),
@@ -416,11 +422,11 @@
   function drawGames(favouritesOnly) {
     const ids = Object.keys(GAMES).filter((id) => !favouritesOnly || room.favs.includes(id));
     fill(parts.panel, 
-      el('p', { textContent: favouritesOnly ? 'This room’s favourite games. Everyone here sees this list.' : 'Multiplayer games. More games are coming.' }),
+      el('p', { textContent: favouritesOnly ? 'This room’s favourite games. Everyone here sees this list.' : 'Choose a game to play together.' }),
       ...ids.map((id) => {
         const info = GAMES[id], fav = room.favs.includes(id);
         return el('div', { className: 'item' }, el('span', { className: 'big', textContent: info.icon }),
-          el('span', { className: 'grow' }, el('b', { textContent: info.title }), el('small', { textContent: `${info.min}–${info.max} players` })),
+          el('span', { className: 'grow' }, el('b', { textContent: info.title }), el('small', { textContent: info.min === info.max ? `${info.min} players` : `${info.min}–${info.max} players` })),
           button(fav ? '♥' : '♡', () => act({ t: 'fav', game: id }), { className: 'icon', ariaLabel: `Room favourite ${info.title}`, ariaPressed: String(fav) }),
           isHost ? button('Play', () => { view.tab = 'chat'; propose(id); }, { className: 'primary', disabled: !!room.game })
             : button('I want to play', () => { view.tab = 'chat'; act({ t: 'want', game: id }); update(); }));
@@ -483,6 +489,8 @@
     frame = null;
     frameReady = false;
     frameRound = '';
+    statusText = '';
+    if (parts) parts.status.textContent = '';
     if (parts) { parts.stage.hidden = true; app.classList.remove('playing', 'chatting'); }
   }
 
