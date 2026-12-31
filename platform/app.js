@@ -5,7 +5,7 @@
   const byId = Object.fromEntries(GAMES.map((g) => [g.id, g]));
   const view = document.getElementById('view');
   const PAGE = 24;
-  const LUDO = 'games/100-courtyard-ludo/index.html';
+  const ROOM = 'room.html';
   const filters = { q: '', cat: 'All', difficulty: 0, players: 'all', sort: 'number', shown: PAGE };
   const favFilters = { q: '', cat: 'All', sort: 'added' };
 
@@ -80,6 +80,14 @@
       <form id="guest"><input id="guest-name" maxlength="16" autocomplete="nickname" placeholder="Nickname" aria-label="Nickname" value="${data.name === 'Player' ? '' : esc(data.name)}">
       ${avatarPicker(data)}<button class="btn" type="submit">Continue as Guest</button></form></section>`);
 
+  function myRooms() {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('retroverse:rooms')) || []; } catch (e) { /* none */ }
+    list = list.filter((r) => r && /^RV-[0-9A-Z]{5}$/.test(r.code));
+    if (!list.length) return '';
+    return `<h2>My rooms</h2><ul class="list">${list.map((r) => `<li><span>${esc(r.name || r.code)} <small>${r.code}${r.host ? ' · yours' : ''}</small></span><a class="btn" href="${ROOM}?open=${r.code}">Open</a></li>`).join('')}</ul>`;
+  }
+
   const pages = {
     home(data) {
       const recent = recentGames(data).slice(0, 10);
@@ -90,7 +98,7 @@
         <h1>Childhood classics, all in one place</h1>
         <p>${GAMES.length} original browser games. No download, no sign-up.</p>
         <div class="actions"><a class="btn big" href="#/games">Discover games</a>
-        <a class="btn ghost" href="${LUDO}?create">Create room</a>
+        <a class="btn ghost" href="${ROOM}?create">Create room</a>
         <a class="btn ghost" href="#/multiplayer">Join room</a></div>
       </section>
       ${row('Continue playing', recent, data, '', (g) => {
@@ -145,13 +153,14 @@
     multiplayer(data) {
       return `<h1>Multiplayer</h1>
         <div class="rooms">
-          <section class="panel"><h2>Create a room</h2><p>Online Ludo for 2 to 4 players. Share a code, link or QR code.</p>
-            <a class="btn" href="${LUDO}?create">Create room</a></section>
+          <section class="panel"><h2>Create a room</h2><p>Invite friends, chat, and choose a game together. Share a code, link or QR code.</p>
+            <a class="btn" href="${ROOM}?create">Create room</a></section>
           <section class="panel"><h2>Join a room</h2>
             <form id="join"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="RV-7K92Q" aria-label="Room code">
             <button class="btn" type="submit">Join room</button></form><p id="code-error" role="alert"></p></section>
         </div>
-        <h2>Same device</h2><p class="note">These games can be played by two or more people on one screen. Online play is Ludo only for now.</p>
+        ${myRooms()}
+        <h2>Same device</h2><p class="note">These games can be played by two or more people on one screen. Online rooms have Ludo only for now.</p>
         <div class="grid">${GAMES.filter((g) => g.twoPlayer).map((g) => card(g, data)).join('')}</div>`;
     },
 
@@ -278,13 +287,13 @@
     if (e.target.id !== 'join') return;
     e.preventDefault();
     const code = document.getElementById('code').value.toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^RV/, '');
-    if (code.length === 5) location.href = `${LUDO}?room=RV-${code}`;
+    if (code.length === 5) location.href = `${ROOM}?room=RV-${code}`;
     else document.getElementById('code-error').textContent = 'A room code looks like RV-7K92Q.';
   });
   window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
   // Coming back with the Back button may restore an old copy of the page.
   const invite = new URLSearchParams(location.search).get('room');
-  if (invite) location.replace(`${LUDO}?room=${encodeURIComponent(invite)}`);
+  if (invite) location.replace(`${ROOM}?room=${encodeURIComponent(invite)}`);
   window.addEventListener('pageshow', (e) => { if (e.persisted) render(); });
   render();
 })();

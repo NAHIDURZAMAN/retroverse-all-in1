@@ -2,13 +2,14 @@
    sends the board to everyone; guests only send "roll" and "move pawn n". */
 (function () {
   'use strict';
-  if (!window.RetroRoom || !/[?&](create|room)/.test(location.search)) return;
+  if (!window.RetroRoom || !/[?&]embedded/.test(location.search)) return;
   /* global S:writable, COLORS, EXTRA, W, sound, game, rollDie, moveToken, pawnSpot, begin, $ */
 
   // Two players sit in opposite gardens.
   const PLACES = { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] };
   const colourNames = COLORS.map((c) => c.name);
   let net = null, people = [], lastSent = '', myColour = 0, awayTimers = {};
+  let synced = false;
   const gone = new Set(); // seats whose player is not connected
   const colourOf = (seat) => PLACES[people.length][seat];
   const mine = () => S.turn === myColour && S.seats[S.turn] === 'human';
@@ -47,7 +48,7 @@
     $('pause-btn').hidden = true;
     window.addEventListener('keydown', (e) => { if (['r', 'R', 'p', 'P', 'Escape'].includes(e.key)) e.stopImmediatePropagation(); }, true);
     $('result-back').addEventListener('click', (e) => { e.stopImmediatePropagation(); window.RetroRoom.leave(); }, true);
-    $('result-back').textContent = 'Leave room';
+    $('result-back').textContent = 'Back to room';
 
     window.drawGame = (c, time) => {
       original.drawGame(c, time);
@@ -71,6 +72,7 @@
     net.send({ k: 'state', s: snapshot() });
   }
   function record(winnerColour) {
+    if (myColour === undefined) return; // only watching
     window.RetroStore.update((d) => {
       d.matches = [{ game: 'courtyard-ludo', time: Date.now(), players: people.length, won: winnerColour === myColour, winner: COLORS[winnerColour].name }, ...(d.matches || [])].slice(0, 30);
     });
@@ -117,10 +119,16 @@
       people.forEach((p, i) => { if (p) COLORS[colourOf(i)].name = p.name; });
       takeOver();
       sound.init();
-      if (net.host) { hostRules(); newMatch(); publish(true); } else { guestRules(); newMatch(); }
+      if (net.host) { hostRules(); newMatch(); publish(true); return; }
+      guestRules();
+      newMatch();
+      // The host's game may still be loading, so ask until the board arrives.
+      const ask = () => { if (!synced) { net.send({ a: 'sync' }); setTimeout(ask, 1500); } };
+      ask();
     },
     hostReceive(seat, msg) {
       if (!msg) return;
+      if (msg.a === 'sync') { publish(true); if (result) net.send({ k: 'end', r: result.r, winner: result.winner }); return; }
       if (msg.a === 'again') { if (game.state === 'result') window.startExtra(); return; }
       if (game.state === 'playing' && S.turn === colourOf(seat) && S.seats[S.turn] === 'human') act(msg);
     },
@@ -128,6 +136,7 @@
       if (msg.k === 'state') {
         const before = S.phase;
         S = msg.s; // the board is the host's
+        synced = true;
         if (before !== 'rolling' && S.phase === 'rolling') sound.noise(0.18, 0.25, 2200);
       } else if (msg.k === 'again') newMatch();
       else if (msg.k === 'end') { record(msg.winner); original.endLevel(msg.r); }

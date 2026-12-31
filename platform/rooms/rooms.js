@@ -1,0 +1,522 @@
+/* Game rooms with chat. Devices connect directly to the room's creator (WebRTC
+   through PeerJS); there is no RetroVerse server, so a room is live only while
+   its creator has it open. Games run in a frame and talk to this page. */
+(function () {
+  'use strict';
+  /* global Peer, qrcode */
+  const Store = window.RetroStore;
+  const GAMES = {
+    'courtyard-ludo': { title: 'Ludo', icon: '🎲', url: 'games/100-courtyard-ludo/index.html', min: 2, max: 4, bots: true },
+  };
+  const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const PREFIX = 'retroverse-';
+  const SAVED = 'retroverse:rooms';
+  const MAX_MEMBERS = 12;
+  const app = document.getElementById('app');
+  const siteRoot = new URL('./', location.href).href.split('?')[0];
+  const params = new URLSearchParams(location.search);
+
+  const el = (tag, props, ...kids) => {
+    const node = Object.assign(document.createElement(tag), props || {});
+    node.append(...kids.filter((k) => k !== null && k !== undefined && k !== false));
+    return node;
+  };
+  /* Replaces a box's contents, skipping the "false" left by conditions. */
+  const fill = (box, ...kids) => box.replaceChildren(...kids.filter((k) => k !== null && k !== undefined && k !== false && k !== ''));
+  const button = (text, onclick, extra) => el('button', Object.assign({ type: 'button', textContent: text, onclick }, extra));
+  const clean = (s, max) => String(s || '').replace(/\p{Cc}/gu, '').trim().slice(0, max);
+  const randomText = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (v) => ALPHABET[v % 32]).join('');
+  const normalCode = (s) => {
+    const t = String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^RV/, '');
+    return t.length === 5 ? 'RV-' + t : '';
+  };
+  const safeAvatar = (a) => (Store.AVATARS.includes(a) ? a : Store.AVATARS[0]);
+
+  /* ---------- Rooms remembered on this device ---------- */
+  function savedRooms() {
+    try { const list = JSON.parse(localStorage.getItem(SAVED)); return Array.isArray(list) ? list : []; } catch (e) { return []; }
+  }
+  function remember(entry) {
+    const list = savedRooms();
+    const old = list.find((r) => r.code === entry.code) || {};
+    const next = [Object.assign(old, entry, { last: Date.now() }), ...list.filter((r) => r.code !== entry.code)].slice(0, 20);
+    try { localStorage.setItem(SAVED, JSON.stringify(next)); } catch (e) { /* storage blocked */ }
+  }
+  function forget(code) {
+    try { localStorage.setItem(SAVED, JSON.stringify(savedRooms().filter((r) => r.code !== code))); } catch (e) { /* ignore */ }
+  }
+
+  const profile = Store.load();
+  let myName = clean(profile.name, 16) || 'Player';
+  const myAvatar = safeAvatar(profile.avatar);
+
+  let peer = null, isHost = false, myId = '', code = '', password = '', closed = false;
+  let room = null; // what everyone sees: {code,name,locked,members,chat,favs,game}
+
+  const goHome = () => { closed = true; if (peer) peer.destroy(); location.href = siteRoot + 'index.html#/multiplayer'; };
+  const me = () => room && room.members.find((m) => m.id === myId);
+
+  function message(title, text, ...actions) {
+    app.className = 'page';
+    fill(app, el('h1', { textContent: title }), text && el('p', { textContent: text }), ...actions,
+      button('Back', goHome));
+  }
+  function openPeer(id) {
+    return new Promise((resolve, reject) => {
+      const p = new Peer(id, Object.assign({ debug: 0 }, window.RETRO_PEER));
+      const timer = setTimeout(() => { p.destroy(); reject(new Error('timeout')); }, 15000);
+      p.on('open', () => { clearTimeout(timer); resolve(p); });
+      p.on('error', (e) => { clearTimeout(timer); reject(e); });
+    });
+  }
+
+  /* ========================  HOST  ======================== */
+  const keys = new Map(); // member id -> secret key (never sent to anyone)
+  const conns = new Map(); // member id -> connection
+  const seen = new Map();
+  const talk = new Map(); // member id -> recent message times
+
+  const send = (conn, msg) => { if (conn && conn.open) conn.send(msg); };
+  const broadcast = (msg) => { for (const c of conns.values()) send(c, msg); };
+
+  function persist() {
+    remember({ code, name: room.name, host: true, password, favs: room.favs, chat: room.chat,
+      members: room.members.filter((m) => m.id !== myId).map((m) => ({ id: m.id, name: m.name, avatar: m.avatar, key: keys.get(m.id) })) });
+  }
+  function sync() {
+    broadcast({ t: 'room', room });
+    persist();
+    update();
+  }
+  function say(text, from) {
+    room.chat.push(from ? { from: from.id, name: from.name, avatar: from.avatar, text } : { text });
+    room.chat = room.chat.slice(-100);
+  }
+
+  function createForm() {
+    const name = el('input', { maxLength: 24, value: `${myName}'s room` });
+    const pass = el('input', { maxLength: 20, autocomplete: 'off', placeholder: 'No password' });
+    app.className = 'page';
+    fill(app, el('h1', { textContent: 'Create a room' }),
+      el('label', {}, 'Room name', name), el('label', {}, 'Password (optional)', pass),
+      button('Create room', () => openRoom({ code: 'RV-' + randomText(5), name: clean(name.value, 24) || 'My room', password: pass.value.trim() }), { className: 'primary' }),
+      button('Cancel', goHome));
+  }
+
+  async function openRoom(saved) {
+    isHost = true;
+    code = saved.code;
+    password = saved.password || '';
+    message('Opening your room…', '');
+    try {
+      peer = await openPeer(PREFIX + code);
+    } catch (e) {
+      return message('Could not open the room', e.type === 'unavailable-id' ? 'It may already be open in another tab. Close it and try again in a minute.' : 'Check your internet and try again.',
+        button('Try again', () => openRoom(saved), { className: 'primary' }));
+    }
+    myId = 'host';
+    room = { code, name: saved.name, locked: false, members: [{ id: 'host', name: myName, avatar: myAvatar, online: true, host: true }],
+      chat: saved.chat || [], favs: (saved.favs || []).filter((id) => GAMES[id]), game: null };
+    for (const m of saved.members || []) {
+      keys.set(m.id, m.key);
+      room.members.push({ id: m.id, name: m.name, avatar: m.avatar, online: false });
+    }
+    history.replaceState(null, '', `?open=${code}`);
+    peer.on('connection', accept);
+    peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
+    setInterval(watch, 2000);
+    persist();
+    update();
+  }
+
+  function accept(conn) {
+    let id = '';
+    conn.on('data', (msg) => {
+      if (!msg || typeof msg !== 'object') return;
+      if (!id) {
+        if (msg.t !== 'join') return;
+        const key = clean(msg.key, 24);
+        const refuse = (reason) => { send(conn, { t: 'refused', reason }); setTimeout(() => conn.close(), 500); };
+        let member = room.members.find((m) => key && keys.get(m.id) === key);
+        if (!member) {
+          if (password && msg.password !== password) return refuse('password');
+          if (room.locked) return refuse('The host has locked this room.');
+          if (room.members.length >= MAX_MEMBERS) return refuse('This room is full.');
+          member = { id: randomText(8), avatar: safeAvatar(msg.avatar) };
+          keys.set(member.id, key);
+          room.members.push(member);
+          member.name = clean(msg.name, 16) || 'Player';
+          say(`${member.name} joined the room`);
+        }
+        id = member.id;
+        Object.assign(member, { name: clean(msg.name, 16) || 'Player', avatar: safeAvatar(msg.avatar), online: true });
+        const old = conns.get(id);
+        conns.set(id, conn);
+        if (old && old !== conn) old.close();
+        seen.set(id, Date.now());
+        send(conn, { t: 'welcome', id });
+        sync();
+        return;
+      }
+      if (conns.get(id) !== conn) return;
+      seen.set(id, Date.now());
+      const member = room.members.find((m) => m.id === id);
+      if (!member) return;
+      if (!member.online) { member.online = true; sync(); playerBack(id); }
+      if (msg.t === 'leave') remove(id, `${member.name} left the room`);
+      else if (msg.t === 'game') fromPlayer(id, msg.data);
+      else if (msg.t !== 'pong') action(member, msg);
+    });
+    conn.on('close', () => { if (id && conns.get(id) === conn) lost(id); });
+  }
+
+  /* Things any member may do. The member is known from the connection, never from the message. */
+  function action(member, msg) {
+    const g = room.game;
+    if (msg.t === 'chat') {
+      const text = clean(msg.text, 300);
+      const times = (talk.get(member.id) || []).filter((t) => Date.now() - t < 4000);
+      if (!text || times.length >= 6) return;
+      talk.set(member.id, [...times, Date.now()]);
+      say(text, member);
+    } else if (msg.t === 'ready' && g && g.status === 'ready') {
+      g.ready = g.ready.filter((i) => i !== member.id);
+      if (msg.ready) g.ready.push(member.id);
+    } else if (msg.t === 'want' && GAMES[msg.game]) {
+      say(`${member.name} wants to play ${GAMES[msg.game].title}`);
+    } else if (msg.t === 'fav' && GAMES[msg.game]) {
+      room.favs = room.favs.includes(msg.game) ? room.favs.filter((i) => i !== msg.game) : [...room.favs, msg.game];
+    } else return;
+    sync();
+  }
+  const act = (msg) => { if (isHost) action(me(), msg); else send(link, msg); };
+
+  function lost(id) {
+    const member = room.members.find((m) => m.id === id);
+    if (!member || !member.online) return;
+    member.online = false;
+    if (room.game && room.game.status === 'ready') room.game.ready = room.game.ready.filter((i) => i !== id);
+    sync();
+    const seat = seatOf(id);
+    if (seat >= 0) toFrame({ t: 'away', seat });
+  }
+  function remove(id, note) {
+    const conn = conns.get(id);
+    conns.delete(id);
+    keys.delete(id);
+    const seat = seatOf(id);
+    room.members = room.members.filter((m) => m.id !== id);
+    if (room.game && room.game.status === 'ready') room.game.ready = room.game.ready.filter((i) => i !== id);
+    say(note);
+    if (conn) setTimeout(() => conn.close(), 300);
+    if (seat >= 0) toFrame({ t: 'away', seat });
+    sync();
+  }
+  function watch() {
+    broadcast({ t: 'ping' });
+    for (const id of conns.keys()) if (Date.now() - seen.get(id) > 12000) lost(id);
+  }
+
+  /* ---------- Choosing and running a game ---------- */
+  const seatOf = (id) => (room.game && room.game.status === 'playing' ? room.game.players.findIndex((p) => p.id === id) : -1);
+  function propose(gameId) {
+    room.game = { id: gameId, status: 'ready', ready: ['host'], bots: false };
+    say(`Let's play ${GAMES[gameId].title}! Tap "Yes, I'm ready".`);
+    sync();
+  }
+  function startGame() {
+    const g = room.game, info = GAMES[g.id];
+    const ready = room.members.filter((m) => m.online && g.ready.includes(m.id)).slice(0, info.max);
+    if (ready.length < (g.bots ? 1 : info.min)) return;
+    g.status = 'playing';
+    g.round = randomText(6);
+    g.players = ready.map((m) => ({ id: m.id, name: m.name }));
+    say(`${info.title} started: ${ready.map((m) => m.name).join(', ')}`);
+    sync();
+  }
+  function endGame() {
+    room.game = null;
+    say('The game was closed');
+    sync();
+  }
+  function fromPlayer(id, data) {
+    if (!room.game || room.game.status !== 'playing' || !data || typeof data !== 'object') return;
+    const seat = seatOf(id);
+    // Watchers may only ask for the board.
+    if (data.a === 'sync') toFrame({ t: 'receive-host', seat, data });
+    else if (seat >= 0) toFrame({ t: 'receive-host', seat, data });
+  }
+  function playerBack(id) {
+    const seat = seatOf(id);
+    if (seat >= 0) toFrame({ t: 'back', seat });
+  }
+
+  /* ========================  GUEST  ======================== */
+  let link = null, lastSeen = 0, tries = 0, offline = false;
+
+  const myKey = () => {
+    const saved = savedRooms().find((r) => r.code === code && !r.host);
+    if (saved && saved.key) return saved.key;
+    const key = randomText(16);
+    remember({ code, key, host: false, name: code });
+    return key;
+  };
+
+  function askName() {
+    const name = el('input', { maxLength: 16, placeholder: 'Nickname', autocomplete: 'nickname' });
+    app.className = 'page';
+    fill(app, el('h1', { textContent: 'Join the room' }), el('label', {}, 'Your nickname', name),
+      button('Continue as Guest', () => {
+        myName = clean(name.value, 16) || 'Player';
+        Store.update((d) => { d.name = myName; d.guest = true; });
+        connect();
+      }, { className: 'primary' }), button('Cancel', goHome));
+  }
+  function askPassword(wrong) {
+    const pass = el('input', { maxLength: 20, autocomplete: 'off' });
+    app.className = 'page';
+    fill(app, el('h1', { textContent: 'This room has a password' }), wrong && el('p', { className: 'error', textContent: 'Wrong password.' }),
+      el('label', {}, 'Password', pass), button('Join room', () => { password = pass.value.trim(); connect(); }, { className: 'primary' }), button('Cancel', goHome));
+  }
+
+  async function connect() {
+    if (!room) message(`Joining room ${code}…`, '');
+    try {
+      if (!peer || peer.destroyed) {
+        peer = await openPeer(undefined);
+        peer.on('error', (e) => { if (e.type === 'peer-unavailable') retry(); });
+        peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
+      }
+    } catch (e) { return retry(true); }
+    const conn = peer.connect(PREFIX + code, { reliable: true });
+    link = conn;
+    lastSeen = Date.now();
+    const saved = savedRooms().find((r) => r.code === code);
+    password = password || (saved && saved.password) || '';
+    const key = myKey();
+    conn.on('open', () => send(conn, { t: 'join', key, name: myName, avatar: myAvatar, password }));
+    conn.on('data', (msg) => { if (conn === link) fromHost(msg); });
+    conn.on('close', () => { if (conn === link) retry(); });
+  }
+  function retry(force) {
+    if (closed || (!link && !force)) return;
+    if (link) link.close();
+    link = null;
+    tries++;
+    if (!room && tries > 1) {
+      return message('Room not available', 'Check the code, and ask the person who created the room to open it. A room is live only while its creator has it open.',
+        button('Try again', () => { tries = 0; connect(); }, { className: 'primary' }));
+    }
+    if (room) { offline = true; update(); }
+    setTimeout(connect, Math.min(2000 + tries * 500, 8000));
+  }
+  function fromHost(msg) {
+    if (!msg || typeof msg !== 'object') return;
+    lastSeen = Date.now();
+    if (msg.t === 'ping') send(link, { t: 'pong' });
+    else if (msg.t === 'welcome') { myId = msg.id; tries = 0; offline = false; }
+    else if (msg.t === 'refused') {
+      if (msg.reason === 'password') { const wrong = !!password; link = null; password = ''; remember({ code, password: '' }); return askPassword(wrong); }
+      closed = true;
+      message('Cannot join', clean(msg.reason, 80));
+    } else if (msg.t === 'room') {
+      room = msg.room;
+      offline = false;
+      remember({ code, name: room.name, host: false, password, favs: room.favs });
+      update();
+    } else if (msg.t === 'game') toFrame({ t: 'receive', data: msg.data });
+    else if (msg.t === 'removed') { closed = true; forget(code); message('Removed', 'The host removed you from the room.'); }
+    else if (msg.t === 'closed') { closed = true; message('Room closed', 'The host closed the room.'); }
+  }
+
+  /* ========================  GAME FRAME  ======================== */
+  let frame = null, frameRound = '', frameReady = false;
+
+  const toFrame = (msg) => { if (frame && frameReady) frame.contentWindow.postMessage(Object.assign({ rv: 1 }, msg), location.origin); };
+
+  window.addEventListener('message', (e) => {
+    if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin || !e.data || e.data.rv !== 1) return;
+    const msg = e.data;
+    if (msg.t === 'loaded') {
+      frameReady = true;
+      const g = room.game;
+      toFrame({ t: 'start', host: isHost, seat: seatOf(myId), bots: g.bots, room: { code, seats: g.players.map((p) => ({ name: p.name })) } });
+    } else if (msg.t === 'send') {
+      if (isHost) broadcast({ t: 'game', data: msg.data }); else send(link, { t: 'game', data: msg.data });
+    } else if (msg.t === 'back') {
+      if (isHost) endGame(); else { view.tab = 'chat'; view.minimised = true; update(); }
+    }
+  });
+
+  /* ========================  SCREEN  ======================== */
+  const view = { tab: 'chat', invite: false, read: 0, chatOpen: false, minimised: false };
+  let parts = null;
+
+  function build() {
+    app.className = 'room';
+    const log = el('div', { className: 'log' });
+    log.setAttribute('role', 'log');
+    const input = el('input', { maxLength: 300, placeholder: 'Type a message', autocomplete: 'off', ariaLabel: 'Message' });
+    const form = el('form', { className: 'say', onsubmit: (e) => { e.preventDefault(); if (clean(input.value, 300)) act({ t: 'chat', text: input.value }); input.value = ''; } },
+      input, el('button', { type: 'submit', className: 'primary', textContent: 'Send' }));
+    parts = { head: el('header'), banner: el('div', { className: 'banner', role: 'status' }), offer: el('div', { className: 'offer' }), tabs: el('nav'), panel: el('div', { className: 'panel' }),
+      log, form, stage: el('div', { className: 'stage', hidden: true }), bar: el('div', { className: 'bar' }) };
+    parts.chat = el('div', { className: 'chat' }, log, form);
+    fill(app, parts.head, parts.banner, parts.offer, parts.tabs, parts.panel, parts.chat, parts.stage);
+    parts.stage.append(parts.bar);
+  }
+
+  /* The chat box is never rebuilt, so half-typed messages and the keyboard stay. */
+  function update() {
+    if (!room) return;
+    if (!parts || !parts.head.isConnected) build();
+    const g = room.game;
+    const playing = g && g.status === 'playing';
+    if (!playing) { view.minimised = false; view.chatOpen = false; closeFrame(); }
+
+    parts.head.replaceChildren(button('‹', leaveScreen, { className: 'icon', ariaLabel: 'My rooms' }),
+      el('div', {}, el('h1', { textContent: room.name }), el('small', { textContent: `${room.code} · ${room.members.filter((m) => m.online).length} online` })),
+      button('Invite', () => { view.invite = !view.invite; view.tab = 'members'; update(); }));
+    parts.banner.textContent = offline ? 'The room creator is away. Reconnecting…' : '';
+    parts.banner.hidden = !offline;
+    drawOffer(g);
+
+    const unread = view.tab === 'chat' ? 0 : room.chat.length - view.read;
+    parts.tabs.replaceChildren(...[['chat', `Chat${unread > 0 ? ` (${unread})` : ''}`], ['games', 'Games'], ['favs', '♥ Room'], ['members', `Members (${room.members.length})`]]
+      .map(([id, text]) => button(text, () => { view.tab = id; update(); }, { className: view.tab === id ? 'on' : '' })));
+
+    parts.panel.hidden = view.tab === 'chat';
+    // During a game the chat shows only when opened, so unread messages get counted.
+    parts.chat.hidden = playing && !view.minimised ? !view.chatOpen : view.tab !== 'chat';
+    if (view.tab === 'games' || view.tab === 'favs') drawGames(view.tab === 'favs');
+    else if (view.tab === 'members') drawMembers();
+    drawChat();
+    if (playing) drawStage(g);
+  }
+
+  function drawOffer(g) {
+    parts.offer.hidden = !g || (g.status === 'playing' && !view.minimised);
+    if (!g) return fill(parts.offer);
+    const info = GAMES[g.id];
+    if (g.status === 'playing') {
+      return fill(parts.offer, el('b', { textContent: `${info.icon} ${info.title} is being played` }),
+        button(seatOf(myId) >= 0 ? 'Return to game' : 'Watch', () => { view.minimised = false; view.tab = 'chat'; update(); }, { className: 'primary' }));
+    }
+    const names = room.members.filter((m) => g.ready.includes(m.id)).map((m) => m.name);
+    const mine = g.ready.includes(myId);
+    const enough = room.members.filter((m) => m.online && g.ready.includes(m.id)).length >= (g.bots ? 1 : info.min);
+    fill(parts.offer, el('b', { textContent: `${info.icon} Play ${info.title}?` }),
+      el('small', { textContent: `Ready (${names.length}/${info.max}): ${names.join(', ') || 'nobody yet'}` }),
+      isHost && info.bots && el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: g.bots, onchange: (e) => { g.bots = e.target.checked; sync(); } }), ' Computer joins'),
+      el('div', { className: 'buttons' },
+        isHost ? button('Start game', startGame, { className: 'primary', disabled: !enough }) : button(mine ? 'Not ready' : "Yes, I'm ready", () => act({ t: 'ready', ready: !mine }), { className: 'primary' }),
+        isHost && button('Cancel', () => { room.game = null; sync(); })));
+  }
+
+  function drawGames(favouritesOnly) {
+    const ids = Object.keys(GAMES).filter((id) => !favouritesOnly || room.favs.includes(id));
+    fill(parts.panel, 
+      el('p', { textContent: favouritesOnly ? 'This room’s favourite games. Everyone here sees this list.' : 'Multiplayer games. More games are coming.' }),
+      ...ids.map((id) => {
+        const info = GAMES[id], fav = room.favs.includes(id);
+        return el('div', { className: 'item' }, el('span', { className: 'big', textContent: info.icon }),
+          el('span', { className: 'grow' }, el('b', { textContent: info.title }), el('small', { textContent: `${info.min}–${info.max} players` })),
+          button(fav ? '♥' : '♡', () => act({ t: 'fav', game: id }), { className: 'icon', ariaLabel: `Room favourite ${info.title}`, ariaPressed: String(fav) }),
+          isHost ? button('Play', () => { view.tab = 'chat'; propose(id); }, { className: 'primary', disabled: !!room.game })
+            : button('I want to play', () => { view.tab = 'chat'; act({ t: 'want', game: id }); update(); }));
+      }),
+      ids.length ? '' : el('p', { textContent: 'No favourites yet. Tap ♡ on a game in the Games tab.' }));
+  }
+
+  function drawMembers() {
+    const url = `${siteRoot}?room=${room.code}`;
+    const list = room.members.map((m) => el('div', { className: 'item' }, el('span', { className: 'big', textContent: m.avatar }),
+      el('span', { className: 'grow' }, el('b', { textContent: m.name + (m.host ? ' (host)' : '') + (m.id === myId ? ' — you' : '') }), el('small', { textContent: m.online ? '● Online' : 'Offline' })),
+      isHost && !m.host && button('Remove', () => { send(conns.get(m.id), { t: 'removed' }); remove(m.id, `${m.name} was removed`); })));
+    const share = [];
+    if (view.invite || room.members.length < 2) {
+      const canvas = qrCanvas(url);
+      const text = `Join my RetroVerse room ${room.code}`;
+      const copy = (value) => (e) => { const done = () => { e.target.textContent = 'Copied ✓'; }; if (navigator.clipboard) navigator.clipboard.writeText(value).then(done, () => window.prompt('Copy this:', value)); else window.prompt('Copy this:', value); };
+      share.push(el('p', { className: 'code', textContent: room.code }), canvas, el('p', { className: 'link', textContent: url }),
+        el('div', { className: 'buttons' }, button('Copy link', copy(url)), button('Copy code', copy(room.code)),
+          el('a', { textContent: 'WhatsApp', target: '_blank', rel: 'noopener', href: `https://wa.me/?text=${encodeURIComponent(`${text}: ${url}`)}` }),
+          navigator.share && button('Share…', () => navigator.share({ title: 'RetroVerse', text, url }).catch(() => {})),
+          button('Save QR', () => el('a', { download: `retroverse-${room.code}.png`, href: canvas.toDataURL('image/png') }).click())));
+    }
+    fill(parts.panel, ...list, ...share,
+      el('div', { className: 'buttons' },
+        isHost && button(room.locked ? 'Unlock room' : 'Lock room', () => { room.locked = !room.locked; sync(); }),
+        button(isHost ? 'Delete room' : 'Leave room', () => {
+          if (!window.confirm(isHost ? 'Delete this room for good?' : 'Leave this room?')) return;
+          closed = true;
+          if (isHost) broadcast({ t: 'closed' }); else send(link, { t: 'leave' });
+          forget(room.code);
+          setTimeout(goHome, 300);
+        })));
+  }
+
+  function drawChat() {
+    const stick = parts.log.scrollHeight - parts.log.scrollTop - parts.log.clientHeight < 80;
+    parts.log.replaceChildren(...room.chat.map((c) => (c.from === undefined ? el('p', { className: 'note', textContent: c.text })
+      : el('p', { className: c.from === myId ? 'mine' : 'msg' }, el('small', { textContent: `${c.avatar} ${c.name}` }), el('span', { textContent: c.text })))));
+    if (!parts.chat.hidden) { view.read = room.chat.length; if (stick) parts.log.scrollTop = parts.log.scrollHeight; }
+  }
+
+  function drawStage(g) {
+    if (frameRound !== g.round) {
+      closeFrame();
+      frameRound = g.round;
+      frame = el('iframe', { src: `${GAMES[g.id].url}?embedded=1`, title: GAMES[g.id].title, allow: 'autoplay' });
+      parts.stage.prepend(frame);
+      view.read = room.chat.length; // count only messages that arrive during the game
+    }
+    parts.stage.hidden = view.minimised;
+    app.classList.toggle('playing', !view.minimised);
+    app.classList.toggle('chatting', view.chatOpen);
+    const unread = room.chat.length - view.read;
+    parts.bar.replaceChildren(button(view.chatOpen ? 'Hide chat' : `💬 Chat${unread > 0 ? ` (${unread})` : ''}`, () => { view.chatOpen = !view.chatOpen; view.tab = 'chat'; update(); }),
+      button(isHost ? 'End game' : 'Back to room', () => { if (isHost) endGame(); else { view.minimised = true; view.chatOpen = false; update(); } }));
+  }
+  function closeFrame() {
+    if (frame) frame.remove();
+    frame = null;
+    frameReady = false;
+    frameRound = '';
+    if (parts) { parts.stage.hidden = true; app.classList.remove('playing', 'chatting'); }
+  }
+
+  function leaveScreen() {
+    if (isHost && room.members.some((m) => !m.host && m.online) && !window.confirm('Friends are in the room. It goes offline until you open it again. Leave?')) return;
+    goHome();
+  }
+
+  function qrCanvas(text) {
+    const qr = qrcode(0, 'M');
+    qr.addData(text);
+    qr.make();
+    const n = qr.getModuleCount(), cell = 8, quiet = 4;
+    const canvas = el('canvas', { width: (n + quiet * 2) * cell, height: (n + quiet * 2) * cell, className: 'qr' });
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', 'QR code with the invitation link');
+    const c = canvas.getContext('2d');
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, canvas.width, canvas.height);
+    c.fillStyle = '#000';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) c.fillRect((x + quiet) * cell, (y + quiet) * cell, cell, cell);
+    return canvas;
+  }
+
+  /* ---------- Start ---------- */
+  setInterval(() => { if (link && !closed && Date.now() - lastSeen > 12000) retry(); }, 3000);
+  if (!window.RTCPeerConnection) message('Not supported', 'This browser does not support online play.');
+  else if (params.has('create')) createForm();
+  else if (params.has('open') || params.has('room')) {
+    code = normalCode(params.get('open') || params.get('room'));
+    const saved = savedRooms().find((r) => r.code === code);
+    if (!code) message('Wrong code', 'A room code looks like RV-7K92Q.');
+    else if (saved && saved.host) openRoom(saved);
+    else if (myName === 'Player' && !profile.guest) askName();
+    else connect();
+  } else goHome();
+})();

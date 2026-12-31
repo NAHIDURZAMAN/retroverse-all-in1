@@ -72,16 +72,20 @@ Check the pages and every game's phone layout with `npm run test:platform`.
 Favourites and progress stay in your browser.
 Games 01–10 have 50 levels each, in eight tiers from Beginner to Ultimate; the others have 10.
 
-### 👥 Play online with friends (Ludo, 2–4 players)
+### 👥 Game rooms
 
-1. Tap **Create room**.
-2. Share the room code, invitation link or QR code.
-3. Friends join, tap **I am ready**, and the host taps **Start game**.
+1. Tap **Create room**, then share its code, invitation link or QR code.
+2. Friends join and **chat** in the room.
+3. The creator picks a game, friends tap **Yes, I'm ready**, and play starts. Afterwards everyone is
+   back in the same room.
 
-The host keeps the page open on screen, because their device runs the room. Devices connect
-directly to each other using the free [PeerJS](https://peerjs.com) connection service, so
-players' devices can see each other's IP address: only invite people you know. Some mobile
-networks block direct connections; try the same Wi-Fi. Test with `npm run test:online`.
+You can create or join several rooms (**My rooms**), and each has its own favourite games.
+Online games available now: Ludo.
+
+A room is live only while its creator has it open, because their device runs it. Devices connect
+directly using the free [PeerJS](https://peerjs.com) connection service, so players' devices can
+see each other's IP address: only invite people you know. Some mobile networks block direct
+connections; try the same Wi-Fi. Test with `npm run test:online`.
 
 ## 📂 Game directory
 
