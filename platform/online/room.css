@@ -1,0 +1,24 @@
+.rv-room { position: fixed; inset: 0; z-index: 100; overflow-y: auto; background: #120f26; color: #f4f2ff; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; padding: max(12px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom)); }
+.rv-room[hidden] { display: none; }
+.rv-card { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.rv-card h2 { color: #f4f2ff; font-family: system-ui, sans-serif; margin: 4px 0 0; font-size: 1.3rem; overflow-wrap: anywhere; }
+.rv-card p { margin: 0; }
+.rv-card label { display: flex; flex-direction: column; text-align: left; font-size: .85rem; color: #b8b3da; gap: 4px; }
+.rv-card label.rv-check { flex-direction: row; align-items: center; min-height: 44px; }
+.rv-card input:not([type="checkbox"]), .rv-card select { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid #353063; background: #1e1a3a; color: #f4f2ff; font-size: 16px; }
+.rv-card input[type="checkbox"] { width: 22px; height: 22px; }
+.rv-card button, .rv-card a { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 2px solid #ffcf4a; background: transparent; color: #ffcf4a; font: 700 15px system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.rv-card button.primary { background: #ffcf4a; color: #1b1405; }
+.rv-card button:disabled { opacity: .4; cursor: default; }
+.rv-card button.rv-small { min-height: 36px; padding: 0 8px; font-size: 13px; }
+.rv-code { font-size: 2rem; font-weight: 800; letter-spacing: .12em; color: #ffcf4a; user-select: all; }
+.rv-seats { list-style: none; margin: 0; padding: 0; text-align: left; }
+.rv-seats li { display: flex; align-items: center; gap: 8px; min-height: 48px; border-bottom: 1px solid #353063; }
+.rv-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rv-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.rv-invite { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rv-qr { width: min(220px, 70vw); height: auto; border-radius: 10px; }
+.rv-link { font-size: .75rem; color: #b8b3da; overflow-wrap: anywhere; user-select: all; }
+.rv-note { font-size: .8rem; color: #b8b3da; }
+.rv-error { color: #ff8da8; }
+.rv-banner { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 90; padding: 10px; border-radius: 10px; background: #fff; color: #17122e; text-align: center; font: 600 14px system-ui, sans-serif; }

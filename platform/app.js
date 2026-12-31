@@ -5,6 +5,7 @@
   const byId = Object.fromEntries(GAMES.map((g) => [g.id, g]));
   const view = document.getElementById('view');
   const PAGE = 24;
+  const LUDO = 'games/100-courtyard-ludo/index.html';
   const filters = { q: '', cat: 'All', difficulty: 0, players: 'all', sort: 'number', shown: PAGE };
   const favFilters = { q: '', cat: 'All', sort: 'added' };
 
@@ -80,7 +81,8 @@
         <h1>Childhood classics, all in one place</h1>
         <p>${GAMES.length} original browser games. No download, no sign-up.</p>
         <div class="actions"><a class="btn big" href="#/games">Discover games</a>
-        <a class="btn ghost" href="#/multiplayer">Play with a friend</a></div>
+        <a class="btn ghost" href="${LUDO}?create">Create room</a>
+        <a class="btn ghost" href="#/multiplayer">Join room</a></div>
       </section>
       ${row('Continue playing', recent, data, '', (g) => {
         const p = Store.progress(g);
@@ -133,9 +135,14 @@
 
     multiplayer(data) {
       return `<h1>Multiplayer</h1>
-        <div class="empty"><p><b>Online rooms are not available yet.</b></p>
-        <p>Create Room, Join Room, invite links and QR codes need an online server, which has not been set up.
-        Today, these games can be played by two or more people on the same device.</p></div>
+        <div class="rooms">
+          <section class="panel"><h2>Create a room</h2><p>Online Ludo for 2 to 4 players. Share a code, link or QR code.</p>
+            <a class="btn" href="${LUDO}?create">Create room</a></section>
+          <section class="panel"><h2>Join a room</h2>
+            <form id="join"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="RV-7K92Q" aria-label="Room code">
+            <button class="btn" type="submit">Join room</button></form><p id="code-error" role="alert"></p></section>
+        </div>
+        <h2>Same device</h2><p class="note">These games can be played by two or more people on one screen. Online play is Ludo only for now.</p>
         <div class="grid">${GAMES.filter((g) => g.twoPlayer).map((g) => card(g, data)).join('')}</div>`;
     },
 
@@ -149,6 +156,8 @@
         <div class="avatars" role="group" aria-label="Choose avatar">${['🙂', '😎', '🤖', '🐯', '🦊', '🐼', '🚀', '👾'].map((a) => `<button data-avatar="${a}" aria-pressed="${a === data.avatar}">${a}</button>`).join('')}</div>
         <div class="stats">${[[s.stars, 'Total stars'], [s.levels, 'Levels finished'], [s.played, 'Games played'], [s.favourites, 'Favourites']]
           .map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+        <h2>Online matches <small>${(data.matches || []).filter((m) => m.won).length} won</small></h2>
+        ${(data.matches || []).length ? `<ul class="list">${data.matches.slice(0, 10).map((m) => `<li><span>Ludo · ${m.players} players · ${m.won ? 'You won' : `${esc(m.winner)} won`}</span><span>${ago(m.time)}</span></li>`).join('')}</ul>` : '<p class="note">No online matches yet.</p>'}
         <h2>Achievements</h2><ul class="list">${achievements(s, dailies).map(([icon, name, now, need]) =>
           `<li class="${now >= need ? '' : 'locked'}"><span>${icon} ${name}</span><span>${now >= need ? '✅' : `${now}/${need}`}</span></li>`).join('')}</ul>
         <p class="note">Your progress and favourites are saved in this browser only. Clearing browser data removes them.</p>`;
@@ -238,8 +247,17 @@
     f.shown = PAGE;
     results();
   });
+  document.addEventListener('submit', (e) => {
+    if (e.target.id !== 'join') return;
+    e.preventDefault();
+    const code = document.getElementById('code').value.toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^RV/, '');
+    if (code.length === 5) location.href = `${LUDO}?room=RV-${code}`;
+    else document.getElementById('code-error').textContent = 'A room code looks like RV-7K92Q.';
+  });
   window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
   // Coming back with the Back button may restore an old copy of the page.
+  const invite = new URLSearchParams(location.search).get('room');
+  if (invite) location.replace(`${LUDO}?room=${encodeURIComponent(invite)}`);
   window.addEventListener('pageshow', (e) => { if (e.persisted) render(); });
   render();
 })();

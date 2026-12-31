@@ -6,7 +6,7 @@ const js = require('@eslint/js');
 const globals = require('globals');
 
 module.exports = [
-  { ignores: ['node_modules/', 'docs/', 'games/*/lib/'] },   // lib/ = bundled third-party libraries
+  { ignores: ['node_modules/', 'docs/', 'games/*/lib/', 'platform/online/lib/'] },   // lib/ = bundled third-party libraries
   js.configs.recommended,
   {
     // Games: plain browser scripts (no modules), one file per game
@@ -37,8 +37,8 @@ module.exports = [
   },
   {
     // Also runs small snippets inside the browser page
-    files: ['tools/test/platform.js'],
-    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+    files: ['tools/test/platform.js', 'tools/test/online.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser, S: 'readonly', game: 'readonly', random: 'writable', RetroStore: 'readonly' } },
   },
   {
     // The service worker that makes RetroVerse installable

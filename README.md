@@ -69,7 +69,18 @@ Every game runs **offline** by opening its `index.html`. No installs, no build t
 Home, Favourite, Game List, Multiplayer and Profile pages, built for phones first.
 All of them read one game list, `platform/catalog.js`; after adding a game run `npm run catalog`.
 Check the pages and every game's phone layout with `npm run test:platform`.
-Favourites and progress stay in your browser. Online rooms are not built yet.
+Favourites and progress stay in your browser.
+
+### 👥 Play online with friends (Ludo, 2–4 players)
+
+1. Tap **Create room**.
+2. Share the room code, invitation link or QR code.
+3. Friends join, tap **I am ready**, and the host taps **Start game**.
+
+The host keeps the page open on screen, because their device runs the room. Devices connect
+directly to each other using the free [PeerJS](https://peerjs.com) connection service, so
+players' devices can see each other's IP address: only invite people you know. Some mobile
+networks block direct connections; try the same Wi-Fi. Test with `npm run test:online`.
 
 ## 📂 Game directory
 
