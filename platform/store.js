@@ -3,7 +3,8 @@
 (function () {
   'use strict';
   const KEY = 'retroverse:platform';
-  const blank = () => ({ version: 1, id: '', name: 'Player', avatar: '🙂', favourites: {}, plays: {}, daily: null });
+  const AVATARS = ['🙂', '😎', '🤖', '🐯', '🦊', '🐼', '🚀', '👾'];
+  const blank = () => ({ version: 1, id: '', name: 'Player', avatar: '🙂', guest: false, favourites: {}, plays: {}, daily: null });
 
   function read(key) {
     try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
@@ -41,7 +42,7 @@
   }
 
   window.RetroStore = {
-    load, update, progress,
+    load, update, progress, AVATARS,
     toggleFavourite(id) {
       return !!update((d) => {
         if (d.favourites[id]) delete d.favourites[id]; else d.favourites[id] = Date.now();

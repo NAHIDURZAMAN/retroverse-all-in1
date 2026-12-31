@@ -26,7 +26,8 @@
   let game = null, peer = null, overlay = null, started = false, mySeat = -1;
   const isHost = params.has('create');
   const profile = Store.load();
-  const myName = clean(profile.name, 16) || 'Player';
+  let myName = clean(profile.name, 16) || 'Player';
+  const myAvatar = Store.AVATARS.includes(profile.avatar) ? profile.avatar : Store.AVATARS[0];
   // Kept for this tab only, so a reload or dropped signal gets the same seat back.
   const myKey = sessionStorage.getItem('rv-key') || randomText(12);
   sessionStorage.setItem('rv-key', myKey);
@@ -78,7 +79,7 @@
   const conns = new Map(); // seat -> connection
 
   const publicRoom = () => ({ code: room.code, name: room.name, size: room.size, locked: room.locked,
-    seats: room.seats.map((s) => s && { name: s.name, ready: s.ready, online: s.online, host: s.host }) });
+    seats: room.seats.map((s) => s && { name: s.name, avatar: s.avatar, ready: s.ready, online: s.online, host: s.host }) });
   const send = (conn, msg) => { if (conn && conn.open) conn.send(msg); };
   const broadcast = (msg) => { for (const conn of conns.values()) send(conn, msg); };
 
@@ -108,7 +109,7 @@
       return fail('Could not reach the connection service. Check your internet and try again.');
     }
     room.seats = Array.from({ length: room.size }, () => null);
-    room.seats[0] = { name: myName, ready: true, online: true, host: true, key: myKey, seen: Date.now() };
+    room.seats[0] = { name: myName, avatar: myAvatar, ready: true, online: true, host: true, key: myKey, seen: Date.now() };
     mySeat = 0;
     peer.on('connection', accept);
     peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
@@ -131,7 +132,7 @@
           if (room.locked) return refuse('The host has locked this room.');
           seat = room.seats.indexOf(null);
           if (seat < 0) return refuse('This room is full.');
-          room.seats[seat] = { name: clean(msg.name, 16) || 'Player', ready: false, host: false, key };
+          room.seats[seat] = { name: clean(msg.name, 16) || 'Player', avatar: Store.AVATARS.includes(msg.avatar) ? msg.avatar : Store.AVATARS[0], ready: false, host: false, key };
         } else seat = back;
         Object.assign(room.seats[seat], { online: true, seen: Date.now() });
         if (conns.get(seat) && conns.get(seat) !== conn) conns.get(seat).close();
@@ -198,6 +199,17 @@
       button('Join room', () => { password = pass.value.trim(); connect(); }, { className: 'primary' }), button('Cancel', leave));
   }
 
+  /* Someone who came straight from an invitation can choose a name first. */
+  function askName() {
+    const name = el('input', { maxLength: 16, placeholder: 'Nickname', autocomplete: 'nickname' });
+    show(el('h2', { textContent: `Join a ${game.title} room` }), el('label', {}, 'Your nickname', name),
+      button('Continue as Guest', () => {
+        myName = clean(name.value, 16) || 'Player';
+        Store.update((d) => { d.name = myName; d.guest = true; });
+        connect();
+      }, { className: 'primary' }), button('Cancel', leave));
+  }
+
   async function connect() {
     const code = normalCode(params.get('room'));
     if (!code) return fail('That room code is not valid. A code looks like RV-7K92Q.');
@@ -214,7 +226,7 @@
     const conn = peer.connect(PREFIX + code, { reliable: true });
     link = conn;
     lastSeen = Date.now();
-    conn.on('open', () => send(conn, { t: 'join', key: myKey, name: myName, password }));
+    conn.on('open', () => send(conn, { t: 'join', key: myKey, name: myName, avatar: myAvatar, password }));
     conn.on('data', (msg) => { if (conn === link) fromHost(msg); });
     conn.on('close', () => { if (conn === link) retry(); });
   }
@@ -302,7 +314,7 @@
       el('p', { textContent: `${game.title} · ${people} of ${data.size} players${data.locked ? ' · locked' : ''}` }),
       el('ul', { className: 'rv-seats' }, ...data.seats.map((s, i) => el('li', {},
         el('span', { className: 'rv-dot', textContent: '●', style: `color:${game.colour(i, data.size)}` }),
-        el('span', { className: 'rv-name', textContent: s ? `${s.name}${s.host ? ' (host)' : ''}${i === mySeat ? ' — you' : ''}` : 'Waiting for a player…' }),
+        el('span', { className: 'rv-name', textContent: s ? `${s.avatar} ${s.name}${s.host ? ' (host)' : ''}${i === mySeat ? ' — you' : ''}` : 'Waiting for a player…' }),
         s && el('span', { textContent: !s.online ? 'Offline' : s.ready ? 'Ready ✓' : 'Not ready' }),
         isHost && s && !s.host && button('Remove', () => { send(conns.get(i), { t: 'refused', reason: 'The host removed you from the room.' }); drop(i); }, { className: 'rv-small' })))),
       isHost && button('Start game', startGame, { className: 'primary', disabled: !canStart() }),
@@ -331,7 +343,7 @@
       if (!window.RTCPeerConnection) return fail('This browser does not support online play.');
       if (isHost) return setupForm();
       setInterval(() => { if (link && !closed && Date.now() - lastSeen > 12000) retry(); }, 3000);
-      return connect();
+      return myName === 'Player' && !profile.guest && normalCode(params.get('room')) ? askName() : connect();
     },
     leave,
   };

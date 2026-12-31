@@ -92,3 +92,6 @@ input, select { width: 100%; min-height: 44px; padding: 0 10px; border-radius: 1
 #join input { flex: 1 1 160px; width: auto; text-transform: uppercase; letter-spacing: .08em; }
 #code-error { color: var(--pink); margin: 6px 0 0; }
 @media (min-width: 601px) { .rooms { grid-template-columns: 1fr 1fr; } }
+.welcome { border-color: var(--accent); margin-bottom: 16px; }
+.welcome p { margin: 6px 0 10px; }
+.welcome .avatars { margin: 10px 0; }

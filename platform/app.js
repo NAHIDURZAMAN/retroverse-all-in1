@@ -71,12 +71,21 @@
     ['🚩', '50 levels', s.levels, 50], ['❤️', '5 favourites', s.favourites, 5], ['📅', '7 daily challenges', dailies, 7],
   ];
 
+  const avatarPicker = (data) => `<div class="avatars" role="group" aria-label="Choose avatar">${Store.AVATARS.map((a) => `<button type="button" data-avatar="${a}" aria-pressed="${a === data.avatar}">${a}</button>`).join('')}</div>`;
+
+  /* Shown until the visitor picks a name. It never blocks playing. */
+  const welcome = (data) => (data.guest ? '' : `
+    <section class="panel welcome"><h2>Welcome, player!</h2>
+      <p>Pick a nickname and continue. No sign-up, no password.</p>
+      <form id="guest"><input id="guest-name" maxlength="16" autocomplete="nickname" placeholder="Nickname" aria-label="Nickname" value="${data.name === 'Player' ? '' : esc(data.name)}">
+      ${avatarPicker(data)}<button class="btn" type="submit">Continue as Guest</button></form></section>`);
+
   const pages = {
     home(data) {
       const recent = recentGames(data).slice(0, 10);
       const favs = Object.keys(data.favourites).filter((id) => byId[id]).sort((a, b) => data.favourites[b] - data.favourites[a]);
       const d = daily();
-      return `
+      return `${welcome(data)}
       <section class="hero">
         <h1>Childhood classics, all in one place</h1>
         <p>${GAMES.length} original browser games. No download, no sign-up.</p>
@@ -151,16 +160,20 @@
       const dailies = (data.daily && data.daily.total) || 0;
       return `<h1>My profile</h1>
         <section class="profile"><div class="avatar" aria-hidden="true">${data.avatar}</div>
-          <div><label>Nickname <input id="nick" maxlength="20" value="${esc(data.name)}"></label>
-          <p class="meta">Player ID ${data.id} · Player level ${s.level}</p></div></section>
-        <div class="avatars" role="group" aria-label="Choose avatar">${['🙂', '😎', '🤖', '🐯', '🦊', '🐼', '🚀', '👾'].map((a) => `<button data-avatar="${a}" aria-pressed="${a === data.avatar}">${a}</button>`).join('')}</div>
-        <div class="stats">${[[s.stars, 'Total stars'], [s.levels, 'Levels finished'], [s.played, 'Games played'], [s.favourites, 'Favourites']]
+          <div><label>Nickname <input id="nick" maxlength="16" value="${esc(data.name)}"></label>
+          <p class="meta">Player ID ${data.id} · Player level ${s.level}</p>
+          <p class="meta">Account: <b>Guest</b>. Saved on this browser only.</p></div></section>
+        ${avatarPicker(data)}
+        <div class="stats">${[[s.stars, 'Total stars'], [s.levels, 'Levels finished'], [s.played, 'Games played'], [s.favourites, 'Favourites'],
+          [(data.matches || []).filter((m) => m.won).length, 'Online wins'], [(data.matches || []).filter((m) => !m.won).length, 'Online losses']]
           .map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
-        <h2>Online matches <small>${(data.matches || []).filter((m) => m.won).length} won</small></h2>
+        <h2>Online matches</h2>
         ${(data.matches || []).length ? `<ul class="list">${data.matches.slice(0, 10).map((m) => `<li><span>Ludo · ${m.players} players · ${m.won ? 'You won' : `${esc(m.winner)} won`}</span><span>${ago(m.time)}</span></li>`).join('')}</ul>` : '<p class="note">No online matches yet.</p>'}
         <h2>Achievements</h2><ul class="list">${achievements(s, dailies).map(([icon, name, now, need]) =>
           `<li class="${now >= need ? '' : 'locked'}"><span>${icon} ${name}</span><span>${now >= need ? '✅' : `${now}/${need}`}</span></li>`).join('')}</ul>
-        <p class="note">Your progress and favourites are saved in this browser only. Clearing browser data removes them.</p>`;
+        ${row('Favourite games', Object.keys(data.favourites).filter((id) => byId[id]).map((id) => byId[id]), data, '<a href="#/favourites">View all</a>')}
+        ${recentGames(data).length ? `<h2>Recent activity</h2><ul class="list">${recentGames(data).slice(0, 5).map((g) => `<li><a href="${url(g)}" data-play="${g.id}">${esc(g.title)}</a><span>${Store.progress(g).stars} ⭐ · ${ago(data.plays[g.id].last)}</span></li>`).join('')}</ul>` : ''}
+        <p class="note">Your progress and favourites are saved in this browser only. They are not copied to other devices, and clearing browser data removes them.</p>`;
     },
   };
 
@@ -236,7 +249,13 @@
     if (play) Store.recordPlay(play.dataset.play);
     if (e.target.closest('[data-more]')) { filters.shown += PAGE; results(); }
     const avatar = e.target.closest('[data-avatar]');
-    if (avatar) { Store.update((d) => { d.avatar = avatar.dataset.avatar; }); render(); }
+    if (avatar) {
+      Store.update((d) => { d.avatar = avatar.dataset.avatar; });
+      // Only move the highlight, so a half-typed nickname is not lost.
+      document.querySelectorAll('[data-avatar]').forEach((b) => b.setAttribute('aria-pressed', b === avatar));
+      const big = document.querySelector('.avatar');
+      if (big) big.textContent = avatar.dataset.avatar;
+    }
   });
   document.addEventListener('input', (e) => {
     if (e.target.id === 'nick') Store.update((d) => { d.name = e.target.value.trim() || 'Player'; });
@@ -248,6 +267,14 @@
     results();
   });
   document.addEventListener('submit', (e) => {
+    if (e.target.id === 'guest') {
+      e.preventDefault();
+      const name = document.getElementById('guest-name').value.trim();
+      Store.update((d) => { d.name = name || 'Player'; d.guest = true; });
+      render();
+      toast(`Welcome, ${name || 'Player'}!`);
+      return;
+    }
     if (e.target.id !== 'join') return;
     e.preventDefault();
     const code = document.getElementById('code').value.toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^RV/, '');
