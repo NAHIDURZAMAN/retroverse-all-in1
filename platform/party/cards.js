@@ -8,7 +8,7 @@
   let net = null, names = [], view = null, hand = [], synced = false, choosing = -1;
   // Host only
   let game = null;
-  const away = new Set(), timers = {};
+  const away = new Set(), bots = new Set(), timers = {};
 
   const fits = (card, top, colour) => card.c === 'wild' || card.c === colour || card.v === top.v;
   const face = (node, card) => { node.className = `card ${card.c}`; node.textContent = card.v; };
@@ -82,7 +82,17 @@
     paint();
     // A player who is away just draws and passes.
     clearTimeout(timers.turn);
-    if (game.winner < 0 && away.has(game.turn)) timers.turn = setTimeout(() => { take(game.turn, 1); pass(); }, window.RETRO_AWAY_MS || 8000);
+    const bot = bots.has(game.turn);
+    if (game.winner < 0 && (bot || away.has(game.turn))) timers.turn = setTimeout(computerTurn, bot ? 1200 : window.RETRO_AWAY_MS || 8000);
+  }
+  /* The computer plays for itself and for anyone who has left. */
+  function computerTurn() {
+    const seat = game.turn, held = game.hands[seat];
+    const i = held.findIndex((card) => fits(card, game.top, game.colour));
+    if (i >= 0) {
+      const colour = COLOURS.slice().sort((a, b) => held.filter((c) => c.c === b).length - held.filter((c) => c.c === a).length)[0];
+      hear(seat, { a: 'play', i, colour });
+    } else hear(seat, { a: game.drawn ? 'pass' : 'draw' });
   }
   function pass() {
     game.turn = after(game.turn, 1);
@@ -138,6 +148,7 @@
     start(connection) {
       net = connection;
       names = net.room.seats.map((p) => p.name);
+      net.room.seats.forEach((p, seat) => { if (p.bot) bots.add(seat); });
       if (net.host) { newMatch(); return; }
       const ask = () => { if (!synced) { net.send({ a: 'sync' }); setTimeout(ask, 1500); } };
       ask();

@@ -5,7 +5,7 @@
   'use strict';
   if (!window.RetroRoom || !/[?&]embedded/.test(location.search) || /[?&]challenge/.test(location.search)) return;
   /* global state, startRound, placeMark, startDuo, canDrop, playMove,
-     S, startExtra, playTurn, outcome, game */
+     S, startExtra, playTurn, outcome, game, chooseCpuMove, pickAiMove, chooseMove */
 
   const SPECS = {
     'tic-tac-toe': {
@@ -15,6 +15,7 @@
       setup(match) { state.mode = 'pvp'; state.roundStarter = match % 2 ? 'X' : 'O'; startRound(); },
       take(send) { window.handleHumanMove = (i) => send(i); },
       turn: () => (state.phase === 'playing' ? (state.currentPlayer === 'X' ? 0 : 1) : -1),
+      bot: () => chooseCpuMove(state.board, 'medium'),
       apply(i) { if (!Number.isInteger(i) || state.board[i] !== null) return false; placeMark(i); return true; },
       winner: () => (state.phase !== 'over' ? null : state.winner === 'draw' ? 'draw' : state.winner === 'X' ? 0 : 1),
     },
@@ -25,6 +26,7 @@
       setup(match) { state.duoFirst = match % 2 ? 1 : 2; startDuo(); },
       take(send) { window.humanDrop = (col) => { send(col); return true; }; window.togglePause = () => {}; },
       turn: () => (state.phase === 'playing' ? state.turn - 1 : -1),
+      bot: () => pickAiMove(state.board, { depth: 4, mistake: 0.15 }),
       apply(col) { if (!Number.isInteger(col) || col < 0 || col >= state.board.cols || !canDrop(state.board, col)) return false; return playMove(col); },
       winner: () => (state.outcome === null ? null : state.outcome === 'draw' ? 'draw' : state.outcome - 1),
     },
@@ -48,6 +50,7 @@
         window.pauseGame = window.takeBack = window.showHint = () => {};
       },
       turn: () => (game.state === 'playing' ? (S.pos.turn === 1 ? 0 : 1) : -1),
+      bot: () => { const m = chooseMove(S.pos, { depth: 2, nodes: 6000, slip: 0.15, noise: 40 }, S.keys); return { from: m.from, to: m.to, promo: m.promo || 0 }; },
       apply(move) {
         if (!move || typeof move !== 'object') return false;
         const found = S.legal.find((m) => m.from === move.from && m.to === move.to && (m.promo || 0) === (move.promo || 0));
@@ -62,7 +65,7 @@
   const id = Object.keys(SPECS).find((key) => new RegExp(`/\\d+-${key}/`).test(location.pathname));
   if (!id) return;
   const spec = SPECS[id];
-  let net = null, names = [], log = [], applied = 0, match = 1, shown = 0, recorded = 0, synced = false;
+  let net = null, names = [], bots = [], gone = [], log = [], applied = 0, match = 1, shown = 0, recorded = 0, synced = false;
 
   const mine = () => spec.turn() >= 0 && spec.turn() === net.seat;
 
@@ -106,6 +109,14 @@
     start(connection) {
       net = connection;
       names = net.room.seats.map((s) => s.name);
+      bots = net.room.seats.map((s) => !!s.bot);
+      // The computer moves for its own seat, and for a player who has left.
+      if (net.host) {
+        setInterval(() => {
+          const turn = spec.turn();
+          if (turn >= 0 && (bots[turn] || Date.now() - gone[turn] > (window.RETRO_AWAY_MS || 20000))) tryIntent(turn, spec.bot());
+        }, 1000);
+      }
       document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `${spec.hide} { display: none !important; }` }));
       spec.take((move) => {
         if (!mine()) return;
@@ -136,7 +147,7 @@
       synced = true;
       follow(msg.match, msg.log);
     },
-    away() {},
-    back() { publish(); },
+    away(seat) { gone[seat] = Date.now(); },
+    back(seat) { delete gone[seat]; publish(); },
   });
 })();

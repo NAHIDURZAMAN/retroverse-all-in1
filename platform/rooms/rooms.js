@@ -9,7 +9,7 @@
     'tic-tac-toe': { title: 'Tic Tac Toe', icon: '❌', url: 'games/01-tic-tac-toe/index.html', min: 2, max: 2 },
     'four-in-a-row': { title: 'Connect Four', icon: '🔴', url: 'games/11-four-in-a-row/index.html', min: 2, max: 2 },
     'royal-courtyard': { title: 'Chess', icon: '♟️', url: 'games/49-royal-courtyard/index.html', min: 2, max: 2 },
-    'courtyard-ludo': { title: 'Ludo', icon: '🎲', url: 'games/100-courtyard-ludo/index.html', min: 2, max: 4, bots: true },
+    'courtyard-ludo': { title: 'Ludo', icon: '🎲', url: 'games/100-courtyard-ludo/index.html', min: 2, max: 4 },
   };
   for (const g of window.PARTY_GAMES || []) {
     GAMES[g.id] = { title: g.title, icon: g.icon, min: g.min, max: g.max, url: g.url || `platform/party/play.html?g=${g.id}` };
@@ -256,23 +256,36 @@
   /* Best first: more stars, then more points, then faster. */
   const ranking = (g) => g.players.filter((p) => g.results[p.id]).map((p) => Object.assign({ name: p.name }, g.results[p.id]))
     .sort((a, b) => b.stars - a.stars || b.score - a.score || a.time - b.time);
-  const scoreLine = (g) => (g.players.every((p) => g.results[p.id]) ? `🏆 ${ranking(g)[0].name} wins!  ·  ` : '') + [...ranking(g).map((r, i) => `${i + 1}. ${r.name} ${'★'.repeat(r.stars) || '☆'} ${r.score} (${r.time}s)`),
+  const scoreLine = (g) => (g.players.every((p) => g.results[p.id]) ? `🏆 ${ranking(g)[0].name} wins!  ·  ` : '') + [...ranking(g).map((r, i) => (r.time === 9999 ? `${i + 1}. ${r.name} ${'★'.repeat(r.stars)}` : `${i + 1}. ${r.name} ${'★'.repeat(r.stars) || '☆'} ${r.score} (${r.time}s)`)),
     ...g.players.filter((p) => !g.results[p.id]).map((p) => `${p.name}: playing…`)].join('  ·  ');
   function propose(gameId, kind) {
-    room.game = { id: gameId, kind, level: 1, status: 'ready', ready: ['host'], bots: false, results: {} };
+    room.game = { id: gameId, kind, level: 1, status: 'ready', ready: ['host'], bots: null, results: {} };
     say(`Let's play ${infoOf(room.game).title}! Tap "Yes, I'm ready".`);
     sync();
   }
+  /* Computer players fill the empty places. Unless the host chooses a number,
+     there are just enough of them for the game to start. */
+  const readyPeople = (g) => room.members.filter((m) => m.online && g.ready.includes(m.id));
+  function botRange(g) {
+    const info = infoOf(g), people = Math.min(readyPeople(g).length, info.max);
+    if (g.kind === 'challenge') return { least: 0, most: 1, now: g.bots === null ? Number(people < 2) : Math.min(1, g.bots) };
+    const least = Math.max(0, info.min - people), most = Math.max(least, info.max - people);
+    return { least, most, now: g.bots === null ? least : Math.max(least, Math.min(most, g.bots)) };
+  }
   function startGame() {
     const g = room.game, info = infoOf(g);
-    const ready = room.members.filter((m) => m.online && g.ready.includes(m.id)).slice(0, info.max);
-    if (ready.length < (g.bots ? 1 : info.min)) return;
+    const ready = readyPeople(g).slice(0, info.max);
+    if (!ready.length) return;
+    const bots = botRange(g).now;
     g.status = 'playing';
     g.round = randomText(6);
     g.seed = crypto.getRandomValues(new Uint32Array(1))[0];
     g.results = {};
     g.players = ready.map((m) => ({ id: m.id, name: m.name }));
-    say(`${info.title} started: ${ready.map((m) => m.name).join(', ')}`);
+    for (let i = 1; i <= bots; i++) g.players.push({ id: `bot${i}`, name: bots > 1 ? `🤖 Computer ${i}` : '🤖 Computer', bot: true });
+    // In a challenge the computer sets a score to beat, decided before anyone plays.
+    if (g.kind === 'challenge' && bots) g.results.bot1 = { stars: 1 + (g.seed % 2), score: 0, time: 9999 };
+    say(`${info.title} started: ${g.players.map((m) => m.name).join(', ')}`);
     sync();
   }
   function endGame() {
@@ -381,7 +394,7 @@
     if (msg.t === 'loaded') {
       frameReady = true;
       const g = room.game;
-      toFrame({ t: 'start', host: isHost, seat: seatOf(myId), bots: g.bots, challenge: { level: g.level, seed: g.seed }, room: { code, seats: g.players.map((p) => ({ name: p.name })) } });
+      toFrame({ t: 'start', host: isHost, seat: seatOf(myId), bots: g.bots, challenge: { level: g.level, seed: g.seed }, room: { code, seats: g.players.map((p) => ({ name: p.name, bot: !!p.bot })) } });
     } else if (msg.t === 'result' && room.game && msg.result) {
       const r = msg.result;
       act({ t: 'result', round: room.game.round, stars: r.stars, score: r.score, time: r.time });
@@ -463,13 +476,16 @@
     }
     const names = room.members.filter((m) => g.ready.includes(m.id)).map((m) => m.name);
     const mine = g.ready.includes(myId);
-    const enough = room.members.filter((m) => m.online && g.ready.includes(m.id)).length >= (g.bots ? 1 : info.min);
+    const enough = readyPeople(g).length >= 1;
+    const range = botRange(g);
     const levels = g.kind === 'challenge' && el('label', { className: 'check' }, 'Level ', el('select', { ariaLabel: 'Level', disabled: !isHost, onchange: (e) => { g.level = Number(e.target.value); sync(); } },
       ...Array.from({ length: CHALLENGES[g.id].levels }, (_, i) => el('option', { value: i + 1, textContent: i + 1, selected: g.level === i + 1 }))));
     fill(parts.offer, el('b', { textContent: g.kind === 'challenge' ? `🏁 ${info.title} challenge?` : `${info.icon} Play ${info.title}?` }),
       g.kind === 'challenge' && el('small', { textContent: 'Everyone plays the same level on their own phone. Best result wins.' }), levels,
       el('small', { textContent: `Ready (${Math.min(names.length, info.max)}/${info.max}): ${names.join(', ') || 'nobody yet'}` }),
-      isHost && info.bots && el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: g.bots, onchange: (e) => { g.bots = e.target.checked; sync(); } }), ' Computer joins'),
+      isHost && range.most > range.least && el('label', { className: 'check' }, '🤖 Computer players ', el('select', { ariaLabel: 'Computer players', onchange: (e) => { g.bots = Number(e.target.value); sync(); } },
+        ...Array.from({ length: range.most - range.least + 1 }, (_, i) => el('option', { value: range.least + i, textContent: range.least + i, selected: range.now === range.least + i })))),
+      range.now > 0 && el('small', { textContent: g.kind === 'challenge' ? '🤖 The computer sets a score to beat.' : `🤖 ${range.now} computer ${range.now > 1 ? 'players fill' : 'player fills'} the empty ${range.now > 1 ? 'places' : 'place'}.` }),
       el('div', { className: 'buttons' },
         isHost ? button('Start game', startGame, { className: 'primary', disabled: !enough }) : button(mine ? 'Not ready' : "Yes, I'm ready", () => act({ t: 'ready', ready: !mine }), { className: 'primary' }),
         isHost && button('Cancel', () => { room.game = null; sync(); })));

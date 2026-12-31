@@ -15,7 +15,43 @@
   let net = null, names = [], view = null, word = '', colour = COLOURS[0], stroke = null, synced = false;
   // Host only
   let game = null, strokes = [], deadline = 0;
-  const away = new Set();
+  const away = new Set(), bots = new Set();
+  // Pictures the computer can draw: lines of x,y pairs on the 600-wide board.
+  const ring = (x, y, r) => Array.from({ length: 17 }, (_, i) => [Math.round(x + r * Math.cos(i / 16 * Math.PI * 2)), Math.round(y + r * Math.sin(i / 16 * Math.PI * 2))]);
+  const path = (...n) => Array.from({ length: n.length / 2 }, (_, i) => [n[i * 2], n[i * 2 + 1]]);
+  const DOODLES = {
+    house: [path(150, 300, 300, 160, 450, 300, 150, 300), path(170, 300, 170, 470, 430, 470, 430, 300), path(270, 470, 270, 380, 330, 380, 330, 470)],
+    sun: [ring(300, 300, 90), path(300, 180, 300, 100), path(300, 420, 300, 500), path(180, 300, 100, 300), path(420, 300, 500, 300), path(215, 215, 160, 160), path(385, 385, 440, 440), path(385, 215, 440, 160), path(215, 385, 160, 440)],
+    tree: [path(270, 480, 270, 340, 330, 340, 330, 480, 270, 480), ring(300, 250, 110)],
+    fish: [path(160, 300, 250, 220, 370, 230, 440, 300, 370, 370, 250, 380, 160, 300), path(440, 300, 520, 230, 520, 370, 440, 300), ring(230, 280, 12)],
+    apple: [ring(300, 330, 120), path(300, 210, 320, 130), path(320, 160, 390, 130, 340, 190, 320, 160)],
+    flower: [ring(300, 220, 40), ring(300, 140, 40), ring(300, 300, 40), ring(220, 220, 40), ring(380, 220, 40), path(300, 340, 300, 520), path(300, 430, 380, 390)],
+    car: [path(110, 390, 110, 300, 200, 290, 250, 220, 390, 220, 440, 290, 500, 300, 500, 390, 110, 390), ring(200, 400, 45), ring(410, 400, 45)],
+    boat: [path(120, 360, 480, 360, 420, 450, 180, 450, 120, 360), path(300, 360, 300, 130, 440, 320, 300, 320)],
+    ladder: [path(230, 100, 230, 500), path(370, 100, 370, 500), path(230, 170, 370, 170), path(230, 260, 370, 260), path(230, 350, 370, 350), path(230, 440, 370, 440)],
+    cup: [path(190, 200, 210, 420, 370, 420, 390, 200, 190, 200), path(385, 240, 460, 250, 450, 330, 378, 340)],
+    balloon: [ring(300, 220, 120), path(300, 340, 285, 370, 315, 370, 300, 340), path(300, 370, 270, 430, 320, 470, 290, 540)],
+    heart: [path(300, 470, 150, 300, 150, 210, 210, 170, 270, 190, 300, 240, 330, 190, 390, 170, 450, 210, 450, 300, 300, 470)],
+    star: [path(300, 110, 360, 440, 140, 230, 460, 230, 240, 440, 300, 110)],
+    moon: [path(360, 130, 270, 150, 200, 230, 190, 330, 240, 420, 340, 460, 420, 430, 320, 400, 270, 320, 280, 220, 360, 130)],
+    key: [ring(190, 300, 80), path(270, 300, 500, 300, 500, 370), path(430, 300, 430, 350)],
+    spider: [ring(300, 300, 60), path(250, 270, 150, 200, 110, 270), path(245, 300, 130, 300, 90, 360), path(250, 330, 160, 390, 140, 470), path(350, 270, 450, 200, 490, 270), path(355, 300, 470, 300, 510, 360), path(350, 330, 440, 390, 460, 470)],
+  };
+  // What a computer player will do this turn: draw, or guess at a certain second.
+  let sketch = [], guesses = {};
+  function planBots() {
+    guesses = {};
+    for (const seat of bots) {
+      if (seat !== game.drawer && Math.random() < 0.7) guesses[seat] = 12 + Math.floor(Math.random() * 35);
+    }
+    sketch = bots.has(game.drawer) ? DOODLES[game.word].slice() : [];
+  }
+  function playBots() {
+    if (sketch.length && game.time < SECONDS - 1) hear(game.drawer, { a: 'stroke', s: { c: COLOURS[0], p: sketch.shift() } });
+    for (const [seat, at] of Object.entries(guesses)) {
+      if (game.phase === 'draw' && game.time <= at) { delete guesses[seat]; guess(Number(seat), game.word); }
+    }
+  }
 
   function line(s) {
     pen.strokeStyle = s.c;
@@ -70,6 +106,7 @@
     paint();
   }
   function tellDrawer() {
+    if (bots.has(game.drawer)) return;
     if (game.drawer === net.seat) { word = game.word; paint(); } else net.send({ k: 'word', word: game.word }, game.drawer);
   }
   function note(text, good) { game.log = [...game.log, { text, good: !!good }].slice(-20); }
@@ -77,7 +114,9 @@
     const total = names.length * ROUNDS;
     do { game.turn++; } while (game.turn < total && away.has(game.turn % names.length));
     if (game.turn >= total) { game.phase = 'over'; publish(); return; }
-    const left = WORDS.filter((w) => !game.used.includes(w));
+    // The computer only draws words it has a picture for.
+    const list = bots.has(game.turn % names.length) ? Object.keys(DOODLES) : WORDS;
+    const left = list.filter((w) => !game.used.includes(w));
     game.word = left[Math.floor(Math.random() * left.length)];
     game.used.push(game.word);
     Object.assign(game, { phase: 'draw', drawer: game.turn % names.length, solved: [], time: SECONDS });
@@ -86,6 +125,7 @@
     word = '';
     wipe();
     net.send({ k: 'wipe' });
+    planBots();
     publish();
     tellDrawer();
   }
@@ -99,7 +139,12 @@
     game = { turn: -1, scores: names.map(() => 0), used: [], log: [], solved: [], word: '', phase: 'draw', drawer: 0, time: SECONDS };
     turn();
   }
-  const everyoneSolved = () => names.every((n, i) => i === game.drawer || away.has(i) || game.solved.includes(i));
+  /* The round ends when every person has guessed; the computer is only waited for when no person is guessing. */
+  const everyoneSolved = () => {
+    const guessers = names.map((n, i) => i).filter((i) => i !== game.drawer && !away.has(i));
+    const people = guessers.filter((i) => !bots.has(i));
+    return (people.length ? people : guessers).every((i) => game.solved.includes(i));
+  };
   function guess(seat, text) {
     text = String(text || '').trim().slice(0, 30);
     if (!text || game.phase !== 'draw' || seat === game.drawer || seat < 0 || game.solved.includes(seat)) return;
@@ -117,7 +162,7 @@
     const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
     if (game.phase === 'reveal') { if (!left) turn(); return; }
     if (!left) { reveal(); return; }
-    if (left !== game.time) { game.time = left; publish(); }
+    if (left !== game.time) { game.time = left; publish(); playBots(); }
   }
 
   /* A message from a player (the host's own taps come here too). */
@@ -188,6 +233,7 @@
       net = connection;
       names = net.room.seats.map((p) => p.name);
       tools();
+      net.room.seats.forEach((p, seat) => { if (p.bot) bots.add(seat); });
       if (net.host) { newMatch(); setInterval(tick, 250); return; }
       const ask = () => { if (!synced) { net.send({ a: 'sync' }); setTimeout(ask, 1500); } };
       ask();

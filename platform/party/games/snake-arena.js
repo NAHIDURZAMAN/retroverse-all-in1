@@ -52,6 +52,18 @@
         s.winner = s.snakes.map((p, i) => (p.alive && p.len === best ? i : -1)).filter((i) => i >= 0);
       }
     },
+    bot(s, seat) {
+      const p = s.snakes[seat];
+      if (!p || !p.alive) return {};
+      // Head for the nearest dot, but turn away from walls and other snakes.
+      let best = null, near = Infinity;
+      for (const f of s.food) { const d = Math.hypot(f[0] - p.x, f[1] - p.y); if (d < near) { near = d; best = f; } }
+      const blocked = (x, y) => x < 30 || y < 30 || x > W - 30 || y > H - 30 || s.snakes.some((o, j) => j !== seat && o.alive && o.body.some((q) => Math.hypot(q[0] - x, q[1] - y) < 30));
+      const want = best ? Math.atan2(best[1] - p.y, best[0] - p.x) : p.a;
+      const a = [want, p.a, p.a + 1, p.a - 1, p.a + 2, p.a - 2].find((t) => !blocked(p.x + Math.cos(t) * 70, p.y + Math.sin(t) * 70));
+      const go = a === undefined ? p.a + 2.5 : a;
+      return { x: Math.cos(go), y: Math.sin(go) };
+    },
     camera(s, seat) {
       const p = s.snakes[seat];
       if (!p) return { x: 0, y: 0, w: W, h: H };

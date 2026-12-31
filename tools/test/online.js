@@ -109,7 +109,7 @@ async function main() {
   await tab(host, 'Games');
   await host.locator('.item', { hasText: 'Ludo' }).getByRole('button', { name: 'Play', exact: true }).click();
   await waitText(guest, 'Play Ludo?');
-  check(await host.locator('.offer button.primary').isDisabled(), 'the game cannot start until someone else is ready');
+  check((await host.textContent('.offer')).includes('computer player'), 'until someone else is ready, a computer player fills the place');
   await guest.click("text=Yes, I'm ready");
   await waitText(host, 'Ready (2/4): Asha, Babu');
   check(await fits(host), 'ready card fits a 320px phone');
@@ -269,6 +269,14 @@ async function main() {
   await fromCard.click('button:has-text("Create room")');
   await fromCard.waitForSelector('.item:has-text("Kart Dash")', { timeout: 30000 });
   check(await fromCard.locator('.item').count() === 1, "a game's card opens a room with that game ready to pick");
+  // Nobody else in this room: the computer takes the empty places.
+  await fromCard.locator('.item').getByRole('button', { name: 'Play', exact: true }).click();
+  check((await fromCard.textContent('.offer')).includes('computer player'), 'alone in a room: a computer player fills the empty place');
+  if (shots) await fromCard.screenshot({ path: `${shots}/room-bot-offer.png` });
+  await fromCard.click('text=Start game');
+  const solo = await board(fromCard);
+  await solo.waitForFunction(() => !!window.Arena && !!window.Arena.debug, null, { timeout: 30000 });
+  check(true, 'alone in a room: the game starts against the computer');
   await fromCard.close();
 
   // ---- Challenge: any other game, same level for everyone ----

@@ -7,7 +7,7 @@
   "scripts": {
     "serve": "node tools/serve.js",
     "serve:lan": "node tools/serve.js --lan",
-    "test:online": "node tools/test/online.js && node tools/test/shared.js && node tools/test/party.js && node tools/test/arena.js",
+    "test:online": "node tools/test/online.js && node tools/test/shared.js && node tools/test/party.js && node tools/test/arena.js && node tools/test/bots.js",
     "test:platform": "node tools/test/platform.js",
     "catalog": "node tools/build-catalog.js",
     "test": "node tools/test/run.js",

@@ -98,8 +98,7 @@
   function newMatch() {
     result = null;
     const seats = ['off', 'off', 'off', 'off'];
-    people.forEach((p, i) => { if (p) seats[colourOf(i)] = gone.has(i) ? 'ai' : 'human'; });
-    people.forEach((p, i) => { if (!p && net.bots) seats[colourOf(i)] = 'ai'; });
+    people.forEach((p, i) => { if (p) seats[colourOf(i)] = p.bot || gone.has(i) ? 'ai' : 'human'; });
     game.extra = true;
     begin(Object.assign({}, EXTRA.level, { seats }));
     $('hud-level').textContent = `Online · ${net.room.code}`;

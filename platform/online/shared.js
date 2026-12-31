@@ -4,7 +4,8 @@
 (function () {
   'use strict';
   if (!window.RetroRoom || !/[?&]embedded/.test(location.search) || /[?&]challenge/.test(location.search)) return;
-  /* global S:writable, H, NET_X, keys, game, startExtra, startMatch, $ */
+  /* global S:writable, H, NET_X, keys, game, startExtra, startMatch, $, LEVELS, begin, START,
+     thrown, roll, card, bestRow, bestHold, scoreRow */
 
   // Turn games say whose turn it is. Live games say which player owns a point of the screen.
   const SPECS = {
@@ -80,6 +81,46 @@
     else if (spec.live) text = `You are player ${net.seat + 1}${spec.owner ? (id === 'shuttle-court' ? (net.seat ? ' (right side)' : ' (left side)') : net.seat ? ' (top)' : ' (bottom)') : net.seat ? ' (Blue)' : ' (Red)'}`;
     else text = spec.turn() === net.seat ? `Your turn (player ${net.seat + 1})` : `Waiting for ${names[spec.turn()]}`;
     window.RetroRoom.status(text);
+  }
+
+  /* ---------- Playing against the computer ---------- */
+  // The game's own one-player mode: a level about a third of the way up.
+  const VS = { 'clubhouse-pool': (l) => !!l.rival, 'carrom-club': (l) => l.type === 'match', 'sunset-backgammon': (l) => l.mine === START };
+  function computerLevel() {
+    const list = LEVELS.filter((l) => !l.two && (!VS[id] || VS[id](l)));
+    return Object.assign({}, list[Math.floor(list.length * 0.35)]);
+  }
+  /* The dice game has no computer of its own, so it takes the second card here. */
+  function diceBot() {
+    const human = { onPointer: window.onPointer, onKey: window.onKey, onPress: window.onPress };
+    for (const [name, run] of Object.entries(human)) window[name] = (...args) => { if (S.turn !== 1) run(...args); };
+    setInterval(() => {
+      if (game.state !== 'playing' || S.turn !== 1 || S.rolling > 0) return;
+      if (!thrown()) { roll(); return; }
+      if (S.rollsLeft) {
+        const keep = bestHold(S.level, card(), S.dice, S.rollsLeft);
+        if (!keep.every(Boolean)) { S.held = keep; roll(); return; }
+      }
+      scoreRow(bestRow(S.level, card(), S.dice));
+    }, 900);
+  }
+  function solo() {
+    const start = () => {
+      if (id === 'lucky-pips') { startExtra(); return; }
+      game.extra = true;
+      begin(computerLevel());
+    };
+    start();
+    if (id === 'lucky-pips') diceBot();
+    window.RetroRoom.status('You against the computer 🤖');
+    $('result-back').addEventListener('click', (e) => { e.stopImmediatePropagation(); window.RetroRoom.leave(); }, true);
+    $('result-back').textContent = 'Back to room';
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#retry-btn')) return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      start();
+    }, true);
   }
 
   /* Run one input as if the given player had made it on the host's screen. */
@@ -169,6 +210,7 @@
     start(connection) {
       net = connection;
       names = net.room.seats.map((p) => p.name);
+      if (net.room.seats[1] && net.room.seats[1].bot) { solo(); return; }
       takeOver();
       fresh();
       if (net.host) {

@@ -241,6 +241,7 @@
         net = connection;
         names = net.room.seats.map((p) => p.name);
         $('help').textContent = spec.help || '';
+        net.room.seats.forEach((p, seat) => { if (p.bot) away.add(seat); });
         buildControls();
         requestAnimationFrame(frame);
         if (net.host) {
