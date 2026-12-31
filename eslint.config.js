@@ -40,4 +40,9 @@ module.exports = [
     files: ['tools/test/platform.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
+  {
+    // The service worker that makes RetroVerse installable
+    files: ['sw.js'],
+    languageOptions: { sourceType: 'script', globals: globals.serviceworker },
+  },
 ];
