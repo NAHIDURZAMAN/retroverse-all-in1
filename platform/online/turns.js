@@ -3,7 +3,7 @@
    everyone plays in order. A late or returning device simply replays the list. */
 (function () {
   'use strict';
-  if (!window.RetroRoom || !/[?&]embedded/.test(location.search)) return;
+  if (!window.RetroRoom || !/[?&]embedded/.test(location.search) || /[?&]challenge/.test(location.search)) return;
   /* global state, startRound, placeMark, startDuo, canDrop, playMove,
      S, startExtra, playTurn, outcome, game */
 

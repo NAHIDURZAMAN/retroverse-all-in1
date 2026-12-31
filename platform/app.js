@@ -160,7 +160,7 @@
             <button class="btn" type="submit">Join room</button></form><p id="code-error" role="alert"></p></section>
         </div>
         ${myRooms()}
-        <h2>Same device</h2><p class="note">These games can be played by two or more people on one screen. Online rooms have Ludo, Chess, Tic Tac Toe and Connect Four.</p>
+        <h2>Same device</h2><p class="note">These games can be played by two or more people on one screen. In a room, play Ludo, Chess, Tic Tac Toe and Connect Four together, or challenge friends in most other games.</p>
         <div class="grid">${GAMES.filter((g) => g.twoPlayer).map((g) => card(g, data)).join('')}</div>`;
     },
 

@@ -38,7 +38,10 @@ const games = fs.readdirSync(path.join(ROOT, 'games'))
     const after = readme.split(new RegExp(`^### ${String(n).padStart(2, '0')} · .+$`, 'm'))[1].trim().split('\n')[0];
     const desc = after.replace(/\*\*/g, '').replace(/\[Guide.*$/, '').split(/(?<=\.)\s/)[0].trim();
     const cats = Object.keys(CATEGORIES).filter((c) => CATEGORIES[c].split(' ').includes(String(n)));
+    const code = fs.readFileSync(path.join(ROOT, 'games', dir, 'game.js'), 'utf8');
     return {
+      // Games built on the shared shell can be played as a room challenge.
+      challenge: /^function startLevel\((index|i|n)\b/m.test(code) && /^function endLevel\(\{ ?stars/m.test(code),
       n, id, dir, title, desc, cats: cats.length ? cats : ['Arcade'],
       difficulty: stars[n] || 2, levels: n in LEVELS ? LEVELS[n] : 10,
       twoPlayer: TWO_PLAYER.includes(n), featured: FEATURED.includes(n),

@@ -11,6 +11,12 @@
     'royal-courtyard': { title: 'Chess', icon: '♟️', url: 'games/49-royal-courtyard/index.html', min: 2, max: 2 },
     'courtyard-ludo': { title: 'Ludo', icon: '🎲', url: 'games/100-courtyard-ludo/index.html', min: 2, max: 4, bots: true },
   };
+  // Every other game on the shared shell: same level for all, best result wins.
+  const CHALLENGES = Object.fromEntries((window.RETRO_GAMES || []).filter((g) => g.challenge).map((g) => [g.id, g]));
+  const known = (id) => !!(GAMES[id] || CHALLENGES[id]);
+  const infoOf = (g) => (g.kind === 'challenge'
+    ? { title: CHALLENGES[g.id].title, icon: '🏁', url: `games/${CHALLENGES[g.id].dir}/index.html?embedded=1&challenge=1`, min: 2, max: MAX_MEMBERS }
+    : Object.assign({}, GAMES[g.id], { url: `${GAMES[g.id].url}?embedded=1` }));
   const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   const PREFIX = 'retroverse-';
   const SAVED = 'retroverse:rooms';
@@ -119,7 +125,7 @@
     }
     myId = 'host';
     room = { code, name: saved.name, locked: false, members: [{ id: 'host', name: myName, avatar: myAvatar, online: true, host: true }],
-      chat: saved.chat || [], favs: (saved.favs || []).filter((id) => GAMES[id]), game: null };
+      chat: saved.chat || [], favs: (saved.favs || []).filter(known), game: null };
     for (const m of saved.members || []) {
       keys.set(m.id, m.key);
       room.members.push({ id: m.id, name: m.name, avatar: m.avatar, online: false });
@@ -185,9 +191,19 @@
     } else if (msg.t === 'ready' && g && g.status === 'ready') {
       g.ready = g.ready.filter((i) => i !== member.id);
       if (msg.ready) g.ready.push(member.id);
-    } else if (msg.t === 'want' && GAMES[msg.game]) {
-      say(`${member.name} wants to play ${GAMES[msg.game].title}`);
-    } else if (msg.t === 'fav' && GAMES[msg.game]) {
+    } else if (msg.t === 'want' && known(msg.game)) {
+      say(`${member.name} wants to play ${(GAMES[msg.game] || CHALLENGES[msg.game]).title}`);
+    } else if (msg.t === 'result' && g && g.status === 'playing' && g.kind === 'challenge' && msg.round === g.round) {
+      // Only a player in this round, and only their first result.
+      const number = (v, max) => (Number.isFinite(v) ? Math.max(0, Math.min(max, Math.round(v))) : 0);
+      if (!g.players.some((p) => p.id === member.id) || g.results[member.id]) return;
+      g.results[member.id] = { stars: number(msg.stars, 3), score: number(msg.score, 1e9), time: number(msg.time, 1e6) };
+      say(`${member.name} finished: ${'★'.repeat(g.results[member.id].stars) || 'no stars'} · ${g.results[member.id].score} points`);
+      if (g.players.every((p) => g.results[p.id])) {
+        const best = ranking(g)[0];
+        say(`🏆 ${best.name} wins the ${CHALLENGES[g.id].title} challenge!`);
+      }
+    } else if (msg.t === 'fav' && known(msg.game)) {
       room.favs = room.favs.includes(msg.game) ? room.favs.filter((i) => i !== msg.game) : [...room.favs, msg.game];
     } else return;
     sync();
@@ -222,17 +238,24 @@
 
   /* ---------- Choosing and running a game ---------- */
   const seatOf = (id) => (room.game && room.game.status === 'playing' ? room.game.players.findIndex((p) => p.id === id) : -1);
-  function propose(gameId) {
-    room.game = { id: gameId, status: 'ready', ready: ['host'], bots: false };
-    say(`Let's play ${GAMES[gameId].title}! Tap "Yes, I'm ready".`);
+  /* Best first: more stars, then more points, then faster. */
+  const ranking = (g) => g.players.filter((p) => g.results[p.id]).map((p) => Object.assign({ name: p.name }, g.results[p.id]))
+    .sort((a, b) => b.stars - a.stars || b.score - a.score || a.time - b.time);
+  const scoreLine = (g) => (g.players.every((p) => g.results[p.id]) ? `🏆 ${ranking(g)[0].name} wins!  ·  ` : '') + [...ranking(g).map((r, i) => `${i + 1}. ${r.name} ${'★'.repeat(r.stars) || '☆'} ${r.score} (${r.time}s)`),
+    ...g.players.filter((p) => !g.results[p.id]).map((p) => `${p.name}: playing…`)].join('  ·  ');
+  function propose(gameId, kind) {
+    room.game = { id: gameId, kind, level: 1, status: 'ready', ready: ['host'], bots: false, results: {} };
+    say(`Let's play ${infoOf(room.game).title}! Tap "Yes, I'm ready".`);
     sync();
   }
   function startGame() {
-    const g = room.game, info = GAMES[g.id];
+    const g = room.game, info = infoOf(g);
     const ready = room.members.filter((m) => m.online && g.ready.includes(m.id)).slice(0, info.max);
     if (ready.length < (g.bots ? 1 : info.min)) return;
     g.status = 'playing';
     g.round = randomText(6);
+    g.seed = crypto.getRandomValues(new Uint32Array(1))[0];
+    g.results = {};
     g.players = ready.map((m) => ({ id: m.id, name: m.name }));
     say(`${info.title} started: ${ready.map((m) => m.name).join(', ')}`);
     sync();
@@ -343,7 +366,11 @@
     if (msg.t === 'loaded') {
       frameReady = true;
       const g = room.game;
-      toFrame({ t: 'start', host: isHost, seat: seatOf(myId), bots: g.bots, room: { code, seats: g.players.map((p) => ({ name: p.name })) } });
+      toFrame({ t: 'start', host: isHost, seat: seatOf(myId), bots: g.bots, challenge: { level: g.level, seed: g.seed }, room: { code, seats: g.players.map((p) => ({ name: p.name })) } });
+    } else if (msg.t === 'result' && room.game && msg.result) {
+      const r = msg.result;
+      act({ t: 'result', round: room.game.round, stars: r.stars, score: r.score, time: r.time });
+      if (isHost) sync();
     } else if (msg.t === 'status') {
       statusText = clean(msg.text, 60);
       parts.status.textContent = statusText;
@@ -355,7 +382,7 @@
   });
 
   /* ========================  SCREEN  ======================== */
-  const view = { tab: 'chat', invite: false, read: 0, chatOpen: false, minimised: false };
+  const view = { q: '', tab: 'chat', invite: false, read: 0, chatOpen: false, minimised: false };
   let parts = null;
 
   function build() {
@@ -397,21 +424,28 @@
     if (view.tab === 'games' || view.tab === 'favs') drawGames(view.tab === 'favs');
     else if (view.tab === 'members') drawMembers();
     drawChat();
-    if (playing) drawStage(g);
+    if (playing && (g.kind !== 'challenge' || seatOf(myId) >= 0)) drawStage(g);
+    else if (playing) parts.stage.hidden = true;
   }
 
   function drawOffer(g) {
-    parts.offer.hidden = !g || (g.status === 'playing' && !view.minimised);
+    const watching = g && g.kind === 'challenge' && g.status === 'playing' && seatOf(myId) < 0;
+    parts.offer.hidden = !g || (g.status === 'playing' && !view.minimised && !watching);
     if (!g) return fill(parts.offer);
-    const info = GAMES[g.id];
+    const info = infoOf(g);
     if (g.status === 'playing') {
       return fill(parts.offer, el('b', { textContent: `${info.icon} ${info.title} is being played` }),
-        button(seatOf(myId) >= 0 ? 'Return to game' : 'Watch', () => { view.minimised = false; view.tab = 'chat'; update(); }, { className: 'primary' }));
+        g.kind === 'challenge' && el('small', { textContent: `Level ${g.level}  ·  ${scoreLine(g)}` }),
+        !watching && button(seatOf(myId) >= 0 ? 'Return to game' : 'Watch', () => { view.minimised = false; view.tab = 'chat'; update(); }, { className: 'primary' }),
+        watching && isHost && button('End game', endGame));
     }
     const names = room.members.filter((m) => g.ready.includes(m.id)).map((m) => m.name);
     const mine = g.ready.includes(myId);
     const enough = room.members.filter((m) => m.online && g.ready.includes(m.id)).length >= (g.bots ? 1 : info.min);
-    fill(parts.offer, el('b', { textContent: `${info.icon} Play ${info.title}?` }),
+    const levels = g.kind === 'challenge' && el('label', { className: 'check' }, 'Level ', el('select', { ariaLabel: 'Level', disabled: !isHost, onchange: (e) => { g.level = Number(e.target.value); sync(); } },
+      ...Array.from({ length: CHALLENGES[g.id].levels }, (_, i) => el('option', { value: i + 1, textContent: i + 1, selected: g.level === i + 1 }))));
+    fill(parts.offer, el('b', { textContent: g.kind === 'challenge' ? `🏁 ${info.title} challenge?` : `${info.icon} Play ${info.title}?` }),
+      g.kind === 'challenge' && el('small', { textContent: 'Everyone plays the same level on their own phone. Best result wins.' }), levels,
       el('small', { textContent: `Ready (${Math.min(names.length, info.max)}/${info.max}): ${names.join(', ') || 'nobody yet'}` }),
       isHost && info.bots && el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: g.bots, onchange: (e) => { g.bots = e.target.checked; sync(); } }), ' Computer joins'),
       el('div', { className: 'buttons' },
@@ -419,19 +453,33 @@
         isHost && button('Cancel', () => { room.game = null; sync(); })));
   }
 
+  /* The search box is kept between updates so typing is not interrupted. */
   function drawGames(favouritesOnly) {
-    const ids = Object.keys(GAMES).filter((id) => !favouritesOnly || room.favs.includes(id));
-    fill(parts.panel, 
-      el('p', { textContent: favouritesOnly ? 'This room’s favourite games. Everyone here sees this list.' : 'Choose a game to play together.' }),
-      ...ids.map((id) => {
-        const info = GAMES[id], fav = room.favs.includes(id);
-        return el('div', { className: 'item' }, el('span', { className: 'big', textContent: info.icon }),
-          el('span', { className: 'grow' }, el('b', { textContent: info.title }), el('small', { textContent: info.min === info.max ? `${info.min} players` : `${info.min}–${info.max} players` })),
-          button(fav ? '♥' : '♡', () => act({ t: 'fav', game: id }), { className: 'icon', ariaLabel: `Room favourite ${info.title}`, ariaPressed: String(fav) }),
-          isHost ? button('Play', () => { view.tab = 'chat'; propose(id); }, { className: 'primary', disabled: !!room.game })
-            : button('I want to play', () => { view.tab = 'chat'; act({ t: 'want', game: id }); update(); }));
-      }),
-      ids.length ? '' : el('p', { textContent: 'No favourites yet. Tap ♡ on a game in the Games tab.' }));
+    if (!parts.find) {
+      parts.find = el('input', { type: 'search', placeholder: 'Search games', ariaLabel: 'Search games', oninput: (e) => { view.q = e.target.value; drawGames(view.tab === 'favs'); } });
+      parts.list = el('div', { className: 'list' });
+    }
+    if (parts.panel.firstChild !== parts.find) fill(parts.panel, parts.find, parts.list);
+    const q = view.q.trim().toLowerCase();
+    const pick = (id, title) => (!favouritesOnly || room.favs.includes(id)) && title.toLowerCase().includes(q);
+    const entry = (id, info, kind, icon, note) => {
+      const fav = room.favs.includes(id);
+      const playText = kind === 'challenge' ? 'Challenge' : 'Play';
+      return el('div', { className: 'item' }, el('span', { className: 'big', textContent: icon }),
+        el('span', { className: 'grow' }, el('b', { textContent: info.title }), el('small', { textContent: note })),
+        button(fav ? '♥' : '♡', () => act({ t: 'fav', game: id }), { className: 'icon', ariaLabel: `Room favourite ${info.title}`, ariaPressed: String(fav) }),
+        isHost ? button(playText, () => { view.tab = 'chat'; propose(id, kind); }, { className: 'primary', disabled: !!room.game })
+          : button('I want to play', () => { view.tab = 'chat'; act({ t: 'want', game: id }); update(); }));
+    };
+    const together = Object.keys(GAMES).filter((id) => pick(id, GAMES[id].title)).map((id) => {
+      const g = GAMES[id];
+      return entry(id, g, 'together', g.icon, g.min === g.max ? `${g.min} players` : `${g.min}–${g.max} players`);
+    });
+    const challenges = Object.values(CHALLENGES).filter((g) => !GAMES[g.id] && pick(g.id, g.title))
+      .map((g) => entry(g.id, g, 'challenge', '🏁', `${g.cats[0]} · ${g.levels} levels`));
+    fill(parts.list, together.length && el('h2', { textContent: 'Play together' }), ...together,
+      challenges.length && el('h2', { textContent: `Challenge (${challenges.length})` }), ...challenges,
+      !together.length && !challenges.length && el('p', { textContent: favouritesOnly && !q ? 'No favourites yet. Tap ♡ on a game in the Games tab.' : 'No games match.' }));
   }
 
   function drawMembers() {
@@ -473,7 +521,7 @@
     if (frameRound !== g.round) {
       closeFrame();
       frameRound = g.round;
-      frame = el('iframe', { src: `${GAMES[g.id].url}?embedded=1`, title: GAMES[g.id].title, allow: 'autoplay' });
+      frame = el('iframe', { src: infoOf(g).url, title: infoOf(g).title, allow: 'autoplay' });
       parts.stage.prepend(frame);
       view.read = room.chat.length; // count only messages that arrive during the game
     }
@@ -481,6 +529,7 @@
     app.classList.toggle('playing', !view.minimised);
     app.classList.toggle('chatting', view.chatOpen);
     const unread = room.chat.length - view.read;
+    if (g.kind === 'challenge') parts.status.textContent = `Level ${g.level}  ·  ${scoreLine(g)}`;
     parts.bar.replaceChildren(button(view.chatOpen ? 'Hide chat' : `💬 Chat${unread > 0 ? ` (${unread})` : ''}`, () => { view.chatOpen = !view.chatOpen; view.tab = 'chat'; update(); }),
       button(isHost ? 'End game' : 'Back to room', () => { if (isHost) endGame(); else { view.minimised = true; view.chatOpen = false; update(); } }));
   }

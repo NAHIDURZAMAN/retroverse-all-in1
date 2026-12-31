@@ -207,10 +207,7 @@ async function main() {
   const move = async (frame, other, from, to, count) => {
     await frame.waitForFunction((n) => S.history.length === n && !S.slide, count - 1);
     await frame.evaluate(([f, t]) => { choose(squareIndex(f)); choose(squareIndex(t)); }, [from, to]);
-    await other.waitForFunction((n) => S.history.length >= n, count, { timeout: 15000 }).catch(async (e) => {
-      for (const fr of [frame, other]) console.log(JSON.stringify(await fr.evaluate(() => ({ h: S.history.length, st: game.state, turn: S.pos.turn, picked: S.picked, status: parent.document.querySelector('.status').textContent, choose: String(choose).slice(0, 40), tryMove: String(tryMove).slice(0, 60) }))));
-      throw e;
-    });
+    await other.waitForFunction((n) => S.history.length >= n, count, { timeout: 15000 });
   };
   await b.evaluate(() => { choose(squareIndex('e7')); choose(squareIndex('e5')); });
   await sleep(400);
@@ -228,6 +225,59 @@ async function main() {
   check(true, 'Chess: checkmate shows on both phones');
   if (shots) await guest.screenshot({ path: `${shots}/room-chess.png` });
   await finishGame();
+
+  // ---- Challenge: any other game, same level for everyone ----
+  await tab(host, 'Games');
+  await host.fill('[aria-label="Search games"]', 'sudok');
+  await host.fill('[aria-label="Search games"]', 'wombat');
+  check(await host.evaluate(() => document.activeElement.type === 'search'), 'searching the games keeps the keyboard open');
+  await host.locator('.item', { hasText: 'Warehouse Wombat' }).getByRole('button', { name: 'Challenge' }).click();
+  await host.getByLabel('Level').selectOption('3');
+  await guest.click("text=Yes, I'm ready");
+  await waitText(host, 'Ready (2/12)');
+  check(await fits(host), 'challenge card fits a 320px phone');
+  await host.click('text=Start game');
+  const ca = await board(host), cb = await board(guest);
+  for (const f of [ca, cb]) await f.waitForFunction(() => typeof game !== 'undefined' && game.state === 'playing' && game.level === 2, null, { timeout: 30000 });
+  check(true, 'challenge: both get the same game and level');
+  const before = await cb.evaluate(() => JSON.stringify({ ...localStorage }).includes('warehouse-wombat":'));
+  await ca.evaluate(() => endLevel({ stars: 2, score: 500 }));
+  await cb.evaluate(() => endLevel({ stars: 3, score: 400 }));
+  await waitText(host, 'Babu wins!');
+  await waitText(guest, 'Babu wins!');
+  check(true, 'challenge: more stars wins, and the room is told');
+  check(before === await cb.evaluate(() => JSON.stringify({ ...localStorage }).includes('warehouse-wombat":')), 'challenge: own saved progress is not changed');
+  if (shots) await guest.screenshot({ path: `${shots}/room-challenge.png` });
+  await finishGame();
+  await tab(host, 'Games');
+  await host.fill('[aria-label="Search games"]', '');
+
+  // Every challenge game starts its level and reports a result inside a room
+  const harness = await player('Sweep');
+  await harness.goto(`${base}index.html`);
+  const games = await harness.evaluate(() => window.RETRO_GAMES.filter((g) => g.challenge).map((g) => g.dir));
+  const bad = [];
+  for (const dir of games) {
+    const outcome = await harness.evaluate((d) => new Promise((resolve) => {
+      document.querySelectorAll('iframe').forEach((f) => f.remove());
+      const frame = document.body.appendChild(Object.assign(document.createElement('iframe'), { style: 'width:390px;height:700px' }));
+      const timer = setTimeout(() => { window.onmessage = null; resolve('no answer'); }, 8000);
+      window.onmessage = (e) => {
+        if (e.source !== frame.contentWindow) return;
+        if (e.data.t === 'loaded') {
+          frame.contentWindow.postMessage({ rv: 1, t: 'start', host: false, seat: 1, challenge: { level: 2, seed: 7 }, room: { code: 'RV-AAAAA', seats: [] } }, location.origin);
+          setTimeout(() => {
+            const w = frame.contentWindow;
+            if (w.eval('game.state') !== 'playing' || w.eval('game.level') !== 1) resolve(`state ${w.eval('game.state')}`);
+            else w.eval('endLevel({ stars: 1, score: 10 })');
+          }, 300);
+        } else if (e.data.t === 'result') { clearTimeout(timer); resolve('ok'); }
+      };
+      frame.src = `games/${d}/index.html?embedded=1&challenge=1`;
+    }), dir);
+    if (outcome !== 'ok') bad.push(`${dir}: ${outcome}`);
+  }
+  check(games.length >= 120 && !bad.length, `all ${games.length} challenge games start and report a result ${bad.slice(0, 12).join(' | ')}`);
 
   // ---- More than one room, and reopening ----
   const other = await player('Dipu');

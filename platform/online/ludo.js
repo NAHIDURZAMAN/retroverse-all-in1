@@ -2,7 +2,7 @@
    sends the board to everyone; guests only send "roll" and "move pawn n". */
 (function () {
   'use strict';
-  if (!window.RetroRoom || !/[?&]embedded/.test(location.search)) return;
+  if (!window.RetroRoom || !/[?&]embedded/.test(location.search) || /[?&]challenge/.test(location.search)) return;
   /* global S:writable, COLORS, EXTRA, W, sound, game, rollDie, moveToken, pawnSpot, begin, $ */
 
   // Two players sit in opposite gardens.
