@@ -78,6 +78,9 @@ async function main() {
   page.once('dialog', (d) => d.accept());
   await page.click('[data-forget="RV-AAAA1"]');
   check(await page.locator('[data-forget]').count() === 1 && (await page.textContent('#view, main, body')).includes('Kept room'), 'a room can be deleted from My rooms');
+  page.once('dialog', (d) => d.accept());
+  await page.click('[data-forget-all]');
+  check(await page.locator('[data-forget]').count() === 0, 'all rooms can be deleted at once');
   await page.goto(base);
   await page.fill('#find-q', 'carr');
   check((await page.textContent('#found')).includes('Carrom Club') && !(await page.isVisible('#home-body')), 'searching on the home page shows results there');
