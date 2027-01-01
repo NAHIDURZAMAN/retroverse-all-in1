@@ -383,7 +383,7 @@
     password = password || (saved && saved.password) || '';
     const key = myKey();
     const mine = ++attempt;
-    let spare = null, slow = 0, later = 0;
+    let spare = false, slow = 0, later = 0;
     const tried = [];
     const stop = () => { clearTimeout(slow); clearTimeout(later); };
     const use = (conn) => {
@@ -402,8 +402,8 @@
     };
     const other = () => {
       if (spare || link || mine !== attempt || !RetroRelay.available()) return;
-      spare = RetroRelay.guest(code);
-      use(spare);
+      spare = true;
+      for (const url of RetroRelay.urls()) use(RetroRelay.guest(code, url));
     };
     // Nothing answered: start again.
     slow = setTimeout(() => { if (mine === attempt && !link) { tried.forEach((c) => c.close()); retry(true); } }, 14000);

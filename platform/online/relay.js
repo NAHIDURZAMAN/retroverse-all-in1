@@ -7,7 +7,7 @@
    events 'open', 'data' and 'close'. */
 (function () {
   'use strict';
-  const BROKERS = () => window.RETRO_RELAY || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  const BROKERS = () => window.RETRO_RELAY || ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
   const enc = new TextEncoder(), dec = new TextDecoder();
   const join = (...parts) => {
     const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
@@ -124,10 +124,11 @@
     return { close() { stopped = true; links.forEach((l) => l.close()); } };
   }
 
-  /* A friend asks each relay in turn until the creator answers. */
-  function guest(code) {
+  /* A friend asks the creator through one relay. The room page tries all the
+     relays at once and keeps whichever answers first. */
+  function guest(code, url) {
     const me = random(), inbox = queue(), outbox = queue();
-    let link = null, key = null, over = false, asking = 0, turn = 0, limit = 0;
+    let link = null, key = null, over = false, asking = 0, limit = 0;
     const post = (out) => outbox(async () => link.publish(`${key.topic}/h`, await key.seal(Object.assign({ from: me }, out))));
     const conn = connection(post);
     const finish = () => {
@@ -135,37 +136,28 @@
       over = true;
       clearInterval(asking);
       clearTimeout(limit);
-      const was = link;
       // Give a goodbye that was just queued the time to leave.
-      outbox(async () => { if (was) was.close(); });
+      outbox(async () => { if (link) link.close(); });
     };
     const close = conn.close;
     conn.close = () => { close(); finish(); };
-    const next = () => {
-      clearInterval(asking);
-      clearTimeout(limit);
+    const give = () => { finish(); conn.drop(); };
+    secrets(code).then((k) => {
       if (over) return;
-      const urls = BROKERS();
-      if (turn >= urls.length) { finish(); conn.drop(); return; }
-      if (link) link.close();
-      const mine = broker(urls[turn++], `${key.topic}/g/${me}`, {
-        ready() { post({ t: 'open' }); asking = setInterval(() => post({ t: 'open' }), 2000); limit = setTimeout(next, 5000); },
-        closed() {
-          if (link !== mine) return;
-          if (conn.open) { finish(); conn.drop(); } else next();
-        },
+      key = k;
+      link = broker(url, `${key.topic}/g/${me}`, {
+        ready() { post({ t: 'open' }); asking = setInterval(() => post({ t: 'open' }), 2000); limit = setTimeout(give, 12000); },
+        closed: give,
         message: (bytes) => inbox(async () => {
           const msg = await key.unseal(bytes);
           if (!msg || over) return;
           if (msg.t === 'opened' && !conn.open) { clearInterval(asking); clearTimeout(limit); conn.open = true; conn.emit('open'); } else if (msg.t === 'data') conn.emit('data', msg.data);
-          else if (msg.t === 'close') { finish(); conn.drop(); }
+          else if (msg.t === 'close') give();
         }),
       });
-      link = mine;
-    };
-    secrets(code).then((k) => { key = k; next(); });
+    });
     return conn;
   }
 
-  window.RetroRelay = { host, guest, available: () => !!(window.WebSocket && window.crypto && crypto.subtle && BROKERS().length) };
+  window.RetroRelay = { host, guest, urls: () => BROKERS(), available: () => !!(window.WebSocket && window.crypto && crypto.subtle && BROKERS().length) };
 })();
