@@ -72,6 +72,12 @@ async function main() {
   check((await page.locator('#results .card .meta').allTextContents()).length > 0, 'category filter returns games');
   await page.click('[data-chip="All"]');
   check(await page.locator('#results .card').count() === 24, 'the All chip brings every game back');
+  await page.evaluate(() => localStorage.setItem('retroverse:rooms', JSON.stringify([{ code: 'RV-AAAA1', name: 'Old room', host: true }, { code: 'RV-BBBB2', name: 'Kept room' }])));
+  await page.goto(`${base}#/multiplayer`);
+  await page.reload();
+  page.once('dialog', (d) => d.accept());
+  await page.click('[data-forget="RV-AAAA1"]');
+  check(await page.locator('[data-forget]').count() === 1 && (await page.textContent('#view, main, body')).includes('Kept room'), 'a room can be deleted from My rooms');
   await page.goto(base);
   await page.fill('#find-q', 'carr');
   check((await page.textContent('#found')).includes('Carrom Club') && !(await page.isVisible('#home-body')), 'searching on the home page shows results there');

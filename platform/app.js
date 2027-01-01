@@ -88,7 +88,7 @@
     try { list = JSON.parse(localStorage.getItem('retroverse:rooms')) || []; } catch (e) { /* none */ }
     list = list.filter((r) => r && /^RV-[0-9A-Z]{5}$/.test(r.code));
     if (!list.length) return '';
-    return `<h2>My rooms</h2><ul class="list">${list.map((r) => `<li><span>${esc(r.name || r.code)} <small>${r.code}${r.host ? ' · yours' : ''}</small></span><a class="btn" href="${ROOM}?open=${r.code}">Open</a></li>`).join('')}</ul>`;
+    return `<h2>My rooms</h2><ul class="list">${list.map((r) => `<li><span>${esc(r.name || r.code)} <small>${r.code}${r.host ? ' · yours' : ''}</small></span><span class="row-actions"><a class="btn" href="${ROOM}?open=${r.code}">Open</a><button type="button" class="btn ghost" data-forget="${r.code}" aria-label="Delete room ${esc(r.name || r.code)}">Delete</button></span></li>`).join('')}</ul>`;
   }
 
   const pages = {
@@ -246,6 +246,17 @@
   }
 
   document.addEventListener('click', (e) => {
+    const gone = e.target.closest('[data-forget]');
+    if (gone) {
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem('retroverse:rooms')) || []; } catch (err) { /* none */ }
+      const room = list.find((r) => r.code === gone.dataset.forget);
+      if (!room || !window.confirm(`Delete “${room.name || room.code}”? ${room.host ? 'Its chat and members are erased and friends can no longer join it.' : 'It is removed from your list.'}`)) return;
+      try { localStorage.setItem('retroverse:rooms', JSON.stringify(list.filter((r) => r.code !== room.code))); } catch (err) { /* storage blocked */ }
+      toast('Room deleted');
+      render();
+      return;
+    }
     const fav = e.target.closest('[data-fav]');
     if (fav) {
       const id = fav.dataset.fav, on = Store.toggleFavourite(id);

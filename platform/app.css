@@ -165,3 +165,6 @@ section > h2 { margin-bottom: 12px; }
 #results { scroll-margin-top: 70px; }
 
 .head .more { min-height: 44px; border: 0; background: none; color: #b9a5ff; font: inherit; cursor: pointer; }
+
+.list li > .row-actions { display: flex; gap: 6px; }
+.row-actions .btn { padding: 0 14px; }
