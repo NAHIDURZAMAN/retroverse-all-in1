@@ -3,6 +3,7 @@
 'use strict';
 const { chromium } = require('playwright');
 const { PeerServer } = require('peer');
+const relayBroker = require('./relay-broker');
 const jsQR = require('jsqr');
 const { createServer } = require('../serve');
 
@@ -17,6 +18,7 @@ const stray = (p) => p.evaluate(() => /(^|\n)(false|undefined|null|\[object [^\]
 async function main() {
   const web = createServer({});
   await new Promise((r) => web.listen(0, r));
+  const relay = relayBroker(9322);
   await new Promise((resolve) => { PeerServer({ port: 9321, host: '127.0.0.1', path: '/' }, resolve); });
   const base = `http://localhost:${web.address().port}/`;
   // Without this, Chrome hides local addresses and two browsers on one computer cannot meet.
@@ -26,6 +28,7 @@ async function main() {
     await context.addInitScript((n) => {
       if (!location.protocol.startsWith('http')) return;
       window.RETRO_PEER = { host: '127.0.0.1', port: 9321, path: '/', secure: false, config: { iceServers: [] } };
+      window.RETRO_RELAY = ['ws://127.0.0.1:9322'];
       if (!localStorage.getItem('retroverse:platform')) localStorage.setItem('retroverse:platform', JSON.stringify({ version: 1, id: 'RV-TEST', name: n, guest: n !== 'Player', favourites: {}, plays: {} }));
     }, name);
     const page = await context.newPage();
@@ -263,6 +266,29 @@ async function main() {
   check(true, 'and joins without tapping anything once the room opens');
   await late.close();
   await early.close();
+
+  // ---- A network that blocks direct connections: everything goes by the relay ----
+  const owner = await player('Rima');
+  await owner.goto(`${base}room.html?create`);
+  await owner.click('button:has-text("Create room")');
+  await owner.waitForSelector('text=Invite', { timeout: 30000 });
+  const roomCode = new URL(owner.url()).searchParams.get('open');
+  const mobile = await player('Sami');
+  await mobile.addInitScript(() => { window.RETRO_NO_DIRECT = true; window.RETRO_RELAY_WAIT = 100; });
+  const sent = relay.count.published;
+  await mobile.goto(`${base}room.html?room=${roomCode}`);
+  await mobile.waitForSelector('text=Members (2)', { timeout: 20000 });
+  await owner.waitForSelector('text=Members (2)', { timeout: 20000 });
+  check(relay.count.published > sent, 'without a direct connection a friend joins by the relay');
+  await tab(owner, 'Games');
+  await owner.locator('.item', { hasText: 'Ludo' }).getByRole('button', { name: 'Play', exact: true }).click();
+  await mobile.click("text=Yes, I'm ready");
+  await owner.click('text=Start game');
+  const far = await board(mobile);
+  await far.waitForFunction(() => document.querySelector('canvas') && typeof S !== 'undefined' && !!S, null, { timeout: 30000 });
+  check(true, 'a game starts and reaches the friend through the relay');
+  await owner.close();
+  await mobile.close();
 
   // ---- A party game on the engine, and arriving from a game's card ----
   await tab(host, 'Games');

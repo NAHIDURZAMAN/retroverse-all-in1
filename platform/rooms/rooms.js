@@ -1,6 +1,7 @@
 /* Game rooms with chat. Devices connect directly to the room's creator (WebRTC
    through PeerJS); there is no RetroVerse server, so a room is live only while
    its creator has it open. Games run in a frame and talk to this page. */
+/* global RetroRelay */
 (function () {
   'use strict';
   /* global Peer, qrcode */
@@ -69,10 +70,10 @@
   let myName = clean(profile.name, 16) || 'Player';
   const myAvatar = safeAvatar(profile.avatar);
 
-  let peer = null, isHost = false, myId = '', code = '', password = '', closed = false;
+  let relay = null, peer = null, isHost = false, myId = '', code = '', password = '', closed = false;
   let room = null; // what everyone sees: {code,name,locked,members,chat,favs,game}
 
-  const goHome = () => { closed = true; if (peer) peer.destroy(); location.href = siteRoot + 'index.html#/multiplayer'; };
+  const goHome = () => { closed = true; if (relay) relay.close(); if (peer) peer.destroy(); location.href = siteRoot + 'index.html#/multiplayer'; };
   const me = () => room && room.members.find((m) => m.id === myId);
 
   function message(title, text, ...actions) {
@@ -135,8 +136,12 @@
     try {
       peer = await openPeer(PREFIX + code);
     } catch (e) {
-      return message('Could not open the room', e.type === 'unavailable-id' ? 'It may already be open in another tab. Close it and try again in a minute.' : 'Check your internet and try again.',
-        button('Try again', () => openRoom(saved), { className: 'primary' }));
+      if (e.type === 'unavailable-id' || !RetroRelay.available()) {
+        return message('Could not open the room', e.type === 'unavailable-id' ? 'It may already be open in another tab. Close it and try again in a minute.' : 'Check your internet and try again.',
+          button('Try again', () => openRoom(saved), { className: 'primary' }));
+      }
+      // Only the relay for now; keepOpen() keeps trying for a direct connection too.
+      peer = { destroyed: true, disconnected: true, on() {}, destroy() {} };
     }
     myId = 'host';
     room = { code, name: saved.name, locked: false, members: [{ id: 'host', name: myName, avatar: myAvatar, online: true, host: true }],
@@ -148,6 +153,7 @@
     history.replaceState(null, '', `?open=${code}`);
     peer.on('connection', accept);
     keepOpen(saved);
+    if (RetroRelay.available()) RetroRelay.host(code, accept).then((r) => { relay = r; });
     setInterval(watch, 2000);
     persist();
     update();
@@ -336,7 +342,7 @@
   }
 
   /* ========================  GUEST  ======================== */
-  let link = null, lastSeen = 0, tries = 0, offline = false;
+  let attempt = 0, link = null, lastSeen = 0, tries = 0, offline = false;
 
   const myKey = () => {
     const saved = savedRooms().find((r) => r.code === code && !r.host);
@@ -373,30 +379,52 @@
     nextTry = 0;
     if (closed) return;
     if (!room) waiting();
-    try {
-      if (!peer || peer.destroyed || peer.disconnected) {
-        if (peer) peer.destroy();
-        peer = await openPeer(undefined);
-        peer.on('error', (e) => { if (e.type === 'peer-unavailable') retry(); });
-        peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
-      }
-    } catch (e) { return retry(true); }
-    const conn = peer.connect(PREFIX + code, { reliable: true });
-    link = conn;
-    lastSeen = Date.now();
     const saved = savedRooms().find((r) => r.code === code);
     password = password || (saved && saved.password) || '';
     const key = myKey();
-    conn.on('open', () => { clearTimeout(slow); send(conn, { t: 'join', key, name: myName, avatar: myAvatar, password }); });
-    // An attempt that gets no answer is dropped and started again.
-    const slow = setTimeout(() => { if (conn === link && !conn.open) retry(); }, 8000);
-    conn.on('data', (msg) => { if (conn === link) fromHost(msg); });
-    conn.on('close', () => { if (conn === link) retry(); });
+    const mine = ++attempt;
+    let spare = null, slow = 0, later = 0;
+    const tried = [];
+    const stop = () => { clearTimeout(slow); clearTimeout(later); };
+    const use = (conn) => {
+      tried.push(conn);
+      conn.on('open', () => {
+        // The first route to open carries the room; the other is dropped.
+        if (mine !== attempt || link) return conn.close();
+        link = conn;
+        lastSeen = Date.now();
+        stop();
+        for (const other of tried) if (other !== conn) other.close();
+        send(conn, { t: 'join', key, name: myName, avatar: myAvatar, password });
+      });
+      conn.on('data', (msg) => { if (conn === link) fromHost(msg); });
+      conn.on('close', () => { if (conn === link) retry(); });
+    };
+    const other = () => {
+      if (spare || link || mine !== attempt || !RetroRelay.available()) return;
+      spare = RetroRelay.guest(code);
+      use(spare);
+    };
+    // Nothing answered: start again.
+    slow = setTimeout(() => { if (mine === attempt && !link) { tried.forEach((c) => c.close()); retry(true); } }, 14000);
+    later = setTimeout(other, window.RETRO_RELAY_WAIT || 3500);
+    try {
+      if (window.RETRO_NO_DIRECT || !window.RTCPeerConnection) throw new Error('no direct connection');
+      if (!peer || peer.destroyed || peer.disconnected) {
+        if (peer) peer.destroy();
+        peer = await openPeer(undefined);
+        peer.on('error', (e) => { if (e.type === 'peer-unavailable') other(); });
+        peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
+      }
+      if (mine === attempt && !link) use(peer.connect(PREFIX + code, { reliable: true }));
+    } catch (e) { other(); }
   }
   function retry(force) {
     if (closed || (!link && !force)) return;
-    if (link) link.close();
+    const old = link;
     link = null;
+    attempt++;
+    if (old) old.close();
     tries++;
     if (!room && tries >= MAX_TRIES) {
       return message('Could not join', 'The room did not answer. Check the code, and ask its creator to keep it open. If it is open, try Wi-Fi on both phones: some mobile networks block the connection.',
@@ -649,7 +677,7 @@
 
   /* ---------- Start ---------- */
   setInterval(() => { if (link && !closed && Date.now() - lastSeen > 12000) retry(); }, 3000);
-  if (!window.RTCPeerConnection) message('Not supported', 'This browser does not support online play.');
+  if (!window.RTCPeerConnection && !RetroRelay.available()) message('Not supported', 'This browser does not support online play.');
   else if (params.has('create')) createForm();
   else if (params.has('open') || params.has('room')) {
     code = normalCode(params.get('open') || params.get('room'));
