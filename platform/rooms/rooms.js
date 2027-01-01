@@ -60,7 +60,7 @@
     const t = String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^RV/, '');
     return t.length === 5 ? 'RV-' + t : '';
   };
-  const safeAvatar = (a) => (Store.AVATARS.includes(a) ? a : Store.AVATARS[0]);
+  const safeAvatar = (a) => Store.avatarId(a);
 
   /* ---------- Rooms remembered on this device ---------- */
   function savedRooms() {
@@ -759,7 +759,7 @@
 
   /* A player's picture with a ball at its top right: green when online, red when not. */
   const isOnline = (id) => room.members.some((m) => m.id === id && m.online && !(offline && m.host));
-  const face = (avatar, on, size) => el('span', { className: `face ${size || ''} ${on ? 'on' : 'off'}`, textContent: avatar, title: on ? 'Online' : 'Offline' });
+  const face = (avatar, on, size) => el('span', { className: `face ${size || ''} ${on ? 'on' : 'off'}`, title: on ? 'Online' : 'Offline' }, el('img', { src: Store.avatarUrl(avatar), alt: Store.avatarName(avatar) }));
 
   function drawMembers() {
     const url = `${siteRoot}?room=${room.code}`;

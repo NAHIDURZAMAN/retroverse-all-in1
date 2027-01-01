@@ -88,3 +88,6 @@ h2 { color: #a9a4c6; text-transform: uppercase; letter-spacing: .12em; font-size
 .face::after { content: ''; position: absolute; top: -2px; right: -5px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #17142a; background: #ff4d5e; }
 .face.on::after { background: #2fd673; }
 .face.big::after { width: 13px; height: 13px; right: -4px; }
+.face img { display: block; width: 28px; height: 28px; border-radius: 50%; }
+.face.big img { width: 44px; height: 44px; }
+.log small { display: flex; align-items: center; gap: 4px; margin-bottom: 2px; }

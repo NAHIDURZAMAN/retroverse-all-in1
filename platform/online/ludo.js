@@ -110,7 +110,7 @@
     game.extra = true;
     begin(Object.assign({}, EXTRA.level, { seats }));
     S.faces = [null, null, null, null];
-    people.forEach((p, i) => { if (p) S.faces[colourOf(i)] = p.bot ? '🤖' : p.avatar || '🙂'; });
+    people.forEach((p, i) => { if (p) S.faces[colourOf(i)] = p.bot ? '🤖' : window.RetroStore.avatarId(p.avatar); });
     $('hud-level').textContent = `Online · ${net.room.code}`;
     $('hud').style.display = 'none'; // the board says it all, and needs the room
     window.dispatchEvent(new Event('resize'));

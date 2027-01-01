@@ -74,7 +74,8 @@
     ['🚩', '50 levels', s.levels, 50], ['❤️', '5 favourites', s.favourites, 5], ['📅', '7 daily challenges', dailies, 7],
   ];
 
-  const avatarPicker = (data) => `<div class="avatars" role="group" aria-label="Choose avatar">${Store.AVATARS.map((a) => `<button type="button" data-avatar="${a}" aria-pressed="${a === data.avatar}">${a}</button>`).join('')}</div>`;
+  const picture = (a) => `<img src="${Store.avatarUrl(a)}" alt="">`;
+  const avatarPicker = (data) => `<div class="avatars" role="group" aria-label="Choose avatar">${Store.AVATARS.map((a) => `<button type="button" data-avatar="${a}" aria-pressed="${a === data.avatar}" aria-label="${Store.avatarName(a)}" title="${Store.avatarName(a)}">${picture(a)}</button>`).join('')}</div>`;
 
   /* Shown until the visitor picks a name. It never blocks playing. */
   const welcome = (data) => (data.guest ? '' : `
@@ -103,7 +104,7 @@
       <div id="home-body">
       <section class="hero">
         <div class="collage" aria-hidden="true">${pick(['neon-moto-rush', 'courtyard-ludo', 'apex-circuit']).map((g) => `<img src="${thumb(g)}" alt="" width="400" height="300">`).join('')}</div>
-        <p class="eyebrow">${data.guest ? `Hi, ${esc(data.name)} ${data.avatar}` : `${ALL.length} games · free`}</p>
+        <p class="eyebrow">${data.guest ? `<img class="hi" src="${Store.avatarUrl(data.avatar)}" alt=""> Hi, ${esc(data.name)}` : `${ALL.length} games · free`}</p>
         <h1>Play with friends</h1>
         <div class="actions"><a class="btn" href="${ROOM}?create">Create room</a>
         <a class="btn ghost" href="#/multiplayer">Join room</a></div>
@@ -171,7 +172,7 @@
       const s = stats(data);
       const dailies = (data.daily && data.daily.total) || 0;
       return `<h1>My profile</h1>
-        <section class="profile"><div class="avatar" aria-hidden="true">${data.avatar}</div>
+        <section class="profile"><div class="avatar" data-shown="${data.avatar}" aria-hidden="true">${picture(data.avatar)}</div>
           <div><label>Nickname <input id="nick" maxlength="16" value="${esc(data.name)}"></label>
           <p class="meta">Player ID ${data.id} · Player level ${s.level}</p>
           <p class="meta">Account: <b>Guest</b>. Saved on this browser only.</p></div></section>
@@ -296,7 +297,7 @@
       // Only move the highlight, so a half-typed nickname is not lost.
       document.querySelectorAll('[data-avatar]').forEach((b) => b.setAttribute('aria-pressed', b === avatar));
       const big = document.querySelector('.avatar');
-      if (big) big.textContent = avatar.dataset.avatar;
+      if (big) { big.dataset.shown = avatar.dataset.avatar; big.innerHTML = picture(avatar.dataset.avatar); }
     }
   });
   document.addEventListener('input', (e) => {

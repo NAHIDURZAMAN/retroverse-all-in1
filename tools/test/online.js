@@ -98,7 +98,7 @@ async function main() {
   check(true, 'chat reaches everyone');
   await chat(third, '<img src=x onerror="window.hacked=1">');
   await waitText(host, '<img src=x');
-  check(await host.evaluate(() => !window.hacked && !document.querySelector('.log img')), 'chat text is never run as a page');
+  check(await host.evaluate(() => !window.hacked && ![...document.querySelectorAll('.log img')].some((i) => !i.closest('.face'))), 'chat text is never run as a page');
 
   await tab(host, 'Members');
   check(await host.locator('.item .face.on').count() === 3, 'every member who is here has a green ball');

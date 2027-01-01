@@ -3,14 +3,28 @@
 (function () {
   'use strict';
   const KEY = 'retroverse:platform';
-  const AVATARS = ['🙂', '😎', '🤖', '🐯', '🦊', '🐼', '🚀', '👾'];
-  const blank = () => ({ version: 1, id: '', name: 'Player', avatar: '🙂', guest: false, favourites: {}, plays: {}, daily: null });
+  // Profile pictures: drawn characters in assets/avatars.
+  const AVATARS = [
+    'knight', 'princess', 'ninja', 'wizard', 'pirate', 'racer', 'archer', 'viking',
+    'jelly-cube', 'little-ghost', 'zombie', 'space-hero', 'prince', 'knight-girl', 'ninja-girl', 'witch',
+    'pirate-girl', 'racer-girl', 'archer-boy', 'viking-girl', 'vampire', 'mummy', 'little-imp', 'chest-monster'
+  ];
+  // Pictures saved, or sent by a friend, before the characters replaced the emoji.
+  const OLD = { '😎': 'racer', '🤖': 'space-hero', '🐯': 'viking', '🦊': 'archer', '🐼': 'jelly-cube', '🚀': 'ninja', '👾': 'little-imp' };
+  const avatarId = (a) => (AVATARS.includes(a) ? a : OLD[a] || AVATARS[0]);
+  const folder = new URL('../assets/avatars/', document.currentScript.src).href;
+  const avatarUrl = (a) => `${folder}${avatarId(a)}.svg`;
+  const avatarName = (a) => avatarId(a).replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
+  const blank = () => ({ version: 1, id: '', name: 'Player', avatar: '', guest: false, favourites: {}, plays: {}, daily: null });
 
   function read(key) {
     try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
   }
   function load() {
     const data = Object.assign(blank(), read(KEY));
+    if (data.avatar) data.avatar = avatarId(data.avatar);
+    // A new player starts with a character picked for them.
+    else { data.avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)]; if (data.id) save(data); }
     if (!data.id) {
       data.id = 'RV-' + Math.random().toString(36).slice(2, 8).toUpperCase();
       save(data);
@@ -42,7 +56,7 @@
   }
 
   window.RetroStore = {
-    load, update, progress, AVATARS,
+    load, update, progress, AVATARS, avatarId, avatarUrl, avatarName,
     toggleFavourite(id) {
       return !!update((d) => {
         if (d.favourites[id]) delete d.favourites[id]; else d.favourites[id] = Date.now();

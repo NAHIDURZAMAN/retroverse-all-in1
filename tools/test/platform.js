@@ -53,13 +53,13 @@ async function main() {
   const page = await open([390, 844]);
   await page.goto(base);
   await page.fill('#guest-name', 'Nahid');
-  await page.click('.welcome [data-avatar="🚀"]');
+  await page.click('.welcome [data-avatar="wizard"]');
   check(await page.inputValue('#guest-name') === 'Nahid', 'choosing an avatar keeps the typed name');
   await page.click('#guest button[type="submit"]');
   await page.reload();
   check(await page.locator('.welcome').count() === 0, 'a returning guest is not asked again');
   await page.goto(`${base}#/profile`);
-  check(await page.inputValue('#nick') === 'Nahid' && await page.textContent('.avatar') === '🚀' && (await page.textContent('.profile')).includes('Guest'), 'profile shows the guest');
+  check(await page.inputValue('#nick') === 'Nahid' && await page.getAttribute('.avatar', 'data-shown') === 'wizard' && (await page.textContent('.profile')).includes('Guest'), 'profile shows the guest');
   await page.goto(`${base}#/games`);
   check(await page.locator('#results .card').count() === 24, 'game list shows 24 cards first');
   await page.click('[data-more]');

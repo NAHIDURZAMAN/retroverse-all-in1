@@ -665,8 +665,16 @@ function drawDie(c, x, y, size, face, lit) {
 function faceOf(p) {
   if (S.faces && S.faces[p]) return S.faces[p];
   if (S.seats[p] === 'ai') return '🤖';
-  if (!S.level.party) { try { return JSON.parse(localStorage.getItem('retroverse:platform')).avatar || '🙂'; } catch (e) { return '🙂'; } }
+  if (!S.level.party && window.RetroStore) return window.RetroStore.load().avatar;
   return '🙂';
+}
+
+// Character pictures, loaded the first time each one is drawn.
+const portraits = {};
+function portrait(id) {
+  if (!window.RetroStore || !window.RetroStore.AVATARS.includes(id)) return null;
+  if (!portraits[id]) { portraits[id] = new Image(); portraits[id].src = window.RetroStore.avatarUrl(id); }
+  return portraits[id];
 }
 
 /** One box for each player: picture, name, whose turn it is and their own die. */
@@ -685,7 +693,10 @@ function drawPanel(c, p, time) {
   c.font = '32px system-ui, sans-serif';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText(faceOf(p), faceX, box.y + 42);
+  const face = faceOf(p);
+  const image = portrait(face);
+  if (!image) c.fillText(face, faceX, box.y + 42);
+  else if (image.complete && image.naturalWidth) c.drawImage(image, faceX - 30, box.y + 10, 60, 60);
   c.textBaseline = 'alphabetic';
   c.textAlign = right ? 'right' : 'left';
   const textX = right ? faceX - 36 : faceX + 36;
