@@ -163,3 +163,5 @@ section > h2 { margin-bottom: 12px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 /* The chips jump to the list, so bring it into view. */
 #results { scroll-margin-top: 70px; }
+
+.head .more { min-height: 44px; border: 0; background: none; color: #b9a5ff; font: inherit; cursor: pointer; }

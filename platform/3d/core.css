@@ -1,0 +1,82 @@
+/* RetroVerse 3D engine: HUD, menus and touch controls */
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #05070d; }
+body { font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #eef2ff;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.e3d-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.e3d-ui { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.e3d-ui button, .e3d-ui a { pointer-events: auto; font: inherit; color: inherit; }
+.e3d-hidden { display: none !important; }
+
+/* top-left: links and stats */
+.e3d-top { position: absolute; left: max(8px, env(safe-area-inset-left)); top: max(8px, env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.e3d-row { display: flex; gap: 6px; align-items: center; }
+.e3d-pill { background: rgba(8, 12, 24, .62); border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px; padding: 4px 10px; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.e3d-health { width: 130px; height: 9px; background: rgba(0, 0, 0, .55); border-radius: 6px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .2); }
+.e3d-health i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff5a6a, #5dff9b); }
+.e3d-money { font-weight: 700; color: #9dffb8; text-shadow: 0 1px 3px #000; font-size: 16px; }
+.e3d-info { font-size: 12px; text-shadow: 0 1px 3px #000; opacity: .92; white-space: pre-line; }
+.e3d-wanted { color: #ffd24a; font-size: 18px; letter-spacing: 2px; text-shadow: 0 1px 3px #000; min-height: 0; }
+.e3d-wanted.flash { animation: e3dflash .5s steps(2) infinite; }
+@keyframes e3dflash { 50% { opacity: .25; } }
+
+/* top-right: minimap */
+.e3d-map { position: absolute; right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); width: 156px; height: 156px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); background: #101826; pointer-events: auto; cursor: pointer; }
+.e3d-clock { position: absolute; right: max(8px, env(safe-area-inset-right)); top: calc(max(8px, env(safe-area-inset-top)) + 162px); width: 160px; text-align: center; font-size: 12px; text-shadow: 0 1px 3px #000; }
+
+/* middle texts */
+.e3d-objective { position: absolute; left: 50%; transform: translateX(-50%); top: max(10px, env(safe-area-inset-top)); max-width: min(520px, calc(100% - 420px)); background: rgba(8, 12, 24, .62); border-left: 3px solid #ffd24a; border-radius: 6px; padding: 6px 12px; text-align: center; }
+.e3d-timer { position: absolute; left: 50%; transform: translateX(-50%); top: 78px; font-size: 22px; font-weight: 800; text-shadow: 0 2px 6px #000; }
+.e3d-msg { position: absolute; left: 50%; transform: translateX(-50%); top: 24%; width: min(560px, 90%); text-align: center; font-size: 17px; font-weight: 650; text-shadow: 0 1px 2px #000, 0 0 12px #000; white-space: pre-line; }
+.e3d-prompt { position: absolute; left: 50%; transform: translateX(-50%); bottom: 72px; background: rgba(8, 12, 24, .75); border: 1px solid rgba(255, 255, 255, .25); border-radius: 8px; padding: 6px 12px; white-space: nowrap; }
+.e3d-stats { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: 14px; text-align: right; font-weight: 700; font-size: 17px; text-shadow: 0 1px 4px #000; white-space: pre-line; }
+.e3d-cross { position: absolute; left: 50%; top: var(--aim-y, 50%); width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #000a; }
+.e3d-scope { position: absolute; inset: 0; background: radial-gradient(circle at 50% var(--aim-y, 50%), transparent 0 30vmin, #000 30.5vmin); }
+.e3d-scope::before, .e3d-scope::after { content: ""; position: absolute; background: #000c; }
+.e3d-scope::before { left: 50%; top: calc(var(--aim-y, 50%) - 30vmin); width: 1px; height: 60vmin; }
+.e3d-scope::after { top: var(--aim-y, 50%); left: calc(50% - 30vmin); height: 1px; width: 60vmin; }
+.e3d-flash { position: absolute; inset: 0; opacity: 0; transition: opacity .35s; }
+
+/* touch controls */
+.e3d-stick { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); width: 118px; height: 118px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .07); pointer-events: auto; touch-action: none; }
+.e3d-stick i { position: absolute; left: 35px; top: 35px; width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, .45); }
+.e3d-btns { position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap-reverse; flex-direction: row-reverse; gap: 7px; width: 186px; align-content: flex-start; }
+.e3d-btn { width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .4); background: rgba(10, 16, 30, .45); font-size: 11px !important; font-weight: 700; padding: 0; touch-action: none; }
+.e3d-btn.on { background: rgba(255, 210, 74, .55); }
+.e3d-touch .e3d-stats { right: auto; left: max(14px, env(safe-area-inset-left)); bottom: 146px; text-align: left; font-size: 14px; }
+.e3d-touch .e3d-prompt { bottom: 214px; }
+
+/* no touch controls behind an open panel */
+.e3d-ui:has(.e3d-screen) .e3d-stick, .e3d-ui:has(.e3d-screen) .e3d-btns { visibility: hidden; }
+
+/* panels: title, pause, shops */
+.e3d-screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 30%, rgba(30, 44, 90, .55), rgba(3, 5, 12, .9)); pointer-events: auto; padding: 12px; box-sizing: border-box; }
+.e3d-panel { width: min(520px, 100%); max-height: 100%; overflow-y: auto; touch-action: pan-y; background: rgba(12, 17, 34, .92); border: 1px solid rgba(255, 255, 255, .16); border-radius: 16px; padding: 18px; box-sizing: border-box; }
+.e3d-panel h1 { margin: 0 0 2px; font-size: 32px; letter-spacing: 1px; background: linear-gradient(90deg, #5de4ff, #ff6ad5, #ffd24a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.e3d-panel h2 { margin: 0 0 8px; font-size: 21px; }
+.e3d-panel p { margin: 6px 0 10px; color: #c6cfec; white-space: pre-line; }
+.e3d-panel table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0 12px; }
+.e3d-panel td { padding: 2px 4px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.e3d-panel td:first-child { color: #ffd24a; font-weight: 700; width: 40%; }
+.e3d-item { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; margin: 5px 0; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .06); cursor: pointer; }
+.e3d-item:hover, .e3d-item:focus-visible { background: rgba(93, 228, 255, .2); }
+.e3d-item:disabled { opacity: .45; cursor: default; }
+.e3d-item small { color: #9dffb8; white-space: nowrap; }
+.e3d-item.primary { background: linear-gradient(90deg, #2563eb, #7c3aed); justify-content: center; font-weight: 800; font-size: 16px; }
+.e3d-bigmap { display: block; width: 100%; height: auto; border-radius: 10px; }
+
+@media (max-width: 700px) {
+  .e3d-map { width: 108px; height: 108px; }
+  .e3d-clock { top: calc(max(8px, env(safe-area-inset-top)) + 113px); width: 112px; }
+  .e3d-objective { left: 8px; right: 130px; transform: none; max-width: none; top: 122px; font-size: 12.5px; text-align: left; }
+  .e3d-timer { top: 190px; }
+  .e3d-health { width: 110px; }
+  .e3d-msg { font-size: 14.5px; top: 27%; }
+}
+@media (max-height: 500px) {
+  .e3d-map { width: 100px; height: 100px; }
+  .e3d-clock { top: 110px; width: 104px; }
+  .e3d-stick { width: 104px; height: 104px; }
+  .e3d-stick i { left: 28px; top: 28px; }
+  .e3d-btns { width: 250px; }
+  .e3d-btn { width: 44px; height: 44px; }
+}

@@ -6,7 +6,7 @@ const js = require('@eslint/js');
 const globals = require('globals');
 
 module.exports = [
-  { ignores: ['node_modules/', 'docs/', 'games/*/lib/', 'platform/online/lib/'] },   // lib/ = bundled third-party libraries
+  { ignores: ['node_modules/', 'docs/', 'games/*/lib/', 'platform/online/lib/', 'platform/3d/lib/'] },   // lib/ = bundled third-party libraries
   js.configs.recommended,
   {
     // Games: plain browser scripts (no modules), one file per game
@@ -37,7 +37,7 @@ module.exports = [
   },
   {
     // Also runs small snippets inside the browser page
-    files: ['tools/test/platform.js', 'tools/test/online.js', 'tools/test/shared.js', 'tools/test/party.js', 'tools/test/arena.js', 'tools/test/bots.js', 'tools/party-thumbs.js'],
+    files: ['tools/test/platform.js', 'tools/test/online.js', 'tools/test/shared.js', 'tools/test/party.js', 'tools/test/arena.js', 'tools/test/bots.js', 'tools/test/three.js', 'tools/party-thumbs.js', 'tools/3d-thumbs.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser, S: 'readonly', game: 'readonly', state: 'readonly', random: 'writable', RetroStore: 'readonly', handleHumanMove: 'readonly', humanDrop: 'readonly', choose: 'readonly', squareIndex: 'readonly', endLevel: 'readonly', onPress: 'readonly', onKey: 'readonly', onPointer: 'readonly', keys: 'readonly', H: 'readonly', W: 'readonly' } },
   },
   {

@@ -5,7 +5,10 @@
   // Party games are only played together, so opening one starts a room.
   const PARTY = (window.PARTY_GAMES || []).map((g, i) => ({ id: g.id, title: g.title, desc: g.desc, cats: [g.cat], n: GAMES.length + i + 1,
     dir: `party-${g.id}`, party: true, levels: 0, twoPlayer: true, difficulty: 2, max: g.max }));
-  const ALL = [...GAMES, ...PARTY];
+  // The 3D games have their own pages.
+  const SOLID = (window.GAMES3D || []).map((g, i) => ({ id: g.id, title: g.title, desc: g.desc, cats: ['3D', g.cat], n: GAMES.length + PARTY.length + i + 1,
+    dir: `3d-${g.id}`, page: `platform/3d/${g.url}`, levels: 0, twoPlayer: false, difficulty: 2 }));
+  const ALL = [...GAMES, ...PARTY, ...SOLID];
   const byId = Object.fromEntries(ALL.map((g) => [g.id, g]));
   const ONLINE = [...PARTY, ...(window.ONLINE_GAMES || []).map((id) => byId[id]).filter(Boolean)];
   const isOnline = new Set(ONLINE.map((g) => g.id));
@@ -17,9 +20,9 @@
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const thumb = (g) => `assets/thumbs/${g.dir}.jpg`;
-  const url = (g) => (g.party ? `${ROOM}?create&game=${g.id}` : `games/${g.dir}/index.html`);
-  const categories = [...new Set(ALL.flatMap((g) => g.cats))].sort();
-  const ICONS = { Action: '💥', Adventure: '🗺️', Arcade: '👾', Board: '♟️', Card: '🃏', Classic: '🕹️', 'Kids & Learning': '🧸', Puzzle: '🧩', Racing: '🏎️', Sports: '⚽', Strategy: '🏰', Word: '🔤', Social: '🕵️' };
+  const url = (g) => (g.party ? `${ROOM}?create&game=${g.id}` : g.page || `games/${g.dir}/index.html`);
+  const categories = [...new Set(ALL.flatMap((g) => g.cats))].sort((a, b) => Number(b === '3D') - Number(a === '3D') || a.localeCompare(b));
+  const ICONS = { Action: '💥', Adventure: '🗺️', Arcade: '👾', Board: '♟️', Card: '🃏', Classic: '🕹️', 'Kids & Learning': '🧸', Puzzle: '🧩', Racing: '🏎️', Sports: '⚽', Strategy: '🏰', Word: '🔤', Social: '🕵️', '3D': '🌆' };
 
   function card(g, data, extra) {
     const fav = !!data.favourites[g.id];
@@ -114,6 +117,7 @@
           ${g.levels ? `<div class="bar" role="img" aria-label="${p.percent}% complete"><span style="width:${p.percent}%"></span></div>` : ''}`;
       })}
       ${favs.length ? row('Your favourites', favs.slice(0, 10).map((id) => byId[id]), data, '<a href="#/favourites">See all</a>') : ''}
+      ${SOLID.length ? row('3D games', SOLID, data, '<button type="button" class="more" data-cat="3D">See all</button>') : ''}
       ${row('Party games', PARTY, data, '<a href="#/multiplayer">See all</a>')}
       ${row('Board and table games, online', ONLINE.filter((g) => !g.party), data, '<a href="#/multiplayer">See all</a>')}
       ${welcome(data)}

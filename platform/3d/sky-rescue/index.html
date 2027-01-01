@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#05070d">
+  <title>Sky Rescue — RetroVerse 3D</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E🚁%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../core.css">
+  <style>
+    /* second (right hand) stick; action buttons move up above it */
+    .e3d-stick.sr-right { left: auto; right: max(14px, env(safe-area-inset-right)); }
+    .e3d-touch .e3d-btns { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 132px); }
+    .sr-stick-label { position: absolute; left: 0; right: 0; top: 5px; text-align: center; font-size: 9px; font-weight: 700; opacity: .7; pointer-events: none; }
+    .sr-arrow { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); display: flex; gap: 7px; align-items: center; font-weight: 800; text-shadow: 0 1px 4px #000; white-space: nowrap; }
+    .sr-arrow b { display: inline-block; color: #ffd24a; font-size: 20px; line-height: 20px; }
+    .e3d-touch .e3d-prompt { bottom: 292px; white-space: normal; width: max-content; max-width: 86%; text-align: center; font-size: 13px; }
+    @media (max-width: 700px) { .sr-arrow { top: 174px; left: 10px; transform: none; font-size: 13px; } .e3d-timer { top: 196px; font-size: 17px; } .e3d-msg { top: 32%; } }
+    @media (max-height: 500px) { .e3d-touch .e3d-btns { bottom: 130px; width: 240px; } .e3d-touch .e3d-prompt { bottom: 12px; } }
+  </style>
+</head>
+<body>
+  <noscript><p style="color:#fff;padding:2rem">Sky Rescue needs JavaScript.</p></noscript>
+  <script src="../lib/three.min.js"></script>
+  <script src="../core.js"></script>
+  <script src="world.js"></script>
+  <script src="heli.js"></script>
+  <script src="missions.js"></script>
+  <script src="selftest.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

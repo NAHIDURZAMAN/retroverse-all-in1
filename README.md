@@ -80,6 +80,9 @@ Games 01–10 have 50 levels each, in eight tiers from Beginner to Ultimate; the
    back in the same room.
 
 You can create or join several rooms (**My rooms**), and each has its own favourite games.
+**3D games** (`platform/3d/`, three.js r160, MIT): Neon Harbor (open city), Dust Frontier (western), Midnight Circuit
+(racing), Night Shield (rescue missions) and Sky Rescue (helicopter). Test with `npm run test:3d`.
+
 **Party games** (made for rooms, 2–10 players): Draw and Guess, Colour Clash, Snake Arena, Blob Feast, Foam Frenzy,
 Tank Tussle, Fizz Bombers, Sky Bouncers, Kart Dash, Moto Hills, Obstacle Rush, Noggin Kick, Putt Party, Super Over,
 Night Visitor, Hill Poppers, Toy Box Clash, Dance Beat, Dungeon Crew and Word Bluff. They live in `platform/party/`.
