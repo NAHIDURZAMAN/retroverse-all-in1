@@ -497,11 +497,16 @@
     const log = el('div', { className: 'log' });
     log.setAttribute('role', 'log');
     const input = el('input', { maxLength: 300, placeholder: 'Type a message', autocomplete: 'off', ariaLabel: 'Message' });
-    const form = el('form', { className: 'say', onsubmit: (e) => { e.preventDefault(); if (clean(input.value, 300)) act({ t: 'chat', text: input.value }); input.value = ''; } },
+    const form = el('form', { className: 'say', onsubmit: (e) => { e.preventDefault(); if (clean(input.value, 300)) { view.follow = true; act({ t: 'chat', text: input.value }); pinChat(); } input.value = ''; } },
       input, el('button', { type: 'submit', className: 'primary', textContent: 'Send' }));
     parts = { head: el('header'), banner: el('div', { className: 'banner', role: 'status' }), offer: el('div', { className: 'offer' }), tabs: el('nav'), panel: el('div', { className: 'panel' }),
       log, form, stage: el('div', { className: 'stage', hidden: true }), bar: el('div', { className: 'bar' }), status: el('div', { className: 'status', role: 'status' }) };
     parts.chat = el('div', { className: 'chat' }, log, form);
+    // The chat stays on the newest message, unless the reader has scrolled up.
+    view.follow = true;
+    log.addEventListener('scroll', () => { if (log.clientHeight) view.follow = log.scrollHeight - log.scrollTop - log.clientHeight < 40; });
+    // The keyboard, a game or a tab change resizes the chat without any scrolling.
+    if (window.ResizeObserver) new ResizeObserver(() => pinChat()).observe(log);
     fill(app, parts.head, parts.banner, parts.offer, parts.tabs, parts.panel, parts.chat, parts.stage);
     parts.stage.append(parts.status, parts.bar);
   }
@@ -621,11 +626,14 @@
         })));
   }
 
+  function pinChat() {
+    if (view.follow) parts.log.scrollTop = parts.log.scrollHeight;
+  }
+
   function drawChat() {
-    const stick = parts.log.scrollHeight - parts.log.scrollTop - parts.log.clientHeight < 80;
     parts.log.replaceChildren(...room.chat.map((c) => (c.from === undefined ? el('p', { className: 'note', textContent: c.text })
       : el('p', { className: c.from === myId ? 'mine' : 'msg' }, el('small', { textContent: `${c.avatar} ${c.name}` }), el('span', { textContent: c.text })))));
-    if (!parts.chat.hidden) { view.read = room.chat.length; if (stick) parts.log.scrollTop = parts.log.scrollHeight; }
+    if (!parts.chat.hidden) { view.read = room.chat.length; pinChat(); }
   }
 
   function drawStage(g) {

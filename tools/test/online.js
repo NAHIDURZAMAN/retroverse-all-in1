@@ -290,6 +290,23 @@ async function main() {
   await owner.close();
   await mobile.close();
 
+  // ---- The chat keeps the newest message in view ----
+  const talker = await player('Tia');
+  await talker.goto(`${base}room.html?create`);
+  await talker.click('button:has-text("Create room")');
+  await talker.waitForSelector('.log', { timeout: 30000 });
+  const below = () => talker.evaluate(() => { const l = document.querySelector('.log'); return l.scrollHeight - l.scrollTop - l.clientHeight; });
+  const post = async (words) => { await talker.fill('.chat input', words); await talker.press('.chat input', 'Enter'); await talker.waitForTimeout(700); };
+  for (let i = 0; i < 14; i++) await post(`message number ${i}`);
+  await talker.setViewportSize({ width: 320, height: 320 });
+  await talker.waitForTimeout(300);
+  await post('typed with the keyboard open');
+  check(await below() < 2, 'the newest message stays in view when the keyboard opens');
+  await talker.evaluate(() => { document.querySelector('.log').scrollTop = 0; });
+  await post('back to the bottom');
+  check(await below() < 2, 'sending a message goes back to the bottom');
+  await talker.close();
+
   // ---- A party game on the engine, and arriving from a game's card ----
   await tab(host, 'Games');
   await host.fill('[aria-label="Search games"]', 'snake arena');
