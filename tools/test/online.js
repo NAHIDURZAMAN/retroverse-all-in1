@@ -250,6 +250,20 @@ async function main() {
     await finishGame();
   }
 
+  // ---- A friend who opens the link too early, and a host whose phone slept ----
+  const early = await player('Nila');
+  await early.goto(`${base}room.html?room=RV-WAIT2`);
+  await early.waitForSelector('text=Waiting for the room', { timeout: 20000 });
+  check(true, 'a friend who arrives first is told to wait');
+  const late = await player('Omar');
+  await late.goto(base + 'index.html');
+  await late.evaluate(() => localStorage.setItem('retroverse:rooms', JSON.stringify([{ code: 'RV-WAIT2', name: 'Late room', host: true }])));
+  await late.goto(`${base}room.html?open=RV-WAIT2`);
+  await early.waitForSelector('text=Members (2)', { timeout: 30000 });
+  check(true, 'and joins without tapping anything once the room opens');
+  await late.close();
+  await early.close();
+
   // ---- A party game on the engine, and arriving from a game's card ----
   await tab(host, 'Games');
   await host.fill('[aria-label="Search games"]', 'snake arena');

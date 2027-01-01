@@ -147,10 +147,40 @@
     }
     history.replaceState(null, '', `?open=${code}`);
     peer.on('connection', accept);
-    peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
+    keepOpen(saved);
     setInterval(watch, 2000);
     persist();
     update();
+  }
+
+  /* Phones pause a page when you switch to another app (to send the link, for
+     example), and the room stops being reachable. Register it again on return. */
+  function keepOpen(saved) {
+    let hiddenAt = 0, busy = false;
+    const again = async () => {
+      if (closed || busy || !isHost) return;
+      if (!peer.destroyed) { if (peer.disconnected) peer.reconnect(); return; }
+      busy = true;
+      try {
+        peer = await openPeer(PREFIX + code);
+        peer.on('connection', accept);
+        listen();
+      } catch (e) { /* the server may still hold the old name: try again shortly */ }
+      busy = false;
+    };
+    const listen = () => {
+      peer.on('disconnected', () => setTimeout(again, 500));
+      peer.on('error', () => setTimeout(again, 2000));
+    };
+    listen();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { hiddenAt = Date.now(); return; }
+      // The link to the server can be dead without saying so, so make a new one.
+      if (!peer.destroyed && hiddenAt && Date.now() - hiddenAt > 2000) peer.disconnect();
+      again();
+    });
+    window.addEventListener('online', again);
+    setInterval(again, 4000);
   }
 
   function accept(conn) {
@@ -333,10 +363,19 @@
       el('label', {}, 'Password', pass), button('Join room', () => { password = pass.value.trim(); connect(); }, { className: 'primary' }), button('Cancel', goHome));
   }
 
+  let nextTry = 0;
+  const MAX_TRIES = 40;
+  const waiting = () => message(`Joining room ${code}…`, tries
+    ? 'Waiting for the room. Ask the person who created it to keep RetroVerse open on their screen.'
+    : 'Connecting…', button('Cancel', goHome));
   async function connect() {
-    if (!room) message(`Joining room ${code}…`, '');
+    clearTimeout(nextTry);
+    nextTry = 0;
+    if (closed) return;
+    if (!room) waiting();
     try {
-      if (!peer || peer.destroyed) {
+      if (!peer || peer.destroyed || peer.disconnected) {
+        if (peer) peer.destroy();
         peer = await openPeer(undefined);
         peer.on('error', (e) => { if (e.type === 'peer-unavailable') retry(); });
         peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
@@ -348,7 +387,9 @@
     const saved = savedRooms().find((r) => r.code === code);
     password = password || (saved && saved.password) || '';
     const key = myKey();
-    conn.on('open', () => send(conn, { t: 'join', key, name: myName, avatar: myAvatar, password }));
+    conn.on('open', () => { clearTimeout(slow); send(conn, { t: 'join', key, name: myName, avatar: myAvatar, password }); });
+    // An attempt that gets no answer is dropped and started again.
+    const slow = setTimeout(() => { if (conn === link && !conn.open) retry(); }, 8000);
     conn.on('data', (msg) => { if (conn === link) fromHost(msg); });
     conn.on('close', () => { if (conn === link) retry(); });
   }
@@ -357,13 +398,16 @@
     if (link) link.close();
     link = null;
     tries++;
-    if (!room && tries > 1) {
-      return message('Room not available', 'Check the code, and ask the person who created the room to open it. A room is live only while its creator has it open.',
-        button('Try again', () => { tries = 0; connect(); }, { className: 'primary' }));
+    if (!room && tries >= MAX_TRIES) {
+      return message('Could not join', 'The room did not answer. Check the code, and ask its creator to keep it open. If it is open, try Wi-Fi on both phones: some mobile networks block the connection.',
+        button('Try again', () => { tries = 0; connect(); }, { className: 'primary' }), button('Cancel', goHome));
     }
-    if (room) { offline = true; update(); }
-    setTimeout(connect, Math.min(2000 + tries * 500, 8000));
+    if (room) { offline = true; update(); } else waiting();
+    clearTimeout(nextTry);
+    nextTry = setTimeout(connect, room ? Math.min(1500 + tries * 500, 8000) : 1500);
   }
+  // Coming back to the screen: try straight away.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && nextTry && !isHost) connect(); });
   function fromHost(msg) {
     if (!msg || typeof msg !== 'object') return;
     lastSeen = Date.now();
@@ -530,7 +574,8 @@
       const canvas = qrCanvas(url);
       const text = `Join my RetroVerse room ${room.code}`;
       const copy = (value) => (e) => { const done = () => { e.target.textContent = 'Copied ✓'; }; if (navigator.clipboard) navigator.clipboard.writeText(value).then(done, () => window.prompt('Copy this:', value)); else window.prompt('Copy this:', value); };
-      share.push(el('p', { className: 'code', textContent: room.code }), canvas, el('p', { className: 'link', textContent: url }),
+      share.push(isHost && el('p', { className: 'status', textContent: 'After sending the link, come back here and keep this screen open while your friends join.' }),
+        el('p', { className: 'code', textContent: room.code }), canvas, el('p', { className: 'link', textContent: url }),
         el('div', { className: 'buttons' }, button('Copy link', copy(url)), button('Copy code', copy(room.code)),
           el('a', { textContent: 'WhatsApp', target: '_blank', rel: 'noopener', href: `https://wa.me/?text=${encodeURIComponent(`${text}: ${url}`)}` }),
           navigator.share && button('Share…', () => navigator.share({ title: 'RetroVerse', text, url }).catch(() => {})),
