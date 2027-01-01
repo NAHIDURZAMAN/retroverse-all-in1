@@ -85,6 +85,8 @@
       publish(true);
       net.send({ k: 'end', r, winner: result.winner });
       record(result.winner);
+      const winner = people.find((p, i) => p && colourOf(i) === result.winner);
+      window.RetroRoom.over(`${winner ? winner.name : COLORS[result.winner].name} won`);
       original.endLevel(r);
     };
     // "Play again" on the result screen is a rematch for the whole room.

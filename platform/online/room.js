@@ -33,5 +33,7 @@
     leave: () => post({ t: 'back' }),
     status: (text) => post({ t: 'status', text }),
     result: (result) => post({ t: 'result', result }),
+    // The phone running a table says how the game ended, for the room chat.
+    over: (text) => post({ t: 'over', text }),
   };
 })();

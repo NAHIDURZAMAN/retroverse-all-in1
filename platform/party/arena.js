@@ -158,7 +158,14 @@
     }
 
     /* ---------- Host ---------- */
+    let told = false;
     function publish() {
+      const done = state.winner !== undefined && state.winner !== null;
+      if (done && !told) {
+        const winners = [].concat(state.winner).filter((w) => w >= 0).map((w) => names[w]);
+        window.RetroRoom.over(winners.length ? `${winners.join(' & ')} won` : 'a draw');
+      }
+      told = done;
       const shared = spec.publicState ? spec.publicState(state) : state;
       net.send({ k: 'state', s: shared });
       if (spec.secret) {

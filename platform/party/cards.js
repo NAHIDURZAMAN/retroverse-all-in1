@@ -76,6 +76,7 @@
     const shared = { turn: game.turn, top: game.top, colour: game.colour, counts: game.hands.map((h) => h.length), winner: game.winner, drawn: game.drawn, note: game.note };
     view = shared;
     net.send({ k: 'view', view: shared });
+    if (game.winner >= 0 && !game.told) { game.told = true; window.RetroRoom.over(`${names[game.winner]} won`); }
     game.hands.forEach((cards, seat) => {
       if (seat === net.seat) hand = cards.slice(); else net.send({ k: 'hand', cards }, seat);
     });

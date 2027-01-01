@@ -74,9 +74,10 @@
   const ARROW = { w: 'ArrowUp', a: 'ArrowLeft', s: 'ArrowDown', d: 'ArrowRight', ArrowUp: 'ArrowUp', ArrowLeft: 'ArrowLeft', ArrowDown: 'ArrowDown', ArrowRight: 'ArrowRight', ' ': 'Enter', Enter: 'Enter' };
   const PRESS = { up: 'ArrowUp', right: 'ArrowRight', down: 'ArrowDown', left: 'ArrowLeft', fire: 'Enter' };
 
+  const headline = (r) => String(r.title || 'Game over').replace(/Player 1|Player 2/g, (p) => names[p === 'Player 1' ? 0 : 1]);
   function status() {
     let text;
-    if (result) text = String(result.title || 'Game over').replace(/Player 1|Player 2/g, (p) => names[p === 'Player 1' ? 0 : 1]);
+    if (result) text = headline(result);
     else if (net.seat < 0) text = 'You are watching';
     else if (spec.live) text = `You are player ${net.seat + 1}${spec.owner ? (id === 'shuttle-court' ? (net.seat ? ' (right side)' : ' (left side)') : net.seat ? ' (top)' : ' (bottom)') : net.seat ? ' (Blue)' : ' (Red)'}`;
     else text = spec.turn() === net.seat ? `Your turn (player ${net.seat + 1})` : `Waiting for ${names[spec.turn()]}`;
@@ -112,6 +113,14 @@
     };
     start();
     if (id === 'lucky-pips') diceBot();
+    // Watchers see this board too.
+    window.updateGame = (dt) => { real.updateGame(dt); if (game.state === 'playing') publish(); };
+    window.endLevel = (r) => {
+      publish(true);
+      net.send({ k: 'end', r });
+      window.RetroRoom.over(headline(r));
+      real.endLevel(r);
+    };
     window.RetroRoom.status('You against the computer 🤖');
     $('result-back').addEventListener('click', (e) => { e.stopImmediatePropagation(); window.RetroRoom.leave(); }, true);
     $('result-back').textContent = 'Back to room';
@@ -210,7 +219,7 @@
     start(connection) {
       net = connection;
       names = net.room.seats.map((p) => p.name);
-      if (net.room.seats[1] && net.room.seats[1].bot) { solo(); return; }
+      if (net.host && net.room.seats[1] && net.room.seats[1].bot) { solo(); return; }
       takeOver();
       fresh();
       if (net.host) {
@@ -224,6 +233,7 @@
           publish(true);
           net.send({ k: 'end', r });
           status();
+          window.RetroRoom.over(headline(r));
           real.endLevel(r);
         };
         publish(true);

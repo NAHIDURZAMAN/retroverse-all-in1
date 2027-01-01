@@ -102,6 +102,11 @@
   function publish() {
     view = { phase: game.phase, drawer: game.drawer, scores: game.scores, solved: game.solved, log: game.log, time: game.time,
       hint: game.word.replace(/[a-z]/g, '_ ').trim(), answer: game.phase === 'draw' ? '' : game.word };
+    if (game.phase === 'over' && !game.told) {
+      game.told = true;
+      const best = Math.max(...game.scores);
+      window.RetroRoom.over(`${names.filter((n, i) => game.scores[i] === best).join(' & ')} won`);
+    }
     net.send({ k: 'view', view });
     paint();
   }

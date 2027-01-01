@@ -31,7 +31,9 @@
   const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   const PREFIX = 'retroverse-';
   const SAVED = 'retroverse:rooms';
-  const MAX_MEMBERS = 12;
+  const MAX_MEMBERS = 20;
+  const MAX_TABLES = 8;
+  const AWAY_CLOSE_MS = window.RETRO_CLOSE_MS || 45000; // a table whose starter is gone
   const app = document.getElementById('app');
   const siteRoot = new URL('./', location.href).href.split('?')[0];
   const params = new URLSearchParams(location.search);
@@ -43,6 +45,14 @@
   };
   /* Replaces a box's contents, skipping the "false" left by conditions. */
   const fill = (box, ...kids) => box.replaceChildren(...kids.filter((k) => k !== null && k !== undefined && k !== false && k !== ''));
+  /* Rebuilds a box only when what it shows has changed, so a tap is never lost
+     to a button being replaced under the finger. */
+  const refill = (box, state, make) => {
+    const key = JSON.stringify(state);
+    if (box.dataset.state === key) return;
+    box.dataset.state = key;
+    fill(box, ...make());
+  };
   const button = (text, onclick, extra) => el('button', Object.assign({ type: 'button', textContent: text, onclick }, extra));
   const clean = (s, max) => String(s || '').replace(/\p{Cc}/gu, '').trim().slice(0, max);
   const randomText = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (v) => ALPHABET[v % 32]).join('');
@@ -70,8 +80,9 @@
   let myName = clean(profile.name, 16) || 'Player';
   const myAvatar = safeAvatar(profile.avatar);
 
+  const boot = randomText(8); // new on every page load, so a reload can be told from a dropped connection
   let relay = null, peer = null, isHost = false, myId = '', code = '', password = '', closed = false;
-  let room = null; // what everyone sees: {code,name,locked,members,chat,favs,game}
+  let room = null; // what members see: {code,name,locked,members,chat,favs,tables}
 
   const goHome = () => { closed = true; if (relay) relay.close(); if (peer) peer.destroy(); location.href = siteRoot + 'index.html#/multiplayer'; };
   const me = () => room && room.members.find((m) => m.id === myId);
@@ -95,6 +106,8 @@
   const conns = new Map(); // member id -> connection
   const seen = new Map();
   const talk = new Map(); // member id -> recent message times
+  const boots = new Map(); // member id -> page load id
+  const gone = new Map(); // member id -> when they dropped
 
   const send = (conn, msg) => { if (conn && conn.open) conn.send(msg); };
   const broadcast = (msg) => { for (const c of conns.values()) send(c, msg); };
@@ -103,14 +116,21 @@
     remember({ code, name: room.name, host: true, password, favs: room.favs, chat: room.chat,
       members: room.members.filter((m) => m.id !== myId).map((m) => ({ id: m.id, name: m.name, avatar: m.avatar, key: keys.get(m.id) })) });
   }
+  /* A table's chat is only sent to the people at that table. */
+  const inTable = (t, id) => t.players.some((p) => p.id === id) || t.seated.includes(id) || t.watchers.includes(id);
+  const viewFor = (id) => Object.assign({}, room, { tables: room.tables.map((t) => (inTable(t, id) ? t : Object.assign({}, t, { chat: [] }))) });
   function sync() {
-    broadcast({ t: 'room', room });
+    for (const [id, c] of conns) send(c, { t: 'room', room: viewFor(id) });
     persist();
     update();
   }
-  function say(text, from) {
-    room.chat.push(from ? { from: from.id, name: from.name, avatar: from.avatar, text } : { text });
-    room.chat = room.chat.slice(-100);
+  function post(list, entry) {
+    entry.n = ++room.seq;
+    list.push(entry);
+    if (list.length > 100) list.splice(0, list.length - 100);
+  }
+  function say(text, from, extra) {
+    post(room.chat, Object.assign(from ? { from: from.id, name: from.name, avatar: from.avatar, text } : { text }, extra));
   }
 
   function createForm() {
@@ -145,7 +165,8 @@
     }
     myId = 'host';
     room = { code, name: saved.name, locked: false, members: [{ id: 'host', name: myName, avatar: myAvatar, online: true, host: true }],
-      chat: saved.chat || [], favs: (saved.favs || []).filter(known), game: null };
+      chat: saved.chat || [], favs: (saved.favs || []).filter(known), tables: [], seq: 0 };
+    for (const c of room.chat) c.n = ++room.seq;
     for (const m of saved.members || []) {
       keys.set(m.id, m.key);
       room.members.push({ id: m.id, name: m.name, avatar: m.avatar, online: false });
@@ -209,6 +230,10 @@
           say(`${member.name} joined the room`);
         }
         id = member.id;
+        // A reload loses the game their phone was running.
+        if (boots.has(id) && boots.get(id) !== msg.boot) for (const t of [...room.tables]) if (t.owner === id && t.status !== 'open') closeTable(t, `${title(t)} ended: ${member.name} reloaded the page`);
+        boots.set(id, msg.boot);
+        gone.delete(id);
         Object.assign(member, { name: clean(msg.name, 16) || 'Player', avatar: safeAvatar(msg.avatar), online: true });
         const old = conns.get(id);
         conns.set(id, conn);
@@ -216,6 +241,7 @@
         seen.set(id, Date.now());
         send(conn, { t: 'welcome', id });
         sync();
+        playerBack(id);
         return;
       }
       if (conns.get(id) !== conn) return;
@@ -224,7 +250,7 @@
       if (!member) return;
       if (!member.online) { member.online = true; sync(); playerBack(id); }
       if (msg.t === 'leave') remove(id, `${member.name} left the room`);
-      else if (msg.t === 'game') fromPlayer(id, msg.data);
+      else if (msg.t === 'game') route(id, msg.tid, msg.data, msg.to);
       else if (msg.t !== 'pong') action(member, msg);
     });
     conn.on('close', () => { if (id && conns.get(id) === conn) lost(id); });
@@ -232,28 +258,50 @@
 
   /* Things any member may do. The member is known from the connection, never from the message. */
   function action(member, msg) {
-    const g = room.game;
+    const me_ = member.id;
+    const t = msg.tid ? tableOf(msg.tid) : null;
+    const runs = t && (t.owner === me_ || me_ === 'host'); // who may start, change or end a table
     if (msg.t === 'chat') {
       const text = clean(msg.text, 300);
-      const times = (talk.get(member.id) || []).filter((t) => Date.now() - t < 4000);
-      if (!text || times.length >= 6) return;
-      talk.set(member.id, [...times, Date.now()]);
-      say(text, member);
-    } else if (msg.t === 'ready' && g && g.status === 'ready') {
-      g.ready = g.ready.filter((i) => i !== member.id);
-      if (msg.ready) g.ready.push(member.id);
-    } else if (msg.t === 'want' && known(msg.game)) {
-      say(`${member.name} wants to play ${(GAMES[msg.game] || CHALLENGES[msg.game]).title}`);
-    } else if (msg.t === 'result' && g && g.status === 'playing' && g.kind === 'challenge' && msg.round === g.round) {
+      const times = (talk.get(me_) || []).filter((when) => Date.now() - when < 4000);
+      if (!text || times.length >= 6 || (msg.tid && (!t || !inTable(t, me_)))) return;
+      talk.set(me_, [...times, Date.now()]);
+      if (t) post(t.chat, { from: me_, name: member.name, avatar: member.avatar, text });
+      else say(text, member);
+    } else if (msg.t === 'open' && known(msg.game)) {
+      if (busyAt(me_) || room.tables.filter((x) => x.status !== 'done').length >= MAX_TABLES) return;
+      const table = { tid: randomText(6), id: msg.game, kind: GAMES[msg.game] && msg.kind !== 'challenge' ? 'together' : 'challenge', level: 1, status: 'open',
+        owner: me_, ownerName: member.name, seated: [me_], players: [], watchers: [], chat: [], bots: null, results: {}, round: '', seed: 0 };
+      if (table.kind === 'challenge' && !CHALLENGES[msg.game]) return;
+      room.tables.push(table);
+      say(`${member.name} opened a ${title(table)} table`, null, { table: table.tid, game: table.id, kind: table.kind });
+    } else if (msg.t === 'sit' && t && t.status === 'open') {
+      if (t.seated.includes(me_) || busyAt(me_) || t.seated.length >= infoOf(t).max) return;
+      t.seated.push(me_);
+    } else if (msg.t === 'stand' && t) {
+      if (!stand(t, me_)) return;
+    } else if (msg.t === 'set' && runs && t.status === 'open') {
+      if (Number.isInteger(msg.level) && CHALLENGES[t.id] && msg.level >= 1 && msg.level <= CHALLENGES[t.id].levels) t.level = msg.level;
+      if (Number.isInteger(msg.bots) && msg.bots >= 0 && msg.bots <= MAX_MEMBERS) t.bots = msg.bots;
+    } else if (msg.t === 'start' && runs && t.status === 'open') {
+      if (!startTable(t)) return;
+    } else if (msg.t === 'end' && runs) {
+      closeTable(t, t.status === 'playing' ? `${title(t)} table closed` : '');
+    } else if (msg.t === 'watch') {
+      for (const x of room.tables) x.watchers = x.watchers.filter((i) => i !== me_);
+      if (t && t.status !== 'open' && !t.players.some((p) => p.id === me_)) t.watchers.push(me_);
+    } else if (msg.t === 'over' && t && t.owner === me_ && t.status !== 'open') {
+      const text = clean(msg.text, 60);
+      if (!text || (t.overText === text && Date.now() - t.overAt < 5000)) return;
+      Object.assign(t, { overText: text, overAt: Date.now(), status: 'done' });
+      say(`${infoOf(t).icon} ${title(t)}: ${text}`, null, { again: t.id, kind: t.kind });
+    } else if (msg.t === 'result' && t && t.status === 'playing' && t.kind === 'challenge' && msg.round === t.round) {
       // Only a player in this round, and only their first result.
       const number = (v, max) => (Number.isFinite(v) ? Math.max(0, Math.min(max, Math.round(v))) : 0);
-      if (!g.players.some((p) => p.id === member.id) || g.results[member.id]) return;
-      g.results[member.id] = { stars: number(msg.stars, 3), score: number(msg.score, 1e9), time: number(msg.time, 1e6) };
-      say(`${member.name} finished: ${'★'.repeat(g.results[member.id].stars) || 'no stars'} · ${g.results[member.id].score} points`);
-      if (g.players.every((p) => g.results[p.id])) {
-        const best = ranking(g)[0];
-        say(`🏆 ${best.name} wins the ${CHALLENGES[g.id].title} challenge!`);
-      }
+      if (!t.players.some((p) => p.id === me_) || t.results[me_]) return;
+      t.results[me_] = { stars: number(msg.stars, 3), score: number(msg.score, 1e9), time: number(msg.time, 1e6) };
+      say(`${member.name} finished: ${'★'.repeat(t.results[me_].stars) || 'no stars'} · ${t.results[me_].score} points`);
+      finishChallenge(t);
     } else if (msg.t === 'fav' && known(msg.game)) {
       room.favs = room.favs.includes(msg.game) ? room.favs.filter((i) => i !== msg.game) : [...room.favs, msg.game];
     } else return;
@@ -261,84 +309,134 @@
   }
   const act = (msg) => { if (isHost) action(me(), msg); else send(link, msg); };
 
+  function finishChallenge(t) {
+    if (t.status !== 'playing' || !t.players.every((p) => t.results[p.id])) return;
+    t.status = 'done';
+    say(`🏆 ${ranking(t)[0].name} wins the ${title(t)} challenge!`, null, { again: t.id, kind: t.kind });
+  }
+
   function lost(id) {
     const member = room.members.find((m) => m.id === id);
     if (!member || !member.online) return;
     member.online = false;
-    if (room.game && room.game.status === 'ready') room.game.ready = room.game.ready.filter((i) => i !== id);
+    gone.set(id, Date.now());
     sync();
-    const seat = seatOf(id);
-    if (seat >= 0) toFrame({ t: 'away', seat });
+    for (const t of room.tables) if (t.owner !== id) tellOwner(t, 'away', id);
+  }
+  /* Take a member away from one table. Says whether anything changed. */
+  function stand(t, id) {
+    const here = t.seated.includes(id);
+    if (t.status === 'done') {
+      // A finished table goes when the phone running it leaves.
+      if (t.owner === id) { closeTable(t, ''); return true; }
+      tellOwner(t, 'away', id);
+    } else if (!here) return false;
+    else if (t.owner === id) { closeTable(t, t.status === 'playing' ? `${title(t)} ended: ${t.ownerName} left` : `${t.ownerName} closed the ${title(t)} table`); return true; }
+    else if (t.status === 'playing') {
+      const player = t.players.find((p) => p.id === id);
+      if (player) say(`${player.name} left the ${title(t)} table`);
+      tellOwner(t, 'away', id);
+      if (t.kind === 'challenge') { t.players = t.players.filter((p) => p.id !== id); finishChallenge(t); }
+    }
+    t.seated = t.seated.filter((i) => i !== id);
+    return true;
   }
   function remove(id, note) {
     const conn = conns.get(id);
+    for (const t of [...room.tables]) { t.watchers = t.watchers.filter((i) => i !== id); stand(t, id); }
     conns.delete(id);
     keys.delete(id);
-    const seat = seatOf(id);
+    boots.delete(id);
+    gone.delete(id);
     room.members = room.members.filter((m) => m.id !== id);
-    if (room.game && room.game.status === 'ready') room.game.ready = room.game.ready.filter((i) => i !== id);
     say(note);
     if (conn) setTimeout(() => conn.close(), 300);
-    if (seat >= 0) toFrame({ t: 'away', seat });
     sync();
   }
   function watch() {
     broadcast({ t: 'ping' });
     for (const id of conns.keys()) if (Date.now() - seen.get(id) > 12000) lost(id);
+    const old = room.tables.filter((t) => Date.now() - (gone.get(t.owner) || Infinity) > AWAY_CLOSE_MS);
+    for (const t of old) closeTable(t, `${title(t)} ended: ${t.ownerName} went offline`);
+    if (old.length) sync();
   }
 
-  /* ---------- Choosing and running a game ---------- */
-  const seatOf = (id) => (room.game && room.game.status === 'playing' ? room.game.players.findIndex((p) => p.id === id) : -1);
+  /* ---------- Tables: several games can run in one room ---------- */
+  const tableOf = (tid) => room.tables.find((t) => t.tid === tid) || null;
+  const title = (t) => infoOf(t).title;
+  /* The table a member is sitting at. Finished tables do not count. */
+  const busyAt = (id) => room.tables.find((t) => t.status !== 'done' && t.seated.includes(id)) || null;
+  const seatIn = (t, id) => t.players.findIndex((p) => p.id === id);
   /* Best first: more stars, then more points, then faster. */
   const ranking = (g) => g.players.filter((p) => g.results[p.id]).map((p) => Object.assign({ name: p.name }, g.results[p.id]))
     .sort((a, b) => b.stars - a.stars || b.score - a.score || a.time - b.time);
   const scoreLine = (g) => (g.players.every((p) => g.results[p.id]) ? `🏆 ${ranking(g)[0].name} wins!  ·  ` : '') + [...ranking(g).map((r, i) => (r.time === 9999 ? `${i + 1}. ${r.name} ${'★'.repeat(r.stars)}` : `${i + 1}. ${r.name} ${'★'.repeat(r.stars) || '☆'} ${r.score} (${r.time}s)`)),
     ...g.players.filter((p) => !g.results[p.id]).map((p) => `${p.name}: playing…`)].join('  ·  ');
-  function propose(gameId, kind) {
-    room.game = { id: gameId, kind, level: 1, status: 'ready', ready: ['host'], bots: null, results: {} };
-    say(`Let's play ${infoOf(room.game).title}! Tap "Yes, I'm ready".`);
-    sync();
-  }
-  /* Computer players fill the empty places. Unless the host chooses a number,
+  /* Computer players fill the empty places. Unless the starter chooses a number,
      there are just enough of them for the game to start. */
-  const readyPeople = (g) => room.members.filter((m) => m.online && g.ready.includes(m.id));
-  function botRange(g) {
-    const info = infoOf(g), people = Math.min(readyPeople(g).length, info.max);
-    if (g.kind === 'challenge') return { least: 0, most: 1, now: g.bots === null ? Number(people < 2) : Math.min(1, g.bots) };
+  const seatedPeople = (t) => room.members.filter((m) => m.online && t.seated.includes(m.id))
+    .sort((a, b) => t.seated.indexOf(a.id) - t.seated.indexOf(b.id));
+  function botRange(t) {
+    const info = infoOf(t), people = Math.min(seatedPeople(t).length, info.max);
+    if (t.kind === 'challenge') return { least: 0, most: 1, now: t.bots === null ? Number(people < 2) : Math.min(1, t.bots) };
     const least = Math.max(0, info.min - people), most = Math.max(least, info.max - people);
-    return { least, most, now: g.bots === null ? least : Math.max(least, Math.min(most, g.bots)) };
+    return { least, most, now: t.bots === null ? least : Math.max(least, Math.min(most, t.bots)) };
   }
-  function startGame() {
-    const g = room.game, info = infoOf(g);
-    const ready = readyPeople(g).slice(0, info.max);
-    if (!ready.length) return;
-    const bots = botRange(g).now;
-    g.status = 'playing';
-    g.round = randomText(6);
-    g.seed = crypto.getRandomValues(new Uint32Array(1))[0];
-    g.results = {};
-    g.players = ready.map((m) => ({ id: m.id, name: m.name }));
-    for (let i = 1; i <= bots; i++) g.players.push({ id: `bot${i}`, name: bots > 1 ? `🤖 Computer ${i}` : '🤖 Computer', bot: true });
+  function startTable(t) {
+    const info = infoOf(t);
+    const ready = seatedPeople(t).slice(0, info.max);
+    // The starter's phone runs the game, so they must be there.
+    if (!ready.some((m) => m.id === t.owner)) return false;
+    const bots = botRange(t).now;
+    t.status = 'playing';
+    t.round = randomText(6);
+    t.seed = crypto.getRandomValues(new Uint32Array(1))[0];
+    t.results = {};
+    t.players = ready.map((m) => ({ id: m.id, name: m.name }));
+    t.seated = ready.map((m) => m.id);
+    for (let i = 1; i <= bots; i++) t.players.push({ id: `bot${i}`, name: bots > 1 ? `🤖 Computer ${i}` : '🤖 Computer', bot: true });
     // In a challenge the computer sets a score to beat, decided before anyone plays.
-    if (g.kind === 'challenge' && bots) g.results.bot1 = { stars: 1 + (g.seed % 2), score: 0, time: 9999 };
-    say(`${info.title} started: ${g.players.map((m) => m.name).join(', ')}`);
-    sync();
+    if (t.kind === 'challenge' && bots) t.results.bot1 = { stars: 1 + (t.seed % 2), score: 0, time: 9999 };
+    say(`${info.title} started: ${t.players.map((m) => m.name).join(', ')}`);
+    return true;
   }
-  function endGame() {
-    room.game = null;
-    say('The game was closed');
-    sync();
+  function closeTable(t, note) {
+    room.tables = room.tables.filter((x) => x !== t);
+    if (note) say(note);
   }
-  function fromPlayer(id, data) {
-    if (!room.game || room.game.status !== 'playing' || !data || typeof data !== 'object') return;
-    const seat = seatOf(id);
-    // Watchers may only ask for the board.
-    if (data.a === 'sync') toFrame({ t: 'receive-host', seat, data });
-    else if (seat >= 0) toFrame({ t: 'receive-host', seat, data });
+
+  /* Tell the phone that runs a table that one of its players dropped or returned. */
+  function tellOwner(t, what, id) {
+    const seat = t.status === 'open' ? -1 : seatIn(t, id);
+    if (seat < 0) return;
+    if (t.owner !== myId) send(conns.get(t.owner), { t: 'seat', tid: t.tid, what, seat });
+    else if (frameTid === t.tid) toFrame({ t: what, seat });
   }
   function playerBack(id) {
-    const seat = seatOf(id);
-    if (seat >= 0) toFrame({ t: 'back', seat });
+    for (const t of room.tables) if (t.owner !== id && t.seated.includes(id)) tellOwner(t, 'back', id);
+  }
+
+  /* Game messages pass through the room: from the phone running the table to its
+     players and watchers, and from them back to that phone. */
+  function route(id, tid, data, to) {
+    const t = room && tableOf(tid);
+    if (!t || t.status === 'open' || !data || typeof data !== 'object') return;
+    const deliver = (who) => {
+      if (who === t.owner) return;
+      if (who === myId) { if (frameTid === tid) toFrame({ t: 'receive', data }); } else send(conns.get(who), { t: 'game', tid, data });
+    };
+    if (id === t.owner) {
+      // Something only one player may see, such as their cards.
+      if (Number.isInteger(to)) { if (t.players[to] && !t.players[to].bot) deliver(t.players[to].id); return; }
+      for (const who of new Set([...t.seated, ...t.watchers])) deliver(who);
+      return;
+    }
+    if (!inTable(t, id)) return;
+    const seat = t.seated.includes(id) ? seatIn(t, id) : -1;
+    // Watchers may only ask for the board.
+    if (seat < 0 && data.a !== 'sync') return;
+    if (t.owner !== myId) send(conns.get(t.owner), { t: 'game-host', tid, seat, data });
+    else if (frameTid === tid) toFrame({ t: 'receive-host', seat, data });
   }
 
   /* ========================  GUEST  ======================== */
@@ -395,7 +493,7 @@
         lastSeen = Date.now();
         stop();
         for (const other of tried) if (other !== conn) other.close();
-        send(conn, { t: 'join', key, name: myName, avatar: myAvatar, password });
+        send(conn, { t: 'join', key, name: myName, avatar: myAvatar, password, boot });
       });
       conn.on('data', (msg) => { if (conn === link) fromHost(msg); });
       conn.on('close', () => { if (conn === link) retry(); });
@@ -450,46 +548,43 @@
       offline = false;
       remember({ code, name: room.name, host: false, password, favs: room.favs });
       update();
-    } else if (msg.t === 'game') toFrame({ t: 'receive', data: msg.data });
+    } else if (msg.t === 'game') { if (msg.tid === frameTid) toFrame({ t: 'receive', data: msg.data }); }
+    else if (msg.t === 'game-host') { if (msg.tid === frameTid) toFrame({ t: 'receive-host', seat: msg.seat, data: msg.data }); }
+    else if (msg.t === 'seat') { if (msg.tid === frameTid && (msg.what === 'away' || msg.what === 'back')) toFrame({ t: msg.what, seat: msg.seat }); }
     else if (msg.t === 'removed') { closed = true; forget(code); message('Removed', 'The host removed you from the room.'); }
     else if (msg.t === 'closed') { closed = true; message('Room closed', 'The host closed the room.'); }
   }
 
   /* ========================  GAME FRAME  ======================== */
-  let frame = null, frameRound = '', frameReady = false, statusText = '';
+  let frame = null, frameRound = '', frameTid = '', frameReady = false, statusText = '';
 
   const toFrame = (msg) => { if (frame && frameReady) frame.contentWindow.postMessage(Object.assign({ rv: 1 }, msg), location.origin); };
 
   window.addEventListener('message', (e) => {
     if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin || !e.data || e.data.rv !== 1) return;
     const msg = e.data;
+    const t = tableOf(frameTid);
+    if (!t) return;
     if (msg.t === 'loaded') {
       frameReady = true;
-      const g = room.game;
-      toFrame({ t: 'start', host: isHost, seat: seatOf(myId), bots: g.bots, challenge: { level: g.level, seed: g.seed }, room: { code, seats: g.players.map((p) => ({ name: p.name, bot: !!p.bot })) } });
-    } else if (msg.t === 'result' && room.game && msg.result) {
+      const seat = t.seated.includes(myId) ? seatIn(t, myId) : -1;
+      toFrame({ t: 'start', host: t.owner === myId, seat, bots: t.bots, challenge: { level: t.level, seed: t.seed }, room: { code, seats: t.players.map((p) => ({ name: p.name, bot: !!p.bot })) } });
+    } else if (msg.t === 'result' && msg.result) {
       const r = msg.result;
-      act({ t: 'result', round: room.game.round, stars: r.stars, score: r.score, time: r.time });
-      if (isHost) sync();
+      act({ t: 'result', tid: t.tid, round: t.round, stars: r.stars, score: r.score, time: r.time });
+    } else if (msg.t === 'over') {
+      if (t.owner === myId) act({ t: 'over', tid: t.tid, text: msg.text });
     } else if (msg.t === 'status') {
       statusText = clean(msg.text, 60);
       parts.status.textContent = statusText;
     } else if (msg.t === 'send') {
-      if (!isHost) send(link, { t: 'game', data: msg.data });
-      else if (Number.isInteger(msg.to)) {
-        // Something only one player may see, such as their cards.
-        const player = room.game && room.game.players[msg.to];
-        if (!player) return;
-        if (player.id === myId) toFrame({ t: 'receive', data: msg.data });
-        else if (conns.has(player.id)) send(conns.get(player.id), { t: 'game', data: msg.data });
-      } else broadcast({ t: 'game', data: msg.data });
-    } else if (msg.t === 'back') {
-      if (isHost) endGame(); else { view.tab = 'chat'; view.minimised = true; update(); }
-    }
+      if (isHost) route(myId, t.tid, msg.data, msg.to); else send(link, { t: 'game', tid: t.tid, data: msg.data, to: msg.to });
+    } else if (msg.t === 'back') backToRoom();
   });
 
   /* ========================  SCREEN  ======================== */
-  const view = { q: '', tab: 'chat', invite: false, read: 0, chatOpen: false, minimised: false };
+  // table: the table on screen. chatTab: which chat is open under a game.
+  const view = { q: '', tab: 'chat', invite: false, table: '', minimised: false, chatTab: 'table', hideChat: false, readRoom: 0, readTable: 0, opened: new Set() };
   let parts = null;
 
   function build() {
@@ -497,75 +592,141 @@
     const log = el('div', { className: 'log' });
     log.setAttribute('role', 'log');
     const input = el('input', { maxLength: 300, placeholder: 'Type a message', autocomplete: 'off', ariaLabel: 'Message' });
-    const form = el('form', { className: 'say', onsubmit: (e) => { e.preventDefault(); if (clean(input.value, 300)) { view.follow = true; act({ t: 'chat', text: input.value }); pinChat(); } input.value = ''; } },
-      input, el('button', { type: 'submit', className: 'primary', textContent: 'Send' }));
-    parts = { head: el('header'), banner: el('div', { className: 'banner', role: 'status' }), offer: el('div', { className: 'offer' }), tabs: el('nav'), panel: el('div', { className: 'panel' }),
-      log, form, stage: el('div', { className: 'stage', hidden: true }), bar: el('div', { className: 'bar' }), status: el('div', { className: 'status', role: 'status' }) };
-    parts.chat = el('div', { className: 'chat' }, log, form);
+    const form = el('form', { className: 'say', onsubmit: (e) => {
+      e.preventDefault();
+      const tid = onScreen() && view.chatTab === 'table' ? view.table : undefined;
+      if (clean(input.value, 300)) { view.follow = true; act({ t: 'chat', tid, text: input.value }); pinChat(); }
+      input.value = '';
+    } }, input, el('button', { type: 'submit', className: 'primary', textContent: 'Send' }));
+    parts = { head: el('header'), banner: el('div', { className: 'banner', role: 'status' }), offer: el('div', { className: 'offer' }), tabs: el('nav'), strip: el('div', { className: 'strip' }), panel: el('div', { className: 'panel' }),
+      log, form, chatTabs: el('div', { className: 'chattabs' }), stage: el('div', { className: 'stage', hidden: true }), scores: el('div', { className: 'scores' }), bar: el('div', { className: 'bar' }), status: el('div', { className: 'status', role: 'status' }) };
+    parts.chat = el('div', { className: 'chat' }, parts.chatTabs, log, form);
     // The chat stays on the newest message, unless the reader has scrolled up.
     view.follow = true;
     log.addEventListener('scroll', () => { if (log.clientHeight) view.follow = log.scrollHeight - log.scrollTop - log.clientHeight < 40; });
     // The keyboard, a game or a tab change resizes the chat without any scrolling.
     if (window.ResizeObserver) new ResizeObserver(() => pinChat()).observe(log);
-    fill(app, parts.head, parts.banner, parts.offer, parts.tabs, parts.panel, parts.chat, parts.stage);
-    parts.stage.append(parts.status, parts.bar);
+    fill(app, parts.head, parts.banner, parts.offer, parts.tabs, parts.strip, parts.panel, parts.chat, parts.stage);
+    parts.stage.append(parts.scores, parts.status, parts.bar);
+  }
+
+  /* Is a table filling the screen? */
+  const onScreen = () => !!view.table && !view.minimised;
+
+  function openTableView(t) {
+    view.table = t.tid;
+    view.minimised = false;
+    view.tab = 'chat';
+    view.chatTab = 'table';
+    view.hideChat = false;
+    view.follow = true;
+  }
+  function watchTable(t) {
+    openTableView(t);
+    if (!t.seated.includes(myId)) act({ t: 'watch', tid: t.tid });
+    update();
+  }
+  /* Players keep their seat and can return. Watchers, and players of a finished game, are done. */
+  function backToRoom() {
+    const t = tableOf(view.table);
+    view.tab = 'chat';
+    view.follow = true;
+    if (t && t.status === 'playing' && t.seated.includes(myId)) view.minimised = true;
+    else {
+      view.table = '';
+      closeFrame();
+      if (t && t.seated.includes(myId)) act({ t: 'stand', tid: t.tid });
+      else act({ t: 'watch', tid: '' });
+    }
+    update();
   }
 
   /* The chat box is never rebuilt, so half-typed messages and the keyboard stay. */
   function update() {
     if (!room) return;
     if (!parts || !parts.head.isConnected) build();
-    const g = room.game;
-    const playing = g && g.status === 'playing';
-    if (!playing) { view.minimised = false; view.chatOpen = false; closeFrame(); }
+    // A game you sit at opens by itself, once.
+    const mine = room.tables.find((t) => t.status === 'playing' && t.seated.includes(myId));
+    if (mine && !view.opened.has(mine.round)) {
+      view.opened.add(mine.round);
+      const old = tableOf(view.table);
+      openTableView(mine);
+      // Leaving a finished game for a new one also gives up the old seat.
+      if (old && old !== mine && old.seated.includes(myId)) act({ t: 'stand', tid: old.tid });
+    }
+    let t = view.table ? tableOf(view.table) : null;
+    if (!t) { view.table = ''; view.minimised = false; closeFrame(); }
 
     parts.head.replaceChildren(button('‹', leaveScreen, { className: 'icon', ariaLabel: 'My rooms' }),
       el('div', {}, el('h1', { textContent: room.name }), el('small', { textContent: `${room.code} · ${room.members.filter((m) => m.online).length} online` })),
       button('Invite', () => { view.invite = !view.invite; view.tab = 'members'; update(); }));
     parts.banner.textContent = offline ? 'The room creator is away. Reconnecting…' : '';
     parts.banner.hidden = !offline;
-    drawOffer(g);
+    drawLobby();
 
-    const unread = view.tab === 'chat' ? 0 : room.chat.length - view.read;
-    parts.tabs.replaceChildren(...[['chat', `Chat${unread > 0 ? ` (${unread})` : ''}`], ['games', 'Games'], ['favs', '♥ Room'], ['members', `Members (${room.members.length})`]]
-      .map(([id, text]) => button(text, () => { view.tab = id; update(); }, { className: view.tab === id ? 'on' : '' })));
+    const news = room.chat.filter((c) => c.n > view.readRoom && c.from !== myId).length;
+    parts.tabs.replaceChildren(...[['chat', `Chat${view.tab !== 'chat' && news ? ` (${news})` : ''}`], ['games', 'Games'], ['favs', '♥ Room'], ['members', `Members (${room.members.length})`]]
+      .map(([id, text]) => button(text, () => { view.tab = id; view.follow = true; update(); }, { className: view.tab === id ? 'on' : '' })));
 
-    parts.panel.hidden = view.tab === 'chat';
-    // During a game the chat shows only when opened, so unread messages get counted.
-    parts.chat.hidden = playing && !view.minimised ? !view.chatOpen : view.tab !== 'chat';
+    drawStage(t);
+    const full = onScreen();
+    parts.strip.hidden = full || view.tab !== 'chat';
+    drawStrip();
+    parts.panel.hidden = full || view.tab === 'chat';
+    parts.chat.hidden = full ? view.hideChat : view.tab !== 'chat';
     if (view.tab === 'games' || view.tab === 'favs') drawGames(view.tab === 'favs');
     else if (view.tab === 'members') drawMembers();
     drawChat();
-    if (playing && (g.kind !== 'challenge' || seatOf(myId) >= 0)) drawStage(g);
-    else if (playing) parts.stage.hidden = true;
+    if (full) drawBar(t);
   }
 
-  function drawOffer(g) {
-    const watching = g && g.kind === 'challenge' && g.status === 'playing' && seatOf(myId) < 0;
-    parts.offer.hidden = !g || (g.status === 'playing' && !view.minimised && !watching);
-    if (!g) return fill(parts.offer);
-    const info = infoOf(g);
-    if (g.status === 'playing') {
-      return fill(parts.offer, el('b', { textContent: `${info.icon} ${info.title} is being played` }),
-        g.kind === 'challenge' && el('small', { textContent: `Level ${g.level}  ·  ${scoreLine(g)}` }),
-        !watching && button(seatOf(myId) >= 0 ? 'Return to game' : 'Watch', () => { view.minimised = false; view.tab = 'chat'; update(); }, { className: 'primary' }),
-        watching && isHost && button('End game', endGame));
+  const playersText = (t) => (t.status === 'open' ? `${Math.min(t.seated.length, infoOf(t).max)}/${infoOf(t).max}` : `${t.players.length} playing`);
+  const namesAt = (t) => (t.status === 'open' ? t.seated.map((id) => (room.members.find((m) => m.id === id) || { name: '?' }).name) : t.players.map((p) => p.name)).join(', ');
+
+  /* The one thing this person can do with a table. */
+  function tableButton(t, extra) {
+    if (t.status === 'open') {
+      if (t.seated.includes(myId)) return button('Joined ✓', () => {}, Object.assign({ disabled: true }, extra));
+      return button('Join', () => act({ t: 'sit', tid: t.tid }), Object.assign({ className: 'primary', disabled: !!busyAt(myId) || t.seated.length >= infoOf(t).max }, extra));
     }
-    const names = room.members.filter((m) => g.ready.includes(m.id)).map((m) => m.name);
-    const mine = g.ready.includes(myId);
-    const enough = readyPeople(g).length >= 1;
-    const range = botRange(g);
-    const levels = g.kind === 'challenge' && el('label', { className: 'check' }, 'Level ', el('select', { ariaLabel: 'Level', disabled: !isHost, onchange: (e) => { g.level = Number(e.target.value); sync(); } },
-      ...Array.from({ length: CHALLENGES[g.id].levels }, (_, i) => el('option', { value: i + 1, textContent: i + 1, selected: g.level === i + 1 }))));
-    fill(parts.offer, el('b', { textContent: g.kind === 'challenge' ? `🏁 ${info.title} challenge?` : `${info.icon} Play ${info.title}?` }),
-      g.kind === 'challenge' && el('small', { textContent: 'Everyone plays the same level on their own phone. Best result wins.' }), levels,
-      el('small', { textContent: `Ready (${Math.min(names.length, info.max)}/${info.max}): ${names.join(', ') || 'nobody yet'}` }),
-      isHost && range.most > range.least && el('label', { className: 'check' }, '🤖 Computer players ', el('select', { ariaLabel: 'Computer players', onchange: (e) => { g.bots = Number(e.target.value); sync(); } },
+    if (t.seated.includes(myId)) return button('Return', () => watchTable(t), Object.assign({ className: 'primary' }, extra));
+    return button('Watch', () => watchTable(t), Object.assign({ disabled: !!busyAt(myId) }, extra));
+  }
+
+  const tableState = () => room.tables.map((t) => [t.tid, t.status, t.seated, t.players.length, namesAt(t)]);
+
+  function drawStrip() {
+    const live = room.tables.filter((t) => t.status !== 'done' && !(t.status === 'open' && t.seated.includes(myId)));
+    refill(parts.strip, [myId, tableState()], () => [...live.map((t) => el('div', { className: 'chip' },
+      el('span', {}, el('b', { textContent: `${infoOf(t).icon} ${title(t)}` }), el('small', { textContent: `${playersText(t)} · ${namesAt(t)}` })), tableButton(t))),
+    !busyAt(myId) && button('+ New table', () => { view.tab = 'games'; update(); })]);
+  }
+
+  /* The table you opened or joined, while it waits to start. */
+  function drawLobby() {
+    const t = busyAt(myId);
+    parts.offer.hidden = !t || t.status !== 'open' || onScreen();
+    if (parts.offer.hidden) return fill(parts.offer);
+    const info = infoOf(t), runs = t.owner === myId || isHost;
+    const range = botRange(t);
+    const levels = t.kind === 'challenge' && el('label', { className: 'check' }, 'Level ', el('select', { ariaLabel: 'Level', disabled: !runs, onchange: (e) => act({ t: 'set', tid: t.tid, level: Number(e.target.value) }) },
+      ...Array.from({ length: CHALLENGES[t.id].levels }, (_, i) => el('option', { value: i + 1, textContent: i + 1, selected: t.level === i + 1 }))));
+    fill(parts.offer, el('b', { textContent: t.kind === 'challenge' ? `🏁 ${info.title} challenge` : `${info.icon} ${info.title} table` }),
+      t.kind === 'challenge' && el('small', { textContent: 'Everyone plays the same level on their own phone. Best result wins.' }), levels,
+      el('small', { textContent: `Players (${Math.min(t.seated.length, info.max)}/${info.max}): ${namesAt(t)}` }),
+      runs && range.most > range.least && el('label', { className: 'check' }, '🤖 Computer players ', el('select', { ariaLabel: 'Computer players', onchange: (e) => act({ t: 'set', tid: t.tid, bots: Number(e.target.value) }) },
         ...Array.from({ length: range.most - range.least + 1 }, (_, i) => el('option', { value: range.least + i, textContent: range.least + i, selected: range.now === range.least + i })))),
-      range.now > 0 && el('small', { textContent: g.kind === 'challenge' ? '🤖 The computer sets a score to beat.' : `🤖 ${range.now} computer ${range.now > 1 ? 'players fill' : 'player fills'} the empty ${range.now > 1 ? 'places' : 'place'}.` }),
+      range.now > 0 && el('small', { textContent: t.kind === 'challenge' ? '🤖 The computer sets a score to beat.' : `🤖 ${range.now} computer ${range.now > 1 ? 'players fill' : 'player fills'} the empty ${range.now > 1 ? 'places' : 'place'}.` }),
+      !runs && el('small', { textContent: `Waiting for ${t.ownerName} to start…` }),
       el('div', { className: 'buttons' },
-        isHost ? button('Start game', startGame, { className: 'primary', disabled: !enough }) : button(mine ? 'Not ready' : "Yes, I'm ready", () => act({ t: 'ready', ready: !mine }), { className: 'primary' }),
-        isHost && button('Cancel', () => { room.game = null; sync(); })));
+        runs && button('Start game', () => act({ t: 'start', tid: t.tid }), { className: 'primary' }),
+        t.owner === myId || (isHost && !t.seated.includes(myId)) ? button('Cancel', () => act({ t: 'end', tid: t.tid })) : button('Leave table', () => act({ t: 'stand', tid: t.tid }))));
+  }
+
+  /* The game's own screenshot, or nothing if it has none. */
+  function picture(id, missing) {
+    const g = (window.RETRO_GAMES || []).concat(window.PARTY_GAMES || []).find((x) => x.id === id);
+    return g ? el('img', { src: `assets/thumbs/${g.dir || g.id}.jpg`, alt: '', loading: 'lazy', onerror: (e) => e.target.replaceWith(missing()) }) : missing();
   }
 
   /* The search box is kept between updates so typing is not interrupted. */
@@ -580,11 +741,10 @@
     const entry = (id, info, kind, icon, note) => {
       const fav = room.favs.includes(id);
       const playText = kind === 'challenge' ? 'Challenge' : 'Play';
-      return el('div', { className: 'item' }, el('span', { className: 'big', textContent: icon }),
+      return el('div', { className: 'item' }, picture(id, () => el('span', { className: 'big', textContent: icon })),
         el('span', { className: 'grow' }, el('b', { textContent: info.title }), el('small', { textContent: note })),
         button(fav ? '♥' : '♡', () => act({ t: 'fav', game: id }), { className: 'icon', ariaLabel: `Room favourite ${info.title}`, ariaPressed: String(fav) }),
-        isHost ? button(playText, () => { view.tab = 'chat'; propose(id, kind); }, { className: 'primary', disabled: !!room.game })
-          : button('I want to play', () => { view.tab = 'chat'; act({ t: 'want', game: id }); update(); }));
+        button(playText, () => { view.tab = 'chat'; view.follow = true; act({ t: 'open', game: id, kind }); update(); }, { className: 'primary', disabled: !!busyAt(myId) }));
     };
     const together = Object.keys(GAMES).filter((id) => pick(id, GAMES[id].title)).map((id) => {
       const g = GAMES[id];
@@ -592,7 +752,7 @@
     });
     const challenges = Object.values(CHALLENGES).filter((g) => !GAMES[g.id] && pick(g.id, g.title))
       .map((g) => entry(g.id, g, 'challenge', '🏁', `${g.cats[0]} · ${g.levels} levels`));
-    fill(parts.list, together.length && el('h2', { textContent: 'Play together' }), ...together,
+    fill(parts.list, busyAt(myId) && el('p', { textContent: 'You are at a table. Finish or leave it to start another game.' }), together.length && el('h2', { textContent: 'Play together' }), ...together,
       challenges.length && el('h2', { textContent: `Challenge (${challenges.length})` }), ...challenges,
       !together.length && !challenges.length && el('p', { textContent: favouritesOnly && !q ? 'No favourites yet. Tap ♡ on a game in the Games tab.' : 'No games match.' }));
   }
@@ -630,36 +790,81 @@
     if (view.follow) parts.log.scrollTop = parts.log.scrollHeight;
   }
 
-  function drawChat() {
-    parts.log.replaceChildren(...room.chat.map((c) => (c.from === undefined ? el('p', { className: 'note', textContent: c.text })
-      : el('p', { className: c.from === myId ? 'mine' : 'msg' }, el('small', { textContent: `${c.avatar} ${c.name}` }), el('span', { textContent: c.text })))));
-    if (!parts.chat.hidden) { view.read = room.chat.length; pinChat(); }
+  /* A table's invitation, or a finished game, as a card in the room chat. */
+  function card(c) {
+    if (c.again) {
+      return el('div', { className: 'card' }, el('b', { textContent: c.text }),
+        known(c.again) && button('Play again', () => { view.tab = 'chat'; view.follow = true; if (onScreen()) backToRoom(); act({ t: 'open', game: c.again, kind: c.kind }); }, { disabled: !!busyAt(myId) }));
+    }
+    const t = tableOf(c.table);
+    const live = t && t.status !== 'done';
+    return el('div', { className: 'card' },
+      picture(c.game, () => document.createTextNode('')),
+      el('b', { textContent: c.text }),
+      el('small', { textContent: !live ? 'This table is finished' : t.status === 'open' ? `Waiting · ${playersText(t)} · ${namesAt(t)}` : `Playing · ${namesAt(t)}` }),
+      live && tableButton(t));
   }
 
-  function drawStage(g) {
-    if (frameRound !== g.round) {
-      closeFrame();
-      frameRound = g.round;
-      frame = el('iframe', { src: infoOf(g).url, title: infoOf(g).title, allow: 'autoplay' });
-      parts.stage.prepend(frame);
-      view.read = room.chat.length; // count only messages that arrive during the game
+  function drawChat() {
+    const t = onScreen() ? tableOf(view.table) : null;
+    const table = t && view.chatTab === 'table';
+    const list = table ? t.chat : room.chat;
+    parts.chatTabs.hidden = !t;
+    if (t) {
+      const newRoom = table ? room.chat.filter((c) => c.n > view.readRoom && c.from !== myId).length : 0;
+      const newTable = table ? 0 : t.chat.filter((c) => c.n > view.readTable && c.from !== myId).length;
+      refill(parts.chatTabs, [table, newRoom, newTable], () => [
+        button(`Table chat${newTable ? ` (${newTable})` : ''}`, () => { view.chatTab = 'table'; view.follow = true; update(); }, { className: table ? 'on' : '' }),
+        button(`Room chat${newRoom ? ` (${newRoom})` : ''}`, () => { view.chatTab = 'room'; view.follow = true; update(); }, { className: table ? '' : 'on' })]);
     }
-    parts.stage.hidden = view.minimised;
-    app.classList.toggle('playing', !view.minimised);
-    app.classList.toggle('chatting', view.chatOpen);
-    const unread = room.chat.length - view.read;
-    if (g.kind === 'challenge') parts.status.textContent = `Level ${g.level}  ·  ${scoreLine(g)}`;
-    parts.bar.replaceChildren(button(view.chatOpen ? 'Hide chat' : `💬 Chat${unread > 0 ? ` (${unread})` : ''}`, () => { view.chatOpen = !view.chatOpen; view.tab = 'chat'; update(); }),
-      button(isHost ? 'End game' : 'Back to room', () => { if (isHost) endGame(); else { view.minimised = true; view.chatOpen = false; update(); } }));
+    refill(parts.log, [myId, table ? view.table : '', list, table ? 0 : tableState()], () => list.map((c) => {
+      if (c.table || c.again) return card(c);
+      if (c.from === undefined) return el('p', { className: 'note', textContent: c.text });
+      return el('p', { className: c.from === myId ? 'mine' : 'msg' }, el('small', { textContent: `${c.avatar} ${c.name}` }), el('span', { textContent: c.text }));
+    }));
+    if (parts.chat.hidden) return;
+    const last = list.length ? list[list.length - 1].n : 0;
+    if (table) view.readTable = Math.max(view.readTable, last); else view.readRoom = Math.max(view.readRoom, last);
+    pinChat();
+  }
+
+  function drawStage(t) {
+    // A challenge is played on each person's own phone, so only its players have a game to load.
+    const wants = t && t.status !== 'open' && (t.kind !== 'challenge' || t.players.some((p) => p.id === myId));
+    if (!wants) closeFrame();
+    else if (frameRound !== t.round) {
+      closeFrame();
+      frameRound = t.round;
+      frameTid = t.tid;
+      frame = el('iframe', { src: infoOf(t).url, title: title(t), allow: 'autoplay' });
+      parts.stage.prepend(frame);
+      view.readRoom = room.seq || view.readRoom; // count only messages that arrive during the game
+    }
+    const full = !!t && !view.minimised;
+    // The game keeps running while its player looks around the room, so it is moved aside, not hidden.
+    parts.stage.hidden = !t;
+    parts.stage.classList.toggle('aside', !full);
+    app.classList.toggle('playing', full);
+    parts.scores.hidden = !(t && t.kind === 'challenge');
+    if (!parts.scores.hidden) parts.scores.replaceChildren(el('b', { textContent: `🏁 ${title(t)} · Level ${t.level}` }), el('p', { textContent: scoreLine(t) }));
+    parts.scores.classList.toggle('tall', !wants);
+  }
+  function drawBar(t) {
+    const player = t.seated.includes(myId), runs = t.owner === myId || isHost;
+    refill(parts.bar, [t.tid, t.status, player, runs, view.hideChat], () => [
+      button(view.hideChat ? 'Show chat' : 'Hide chat', () => { view.hideChat = !view.hideChat; update(); }),
+      player && t.owner !== myId && t.status === 'playing' && button('Leave table', () => { act({ t: 'stand', tid: t.tid }); view.table = ''; closeFrame(); update(); }),
+      button('Back to room', backToRoom),
+      runs && button('End game', () => act({ t: 'end', tid: t.tid }))]);
   }
   function closeFrame() {
     if (frame) frame.remove();
     frame = null;
     frameReady = false;
     frameRound = '';
+    frameTid = '';
     statusText = '';
     if (parts) parts.status.textContent = '';
-    if (parts) { parts.stage.hidden = true; app.classList.remove('playing', 'chatting'); }
   }
 
   function leaveScreen() {

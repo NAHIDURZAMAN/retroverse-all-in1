@@ -29,6 +29,7 @@ async function main() {
       if (!location.protocol.startsWith('http')) return;
       window.RETRO_PEER = { host: '127.0.0.1', port: 9321, path: '/', secure: false, config: { iceServers: [] } };
       window.RETRO_RELAY = ['ws://127.0.0.1:9322'];
+      window.RETRO_CLOSE_MS = 4000;
       if (!localStorage.getItem('retroverse:platform')) localStorage.setItem('retroverse:platform', JSON.stringify({ version: 1, id: 'RV-TEST', name: n, guest: n !== 'Player', favourites: {}, plays: {} }));
     }, name);
     const page = await context.newPage();
@@ -39,7 +40,7 @@ async function main() {
   const waitText = (p, text) => p.waitForFunction((t) => document.body.innerText.includes(t), text, { timeout: 45000 });
   const tab = (p, name) => p.locator('nav button', { hasText: name }).click();
   const chat = async (p, text) => { await p.fill('.say input', text); await p.click('.say button'); };
-  const fits = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.panel, .log, .offer')].every((e) => e.scrollWidth <= e.clientWidth + 1));
+  const fits = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.panel, .log, .offer, .log .card')].every((e) => e.scrollWidth <= e.clientWidth + 1));
   const board = async (p) => { const h = await p.waitForSelector('iframe'); return h.contentFrame(); };
   const state = (f) => f.evaluate(() => ({ turn: S.turn, phase: S.phase, tokens: JSON.stringify(S.tokens), seats: S.seats.join(), screen: game.state }));
   const playing = async (p) => { const f = await board(p); await f.waitForFunction(() => window.RetroRoom && game.state === 'playing' && game.extra, null, { timeout: 30000 }); return f; };
@@ -104,22 +105,23 @@ async function main() {
   await tab(third, '♥ Room');
   await waitText(third, 'Ludo');
   check(true, 'the room has its own favourite list, shared by members');
-  await guest.locator('.item', { hasText: 'Ludo' }).getByRole('button', { name: 'I want to play' }).click();
-  await waitText(host, 'Babu wants to play Ludo');
-  check(true, 'a member can ask to play a game');
-
-  // ---- Choose a game, get ready, play ----
+  // ---- Anyone opens a table; the invitation appears in the chat ----
   await tab(host, 'Games');
   await host.locator('.item', { hasText: 'Ludo' }).getByRole('button', { name: 'Play', exact: true }).click();
-  await waitText(guest, 'Play Ludo?');
-  check((await host.textContent('.offer')).includes('computer player'), 'until someone else is ready, a computer player fills the place');
-  await guest.click("text=Yes, I'm ready");
-  await waitText(host, 'Ready (2/4): Asha, Babu');
-  check(await fits(host), 'ready card fits a 320px phone');
+  await tab(guest, 'Chat');
+  await guest.waitForSelector('.log .card');
+  check((await guest.textContent('.log .card')).includes('Ludo'), 'opening a table puts an invitation in the chat');
+  check((await host.textContent('.offer')).includes('computer player'), 'until someone joins, a computer player fills the place');
+  await guest.locator('.log .card').getByRole('button', { name: 'Join' }).click();
+  await waitText(host, 'Players (2/4): Asha, Babu');
+  check(await fits(host) && await fits(guest), 'the table box and card fit the phones');
   check(!await stray(host) && !await stray(guest), 'no stray words on screen');
   if (shots) { await host.screenshot({ path: `${shots}/room-ready.png` }); await guest.screenshot({ path: `${shots}/room-chat.png` }); }
   await host.click('text=Start game');
-  const hf = await playing(host), gf = await playing(guest), tf = await playing(third);
+  const hf = await playing(host), gf = await playing(guest);
+  await tab(third, 'Chat');
+  await third.locator('.strip').getByRole('button', { name: 'Watch' }).click();
+  const tf = await playing(third);
   await gf.waitForFunction(() => S.seats.join() === 'human,,human,');
   check(true, 'the two ready players get the board; the third watches');
   await tap(guest, gf);
@@ -133,12 +135,16 @@ async function main() {
   check((await state(gf)).tokens === (await state(hf)).tokens, 'players and watcher see the same board');
 
   // ---- Chat while playing ----
-  await guest.click('.bar >> text=Chat');
   await chat(guest, 'Nice move!');
-  await waitText(host, 'Chat (1)');
-  await host.click('.bar >> text=Chat');
   await waitText(host, 'Nice move!');
-  check(true, 'players can chat during the game');
+  await waitText(third, 'Nice move!');
+  check(true, 'players and the watcher share the table chat');
+  await host.click('.chattabs >> text=Room chat');
+  check(!(await host.textContent('.log')).includes('Nice move!'), 'table chat stays out of the room chat');
+  await chat(host, 'Hello room');
+  await guest.waitForSelector('.chattabs >> text=Room chat (1)');
+  check(true, 'new room messages are counted during a game');
+  await host.click('.chattabs >> text=Table chat');
   if (shots) await guest.screenshot({ path: `${shots}/room-playing.png` });
 
   // ---- A player reloads ----
@@ -149,20 +155,26 @@ async function main() {
 
   // ---- Winner, then back to the room ----
   await hf.evaluate(() => { S.tokens = [[56, 56, 56, 55], [], [-1, -1, -1, -1], []]; S.turn = 0; S.phase = 'roll'; S.sixes = 0; S.timer = 0; random = () => 0; });
-  await host.click('.bar >> text=Hide chat');
   await tap(host, hf);
   await gf2.waitForFunction(() => document.body.innerText.includes('Asha wins!'), null, { timeout: 20000 });
   check(true, 'everyone sees the winner');
+  await third.waitForSelector('.chattabs button:has-text("Room chat (")', { timeout: 20000 });
+  await third.click('.chattabs >> text=Room chat');
+  await waitText(third, 'Asha won');
+  check(true, 'the result is posted for the room');
   await host.click('.bar >> text=End game');
   await guest.waitForFunction(() => !document.querySelector('iframe'));
+  await tab(guest, 'Chat');
   await waitText(guest, 'Everyone ok?');
   check(true, 'after the game all are back in the same room, chat kept');
 
   // ---- Tic Tac Toe, Connect Four and Chess between two players ----
+  const join = async (p) => { await tab(p, 'Chat'); await p.locator('.strip').getByRole('button', { name: 'Join' }).last().click(); };
   const choose = async (title) => {
     await tab(host, 'Games');
     await host.locator('.item', { hasText: title }).getByRole('button', { name: 'Play', exact: true }).click();
-    await guest.click("text=Yes, I'm ready");
+    await join(guest);
+    await waitText(host, 'Players (2/');
     await host.click('text=Start game');
     const f = [await board(host), await board(guest)];
     await host.waitForFunction(() => document.querySelector('.status').textContent.length > 0, null, { timeout: 30000 });
@@ -240,7 +252,8 @@ async function main() {
   for (const title of ['Draw and Guess', 'Colour Clash']) {
     await tab(host, 'Games');
     await host.locator('.item', { hasText: title }).getByRole('button', { name: 'Play', exact: true }).click();
-    await guest.click("text=Yes, I'm ready");
+    await join(guest);
+    await waitText(host, 'Players (2/');
     await host.click('text=Start game');
     const [h, g] = [await board(host), await board(guest)];
     if (title === 'Colour Clash') {
@@ -282,13 +295,67 @@ async function main() {
   check(relay.count.published > sent, 'without a direct connection a friend joins by the relay');
   await tab(owner, 'Games');
   await owner.locator('.item', { hasText: 'Ludo' }).getByRole('button', { name: 'Play', exact: true }).click();
-  await mobile.click("text=Yes, I'm ready");
+  await join(mobile);
+  await waitText(owner, 'Players (2/');
   await owner.click('text=Start game');
   const far = await board(mobile);
   await far.waitForFunction(() => document.querySelector('canvas') && typeof S !== 'undefined' && !!S, null, { timeout: 30000 });
   check(true, 'a game starts and reaches the friend through the relay');
   await owner.close();
   await mobile.close();
+
+  // ---- Two tables at once, neither run by the room's creator ----
+  const boss = await player('Boss');
+  await boss.goto(`${base}room.html?create`);
+  await boss.click('button:has-text("Create room")');
+  await boss.waitForSelector('.log', { timeout: 30000 });
+  const room2 = new URL(boss.url()).searchParams.get('open');
+  const folk = [];
+  for (const name of ['Ina', 'Jay', 'Kim', 'Lee', 'Mou']) {
+    const p = await player(name);
+    await p.goto(`${base}room.html?room=${room2}`);
+    await p.waitForSelector('.log', { timeout: 30000 });
+    folk.push(p);
+  }
+  const [ina, jay, kim, lee, mou] = folk;
+  const open = async (p, title) => { await tab(p, 'Games'); await p.locator('.item', { hasText: title }).getByRole('button', { name: 'Play', exact: true }).click(); };
+  await open(ina, 'Tic Tac Toe');
+  await join(jay);
+  await open(kim, 'Connect Four');
+  await tab(lee, 'Chat');
+  await lee.locator('.chip', { hasText: 'Connect Four' }).getByRole('button', { name: 'Join' }).click();
+  await ina.waitForSelector('text=Players (2/2): Ina, Jay');
+  await ina.click('text=Start game');
+  await kim.waitForSelector('text=Players (2/2): Kim, Lee');
+  await kim.click('text=Start game');
+  const [i1, j1, k1, l1] = [await board(ina), await board(jay), await board(kim), await board(lee)];
+  for (const [p, text] of [[ina, 'Your turn'], [jay, 'Waiting for Ina'], [kim, 'Your turn'], [lee, 'Waiting for Kim']]) await says(p, text);
+  await i1.evaluate(() => handleHumanMove(4));
+  await j1.waitForFunction(() => state.board[4] !== null, null, { timeout: 15000 });
+  await k1.evaluate(() => humanDrop(3));
+  await l1.waitForFunction(() => state.history.length === 1, null, { timeout: 15000 });
+  check(true, "two tables play at once, run by members' own phones");
+  check(await boss.evaluate(() => !document.querySelector('iframe')), "the room creator's phone loads no game it is not in");
+  await tab(mou, 'Chat');
+  check(await mou.locator('.chip').count() === 2, 'the strip lists both running tables');
+  if (shots) await mou.screenshot({ path: `${shots}/room-two-tables.png` });
+  await chat(ina, 'only our table');
+  await waitText(jay, 'only our table');
+  await mou.locator('.chip', { hasText: 'Tic Tac Toe' }).getByRole('button', { name: 'Watch' }).click();
+  const m1 = await board(mou);
+  await m1.waitForFunction(() => typeof state !== 'undefined' && state.board && state.board[4] !== null, null, { timeout: 30000 });
+  await waitText(mou, 'only our table');
+  check(!(await kim.evaluate(() => document.body.innerText)).includes('only our table') && !(await boss.evaluate(() => document.body.innerText)).includes('only our table'),
+    'a table chat reaches its players and watchers only');
+  await m1.evaluate(() => handleHumanMove(0));
+  await sleep(500);
+  check(await i1.evaluate(() => state.board[0] === null), 'a watcher cannot move');
+  if (shots) await mou.screenshot({ path: `${shots}/room-watching.png` });
+  await ina.close();
+  await waitText(jay, 'went offline');
+  check(!await jay.locator('iframe').count() && await kim.locator('iframe').count() === 1, 'a table closes when its starter goes, the other plays on');
+  await kim.click('.bar >> text=End game');
+  for (const p of [boss, jay, kim, lee, mou]) await p.close();
 
   // ---- The chat keeps the newest message in view ----
   const talker = await player('Tia');
@@ -311,7 +378,8 @@ async function main() {
   await tab(host, 'Games');
   await host.fill('[aria-label="Search games"]', 'snake arena');
   await host.locator('.item', { hasText: 'Snake Arena' }).getByRole('button', { name: 'Play', exact: true }).click();
-  await guest.click("text=Yes, I'm ready");
+  await join(guest);
+  await waitText(host, 'Players (2/');
   await host.click('text=Start game');
   const [sh, sg] = [await board(host), await board(guest)];
   await sg.waitForFunction(() => /length/.test(document.getElementById('title').textContent), null, { timeout: 30000 });
@@ -343,8 +411,8 @@ async function main() {
   check(await host.evaluate(() => document.activeElement.type === 'search'), 'searching the games keeps the keyboard open');
   await host.locator('.item', { hasText: 'Warehouse Wombat' }).getByRole('button', { name: 'Challenge' }).click();
   await host.getByLabel('Level').selectOption('3');
-  await guest.click("text=Yes, I'm ready");
-  await waitText(host, 'Ready (2/12)');
+  await join(guest);
+  await waitText(host, 'Players (2/20)');
   check(await fits(host), 'challenge card fits a 320px phone');
   await host.click('text=Start game');
   const ca = await board(host), cb = await board(guest);

@@ -92,7 +92,13 @@
     while (applied < log.length && spec.apply(log[applied])) applied++;
     status();
   }
-  const publish = () => { net.send({ k: 'log', match, log }); status(); };
+  let told = 0;
+  const publish = () => {
+    net.send({ k: 'log', match, log });
+    status();
+    const winner = spec.winner();
+    if (winner !== null && told !== match) { told = match; window.RetroRoom.over(winner === 'draw' ? 'a draw' : `${names[winner]} won`); }
+  };
   function rematch() {
     if (spec.winner() === null) return;
     follow(match + 1, []);
