@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   if (!window.RetroRoom || !/[?&]embedded/.test(location.search) || /[?&]challenge/.test(location.search)) return;
-  /* global S:writable, COLORS, EXTRA, W, sound, game, rollDie, moveToken, pawnSpot, begin, $ */
+  /* global S:writable, COLORS, EXTRA, sound, game, rollDie, moveToken, bestToken, pawnSpot, begin, $ */
 
   // Two players sit in opposite gardens.
   const PLACES = { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] };
@@ -14,7 +14,21 @@
   const colourOf = (seat) => PLACES[people.length][seat];
   const mine = () => S.turn === myColour && S.seats[S.turn] === 'human';
 
-  const original = { updateGame: window.updateGame, endLevel: window.endLevel, drawGame: window.drawGame };
+  const original = { updateGame: window.updateGame, endLevel: window.endLevel };
+  // With two or more people, a turn is played by itself after this long.
+  const TURN_SECONDS = (window.RETRO_TURN_MS || 20000) / 1000;
+  let spent = 0, stage = '';
+  function countdown(dt) {
+    const waiting = (S.phase === 'roll' || S.phase === 'choose') && S.seats[S.turn] === 'human' && S.seats.filter((s) => s === 'human').length > 1;
+    if (!waiting) { S.left = 0; stage = ''; return; }
+    const now = `${S.turn}:${S.phase}`;
+    if (now !== stage) { stage = now; spent = 0; }
+    spent += dt;
+    S.left = Math.max(0, 1 - spent / TURN_SECONDS);
+    if (S.left) return;
+    stage = '';
+    if (S.phase === 'roll') rollDie(); else moveToken(bestToken(S.tokens, S.turn, S.die, S.level.enter));
+  }
 
   function act(msg) {
     if (msg.a === 'roll' && S.phase === 'roll') rollDie();
@@ -28,6 +42,8 @@
 
   function takeOver() {
     window.onPointer = (type, x, y) => {
+      // The sound button sits at the right of the line under the board.
+      if (type === 'down' && x > 530 && y > 790) { sound.on = !sound.on; return; }
       if (type !== 'down' || !mine()) return;
       if (S.phase === 'roll') { request({ a: 'roll' }); return; }
       let best = -1, near = 40;
@@ -50,23 +66,13 @@
     $('result-back').addEventListener('click', (e) => { e.stopImmediatePropagation(); window.RetroRoom.leave(); }, true);
     $('result-back').textContent = 'Back to room';
 
-    window.drawGame = (c, time) => {
-      original.drawGame(c, time);
-      // Say whose turn it is from this player's point of view, and hide the hint button.
-      c.fillStyle = '#5b2a1c';
-      c.fillRect(120, 668, W - 130, 34);
-      c.fillRect(464, 628, 124, 64);
-      c.fillStyle = mine() ? '#ffd45c' : '#ffeccb';
-      c.font = 'bold 17px Georgia, serif';
-      c.textAlign = 'center';
-      c.fillText(mine() ? (S.phase === 'roll' ? 'Your turn: tap to roll' : 'Your turn') : `Waiting for ${COLORS[S.turn].name}`, 345, 690, 420);
-    };
+    window.LUDO_VIEW = { me: myColour };
   }
 
   /* ---------- Host: send the board whenever it changes ---------- */
   const snapshot = () => JSON.parse(JSON.stringify(S));
   function publish(force) {
-    const key = JSON.stringify([S.turn, S.phase, S.die, S.tokens, S.message, S.anim && S.anim.step, S.seats]);
+    const key = JSON.stringify([S.turn, S.phase, S.die, S.tokens, S.message, S.anim && S.anim.step, S.seats, Math.ceil(S.left * 40)]);
     if (!force && key === lastSent) return;
     lastSent = key;
     net.send({ k: 'state', s: snapshot() });
@@ -79,7 +85,7 @@
   }
   let result = null;
   function hostRules() {
-    window.updateGame = (dt) => { original.updateGame(dt); if (game.state === 'playing') publish(); };
+    window.updateGame = (dt) => { original.updateGame(dt); if (game.state === 'playing') { countdown(dt); publish(); } };
     window.endLevel = (r) => {
       result = { r, winner: S.finished[0] };
       publish(true);
@@ -103,7 +109,11 @@
     people.forEach((p, i) => { if (p) seats[colourOf(i)] = p.bot || gone.has(i) ? 'ai' : 'human'; });
     game.extra = true;
     begin(Object.assign({}, EXTRA.level, { seats }));
+    S.faces = [null, null, null, null];
+    people.forEach((p, i) => { if (p) S.faces[colourOf(i)] = p.bot ? '🤖' : p.avatar || '🙂'; });
     $('hud-level').textContent = `Online · ${net.room.code}`;
+    $('hud').style.display = 'none'; // the board says it all, and needs the room
+    window.dispatchEvent(new Event('resize'));
   }
 
   window.RetroRoom.register({

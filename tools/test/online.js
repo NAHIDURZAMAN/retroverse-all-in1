@@ -30,6 +30,7 @@ async function main() {
       window.RETRO_PEER = { host: '127.0.0.1', port: 9321, path: '/', secure: false, config: { iceServers: [] } };
       window.RETRO_RELAY = ['ws://127.0.0.1:9322'];
       window.RETRO_CLOSE_MS = 4000;
+      window.RETRO_TURN_MS = 600000; // the test sets the board up by hand
       if (!localStorage.getItem('retroverse:platform')) localStorage.setItem('retroverse:platform', JSON.stringify({ version: 1, id: 'RV-TEST', name: n, guest: n !== 'Player', favourites: {}, plays: {} }));
     }, name);
     const page = await context.newPage();
@@ -98,6 +99,10 @@ async function main() {
   await chat(third, '<img src=x onerror="window.hacked=1">');
   await waitText(host, '<img src=x');
   check(await host.evaluate(() => !window.hacked && !document.querySelector('.log img')), 'chat text is never run as a page');
+
+  await tab(host, 'Members');
+  check(await host.locator('.item .face.on').count() === 3, 'every member who is here has a green ball');
+  await tab(host, 'Chat');
 
   // ---- Favourites and requests ----
   await tab(guest, 'Games');
@@ -352,6 +357,9 @@ async function main() {
   check(await i1.evaluate(() => state.board[0] === null), 'a watcher cannot move');
   if (shots) await mou.screenshot({ path: `${shots}/room-watching.png` });
   await ina.close();
+  await tab(boss, 'Members');
+  await boss.waitForSelector('.item:has-text("Ina") .face.off', { timeout: 20000 });
+  check(await boss.locator('.item:has-text("Jay") .face.on').count() === 1, 'a member who leaves turns red, the others stay green');
   await waitText(jay, 'went offline');
   check(!await jay.locator('iframe').count() && await kim.locator('iframe').count() === 1, 'a table closes when its starter goes, the other plays on');
   await kim.click('.bar >> text=End game');

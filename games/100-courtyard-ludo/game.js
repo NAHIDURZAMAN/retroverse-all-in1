@@ -9,7 +9,7 @@
 'use strict';
 
 const W = 600;
-const H = 720;
+const H = 840;
 const INFO = { id: 'courtyard-ludo', font: 'Georgia, serif' };
 
 /* ---------------------------------------------------------
@@ -21,10 +21,10 @@ const INFO = { id: 'courtyard-ludo', font: 'Georgia, serif' };
    maxLost: how often you may be sent home and still get 3 stars
    --------------------------------------------------------- */
 const COLORS = [
-  { name: 'Hibiscus', fill: '#c8364a', dark: '#7d1527', soft: '#f3c3c4' },
-  { name: 'Jade', fill: '#1f8f6b', dark: '#0d503a', soft: '#bfe2d2' },
-  { name: 'Marigold', fill: '#e39a12', dark: '#8c5a00', soft: '#fbe0a4' },
-  { name: 'Indigo', fill: '#3d55b0', dark: '#1f2d69', soft: '#c8cfee' },
+  { name: 'Red', fill: '#e8323c', dark: '#9d1620', soft: '#fbd0d3' },
+  { name: 'Green', fill: '#1fa653', dark: '#0f6b33', soft: '#cbeed9' },
+  { name: 'Yellow', fill: '#ffc91f', dark: '#a87d00', soft: '#fff0bd' },
+  { name: 'Blue', fill: '#2f8fff', dark: '#1458ad', soft: '#d3e7ff' },
 ];
 const LEVELS = [
   { name: 'Morning Stroll', text: 'Two pawns each and one gentle rival. A 1 or a 6 lets a pawn out, and one of yours is already on the path.', opp: [2], tokens: 2, slip: 0.9, mine: 1, head: 0, enter: [1, 6], goal: 1, maxLost: 1 },
@@ -339,7 +339,7 @@ function setupLevel(level) {
   else { seats[0] = 'human'; for (const p of level.opp) seats[p] = 'ai'; }
   S = {
     level, seats, tokens: newTokens(level, seats), turn: seats.findIndex(Boolean), phase: 'roll', die: 6, timer: 0.6,
-    anim: null, choices: [], cursor: 0, hint: -1, hints: 0, lost: 0, captures: 0, turns: 0, sixes: 0, finished: [], message: '',
+    anim: null, choices: [], last: [6, 6, 6, 6], cursor: 0, hint: -1, hints: 0, lost: 0, captures: 0, turns: 0, sixes: 0, finished: [], message: '',
   };
   S.message = turnText();
 }
@@ -352,6 +352,7 @@ const turnText = () => (isHuman() ? (S.level.party ? COLORS[S.turn].name + ': ro
 function rollDie(value) {
   if (S.phase !== 'roll') return false;
   S.die = value || 1 + Math.floor(random() * 6);
+  S.last[S.turn] = S.die;
   S.phase = 'rolling';
   S.timer = ROLL_TIME;
   S.hint = -1;
@@ -499,13 +500,16 @@ function onPress(action) {
   S.cursor = S.choices[(at + step + S.choices.length) % S.choices.length];
 }
 
-const DIE_BOX = { x: 22, y: 618, s: 84 };
-const HINT_BOX = { x: 470, y: 634, w: 112, h: 52 };
+// The board sits in the middle, with two players above it and two below.
+const BOARD_Y = 96;
+const HINT_BOX = { x: 478, y: 788, w: 112, h: 46 };
+// Each player's box is beside their own colour's home.
+const PANELS = [{ x: 6, y: 8 }, { x: 308, y: 8 }, { x: 308, y: 700 }, { x: 6, y: 700 }].map((p) => Object.assign(p, { w: 286, h: 80 }));
 const inside = (x, y, b) => x >= b.x && x <= b.x + (b.w || b.s) && y >= b.y && y <= b.y + (b.h || b.s);
 
 function onPointer(type, x, y) {
   if (type !== 'down') return;
-  if (inside(x, y, HINT_BOX)) { showHint(); return; }
+  if (!window.LUDO_VIEW && inside(x, y, HINT_BOX)) { showHint(); return; }
   if (!isHuman()) return;
   if (S.phase === 'roll') { rollDie(); return; }        // tap anywhere to roll
   if (S.phase !== 'choose') return;
@@ -533,7 +537,7 @@ function hudValues() {
    6. Drawing
    --------------------------------------------------------- */
 const CELL = 40;
-const squareCentre = ([x, y]) => ({ x: x * CELL + CELL / 2, y: y * CELL + CELL / 2 });
+const squareCentre = ([x, y]) => ({ x: x * CELL + CELL / 2, y: y * CELL + CELL / 2 + BOARD_Y });
 const YARDS = [[0, 0], [9, 0], [9, 9], [0, 9]];
 
 /** Where a pawn is drawn: pawns that share a square stand side by side. */
@@ -541,7 +545,7 @@ function pawnSpot(player, token) {
   const place = S.tokens[player][token];
   if (place === -1) {
     const [x, y] = YARDS[player];
-    return { x: (x + 2 + (token % 2) * 2) * CELL, y: (y + 2 + Math.floor(token / 2) * 2) * CELL, size: 1.15 };
+    return { x: (x + 2 + (token % 2) * 2) * CELL, y: (y + 2 + Math.floor(token / 2) * 2) * CELL + BOARD_Y, size: 1.35 };
   }
   const cell = cellOf(player, place);
   const base = squareCentre(cell);
@@ -563,36 +567,30 @@ function pawnSpot(player, token) {
   return { x: base.x + ((k % 2) * 2 - 1) * 8, y: base.y + (Math.floor(k / 2) - (here.length > 2 ? 0.5 : 0)) * 13, size: 0.72 };
 }
 
-/** Every colour also has its own shape, so colour is never the only clue. */
-function emblem(c, player, x, y, r) {
-  c.beginPath();
-  if (player === 0) c.arc(x, y, r * 0.8, 0, Math.PI * 2);
-  else {
-    const sides = player === 1 ? 3 : 4;
-    const turn = player === 2 ? Math.PI / 4 : -Math.PI / 2;
-    for (let i = 0; i < sides; i++) {
-      const a = turn + (i * Math.PI * 2) / sides;
-      c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-    }
-    c.closePath();
+/** A classic pawn: a round head on a bell-shaped body. (x, y) is the middle of it. */
+function drawPawn(c, player, x, y, size, ring) {
+  const s = size;
+  if (ring) {
+    c.strokeStyle = ring; c.lineWidth = 3.5;
+    c.setLineDash([7, 5]);
+    circle(c, x, y, 19 * s); c.stroke();
+    c.setLineDash([]);
   }
-  c.fill();
-}
-
-function drawPawn(c, player, x, y, size, glow) {
-  const r = 14 * size;
-  if (glow) {
-    c.strokeStyle = glow; c.lineWidth = 3.5;
-    circle(c, x, y, r + 5); c.stroke();
-  }
-  c.fillStyle = 'rgba(40,10,0,.35)';
-  circle(c, x + 2, y + 3, r); c.fill();
-  c.fillStyle = COLORS[player].dark;
-  circle(c, x, y, r); c.fill();
+  c.fillStyle = 'rgba(30,20,60,.28)';
+  c.beginPath(); c.ellipse(x, y + 14 * s, 13 * s, 4.5 * s, 0, 0, Math.PI * 2); c.fill();
   c.fillStyle = COLORS[player].fill;
-  circle(c, x, y - 2 * size, r * 0.82); c.fill();
-  c.fillStyle = '#fff8e8';
-  emblem(c, player, x, y - 2 * size, r * 0.44);
+  c.strokeStyle = '#fff';
+  c.lineWidth = 2.5 * s;
+  c.beginPath();
+  c.moveTo(x - 13 * s, y + 13 * s);
+  c.quadraticCurveTo(x - 12 * s, y + 4 * s, x - 5 * s, y - 3 * s);
+  c.lineTo(x + 5 * s, y - 3 * s);
+  c.quadraticCurveTo(x + 12 * s, y + 4 * s, x + 13 * s, y + 13 * s);
+  c.quadraticCurveTo(x, y + 18 * s, x - 13 * s, y + 13 * s);
+  c.closePath(); c.fill(); c.stroke();
+  circle(c, x, y - 8 * s, 8.5 * s); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.7)';
+  circle(c, x - 3 * s, y - 11 * s, 2.4 * s); c.fill();
 }
 
 function drawStar(c, x, y, r) {
@@ -606,88 +604,137 @@ function drawStar(c, x, y, r) {
   c.fill();
 }
 
-function drawBoard(c, time) {
-  c.fillStyle = '#b9623c';
+function drawBoard(c) {
+  c.fillStyle = '#120f26';
   c.fillRect(0, 0, W, H);
-  // Flagstones between the gardens
-  c.strokeStyle = '#8b6a4c';
-  c.lineWidth = 1.5;
+  c.save();
+  c.translate(0, BOARD_Y);
+  c.fillStyle = '#fff';
+  roundRect(c, 0, 0, 600, 600, 14); c.fill();
+  const square = (x, y, fill) => {
+    c.fillStyle = fill; c.fillRect(x * CELL, y * CELL, CELL, CELL);
+    c.strokeStyle = '#cfc8ea'; c.lineWidth = 1.5; c.strokeRect(x * CELL, y * CELL, CELL, CELL);
+  };
   for (let i = 0; i < TRACK.length; i++) {
     const [x, y] = TRACK[i];
-    c.fillStyle = i % 13 === 0 ? COLORS[i / 13].soft : (x + y) % 2 ? '#f4e7cc' : '#eedbb8';
-    c.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
-    c.strokeRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
-    if (isSafeIndex(i)) {
-      c.fillStyle = i % 13 === 0 ? COLORS[i / 13].fill : '#a98a62';
-      drawStar(c, x * CELL + 20, y * CELL + 20, 13);
-    }
+    const start = i % 13 === 0;
+    square(x, y, start ? COLORS[i / 13].fill : '#fff');
+    if (isSafeIndex(i)) { c.fillStyle = start ? '#fff' : '#b9b0dd'; drawStar(c, x * CELL + 20, y * CELL + 20, 13); }
   }
   for (let p = 0; p < 4; p++) {
     for (let step = 51; step < HOME; step++) {
       const [x, y] = cellOf(p, step);
-      c.fillStyle = COLORS[p].fill;
-      c.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
-      c.fillStyle = 'rgba(255,255,255,.35)';
-      emblem(c, p, x * CELL + 20, y * CELL + 20, 8);
+      square(x, y, COLORS[p].fill);
     }
-    // The yard: a walled garden with a tree in each corner
     const [gx, gy] = YARDS[p];
     const x = gx * CELL;
     const y = gy * CELL;
     c.globalAlpha = S.seats[p] ? 1 : 0.45;
     c.fillStyle = COLORS[p].fill;
-    roundRect(c, x + 3, y + 3, 234, 234, 18); c.fill();
+    roundRect(c, x + 4, y + 4, 232, 232, 22); c.fill();
+    c.fillStyle = '#fff';
+    roundRect(c, x + 36, y + 36, 168, 168, 26); c.fill();
     c.fillStyle = COLORS[p].soft;
-    roundRect(c, x + 28, y + 28, 184, 184, 40); c.fill();
-    c.fillStyle = '#56753a';
-    for (const [dx, dy] of [[24, 24], [216, 24], [24, 216], [216, 216]]) {
-      for (let k = 0; k < 5; k++) { circle(c, x + dx + Math.cos(k * 1.26) * 7, y + dy + Math.sin(k * 1.26) * 7, 8); c.fill(); }
-    }
-    for (let k = 0; k < S.level.tokens; k++) {
-      c.fillStyle = 'rgba(255,255,255,.75)';
-      circle(c, x + 80 + (k % 2) * 80, y + 80 + Math.floor(k / 2) * 80, 24); c.fill();
-    }
-    c.fillStyle = COLORS[p].dark;
-    c.font = 'bold 17px ' + INFO.font;
-    c.textAlign = 'center';
-    c.fillText(COLORS[p].name + (S.seats[p] === 'human' && !S.level.party ? ' (you)' : ''), x + 120, y + 127);
+    for (let k = 0; k < S.level.tokens; k++) { circle(c, x + 80 + (k % 2) * 80, y + 80 + Math.floor(k / 2) * 80, 28); c.fill(); }
     c.globalAlpha = 1;
-    if (S.turn === p && S.seats[p]) {
-      c.strokeStyle = '#fff3b0'; c.lineWidth = 5;
-      roundRect(c, x + 6, y + 6, 228, 228, 16); c.stroke();
-    }
   }
-  // The middle: four wedges around a little fountain
+  // The middle: four plain triangles
   const corners = [[240, 240], [360, 240], [360, 360], [240, 360]];
   for (let p = 0; p < 4; p++) {
     const a = corners[(p + 3) % 4];
     const b = corners[p];
-    c.fillStyle = COLORS[p].dark;
-    c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(300, 300); c.closePath(); c.fill();
+    c.fillStyle = COLORS[p].fill;
+    c.strokeStyle = '#fff'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(300, 300); c.closePath(); c.fill(); c.stroke();
   }
-  c.fillStyle = '#e8dcc0'; circle(c, 300, 300, 24); c.fill();
-  c.fillStyle = '#5fa9c4'; circle(c, 300, 300, 18); c.fill();
-  c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.5;
-  const ripple = reduceMotion ? 0.5 : (time * 0.7) % 1;
-  circle(c, 300, 300, 4 + ripple * 13); c.stroke();
+  c.strokeStyle = '#7c5cff'; c.lineWidth = 6;
+  roundRect(c, 3, 3, 594, 594, 14); c.stroke();
+  c.restore();
 }
 
 const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
 
+function drawDie(c, x, y, size, face, lit) {
+  c.fillStyle = lit ? '#fff' : '#3d3760';
+  roundRect(c, x, y, size, size, 13); c.fill();
+  c.fillStyle = lit ? '#1d1838' : '#8a82b5';
+  for (const [dx, dy] of PIPS[face]) { circle(c, x + size / 2 + dx * size * 0.27, y + size / 2 + dy * size * 0.27, size * 0.085); c.fill(); }
+}
+
+/** The picture shown for a player. */
+function faceOf(p) {
+  if (S.faces && S.faces[p]) return S.faces[p];
+  if (S.seats[p] === 'ai') return '🤖';
+  if (!S.level.party) { try { return JSON.parse(localStorage.getItem('retroverse:platform')).avatar || '🙂'; } catch (e) { return '🙂'; } }
+  return '🙂';
+}
+
+/** One box for each player: picture, name, whose turn it is and their own die. */
+function drawPanel(c, p, time) {
+  const box = PANELS[p];
+  const turn = S.turn === p;
+  const right = box.x > 100; // right-hand boxes keep their die towards the middle
+  c.fillStyle = turn ? '#2a2352' : '#1b1638';
+  roundRect(c, box.x, box.y, box.w, box.h, 18); c.fill();
+  c.strokeStyle = COLORS[p].fill; c.lineWidth = turn ? 5 : 2;
+  roundRect(c, box.x, box.y, box.w, box.h, 18); c.stroke();
+  const faceX = right ? box.x + box.w - 40 : box.x + 40;
+  c.fillStyle = COLORS[p].soft;
+  circle(c, faceX, box.y + 40, 28); c.fill();
+  c.fillStyle = '#1d1838';
+  c.font = '32px system-ui, sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(faceOf(p), faceX, box.y + 42);
+  c.textBaseline = 'alphabetic';
+  c.textAlign = right ? 'right' : 'left';
+  const textX = right ? faceX - 36 : faceX + 36;
+  const view = window.LUDO_VIEW;
+  const me = view ? view.me === p : !S.level.party && p === 0;
+  c.fillStyle = '#fff';
+  c.font = 'bold 21px system-ui, sans-serif';
+  c.fillText(!view && !S.level.party ? (p === 0 ? 'You' : COLORS[p].name) : COLORS[p].name, textX, box.y + 35, 122);
+  c.fillStyle = turn ? '#ffd45c' : '#a9a4c6';
+  c.font = '17px system-ui, sans-serif';
+  const done = S.finished.indexOf(p);
+  c.fillText(done >= 0 ? `Finished #${done + 1}` : turn ? (me ? 'Your turn' : 'Playing') : 'Waiting', textX, box.y + 60, 122);
+  const size = 58;
+  const dieX = right ? box.x + 12 : box.x + box.w - size - 12;
+  const dieY = box.y + 11;
+  const rolling = turn && S.phase === 'rolling' && !reduceMotion;
+  drawDie(c, dieX, dieY, size, rolling ? 1 + (Math.floor(time * 16) % 6) : S.last[p], turn);
+  // The time left for this turn runs down round the die.
+  if (turn && S.left > 0) {
+    const all = (size + 10) * 4;
+    c.strokeStyle = '#ffd45c'; c.lineWidth = 4;
+    c.setLineDash([all * S.left, all]);
+    c.strokeRect(dieX - 5, dieY - 5, size + 10, size + 10);
+    c.setLineDash([]);
+  }
+}
+
+/** The line under the board, from this player's point of view. */
+function messageLine() {
+  const view = window.LUDO_VIEW;
+  if (!view) return S.message;
+  if (S.phase === 'wait') return S.message;
+  if (S.turn !== view.me || S.seats[S.turn] !== 'human') return `Waiting for ${COLORS[S.turn].name}`;
+  if (S.phase === 'choose') return `You rolled ${S.die}. Tap a pawn.`;
+  return S.phase === 'roll' ? 'Your turn: tap to roll' : 'Rolling…';
+}
+
 function drawGame(c, time) {
-  drawBoard(c, time);
+  drawBoard(c);
+  for (let p = 0; p < 4; p++) if (S.seats[p]) drawPanel(c, p, time);
   const moving = S.anim;
+  const mine = window.LUDO_VIEW ? window.LUDO_VIEW.me === S.turn && S.seats[S.turn] === 'human' : isHuman();
   for (let p = 0; p < 4; p++) {
     for (let i = 0; i < S.tokens[p].length; i++) {
       if (moving && moving.player === p && moving.token === i) continue;
       const spot = pawnSpot(p, i);
-      const chosen = S.phase === 'choose' && p === S.turn && isHuman() && S.choices.includes(i);
-      const glow = !chosen ? null : i === S.hint ? '#1b7cff' : i === S.cursor ? '#2b1208' : 'rgba(43,18,8,.4)';
-      drawPawn(c, p, spot.x, spot.y, spot.size, glow);
-      if (chosen) {
-        c.fillStyle = '#2b1208'; c.font = 'bold 12px ' + INFO.font; c.textAlign = 'center';
-        c.fillText(i + 1, spot.x, spot.y - 20);
-      }
+      const chosen = S.phase === 'choose' && p === S.turn && mine && S.choices.includes(i);
+      const ring = !chosen ? null : i === S.hint ? '#ffb000' : '#7c5cff';
+      drawPawn(c, p, spot.x, spot.y, spot.size, ring);
     }
   }
   if (moving) {
@@ -700,28 +747,21 @@ function drawGame(c, time) {
     drawPawn(c, player, lerp(from.x, to.x, t), lerp(from.y, to.y, t) - hop, 1.1);
   }
 
-  // Panel: die, message and hint
-  c.fillStyle = '#5b2a1c';
-  c.fillRect(0, 600, W, 120);
-  const d = DIE_BOX;
-  c.fillStyle = COLORS[S.turn].fill;
-  roundRect(c, d.x - 5, d.y - 5, d.s + 10, d.s + 10, 20); c.fill();
-  c.fillStyle = '#fff6e2';
-  roundRect(c, d.x, d.y, d.s, d.s, 16); c.fill();
-  const face = S.phase === 'rolling' && !reduceMotion ? 1 + (Math.floor(time * 16) % 6) : S.die;
-  c.fillStyle = '#3a1a12';
-  for (const [dx, dy] of PIPS[face]) { circle(c, d.x + 42 + dx * 23, d.y + 42 + dy * 23, 7.5); c.fill(); }
   c.textAlign = 'center';
-  c.fillStyle = '#ffeccb';
-  c.font = 'bold 21px ' + INFO.font;
-  c.fillText(S.message, 290, 655, 330);
-  c.font = '15px ' + INFO.font;
-  c.fillText(S.phase === 'roll' && isHuman() ? 'Tap or press Space to roll' : COLORS[S.turn].name + '’s turn', 290, 688, 330);
-  c.fillStyle = '#f0b13c';
-  roundRect(c, HINT_BOX.x, HINT_BOX.y, HINT_BOX.w, HINT_BOX.h, 24); c.fill();
-  c.fillStyle = '#3a1a12';
-  c.font = 'bold 18px ' + INFO.font;
-  c.fillText('Hint (H)', HINT_BOX.x + HINT_BOX.w / 2, 667);
+  c.fillStyle = '#fff';
+  c.font = 'bold 22px system-ui, sans-serif';
+  if (window.LUDO_VIEW) {
+    c.fillText(messageLine(), 292, 820, 460);
+    c.font = '28px system-ui, sans-serif';
+    c.fillText(sound.on ? '🔊' : '🔇', 566, 823);
+  } else {
+    c.fillText(messageLine(), 240, 820, 456);
+    c.fillStyle = '#7c5cff';
+    roundRect(c, HINT_BOX.x, HINT_BOX.y, HINT_BOX.w, HINT_BOX.h, 23); c.fill();
+    c.fillStyle = '#fff';
+    c.font = 'bold 18px system-ui, sans-serif';
+    c.fillText('Hint (H)', HINT_BOX.x + HINT_BOX.w / 2, 817);
+  }
 }
 
 /* ---------------------------------------------------------

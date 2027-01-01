@@ -46,7 +46,7 @@ iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
 /* A table fills the screen, with its two chats underneath. */
 .playing header, .playing nav { display: none !important; }
 .playing .stage { flex: 1; order: -1; }
-.playing .chat { flex: none; height: 34%; }
+.playing .chat { flex: none; height: 29%; }
 /* With the keyboard up the screen is short: give the chat more of it. */
 @media (max-height: 520px) { .playing .chat { height: 55%; } }
 .stage.aside { position: fixed; left: -200vw; top: 0; width: 360px; height: 640px; }
@@ -82,3 +82,9 @@ input { border-radius: 16px; }
 .offer { border-color: rgba(160, 130, 255, .5); border-radius: 20px; }
 .status { color: #ffd479; }
 h2 { color: #a9a4c6; text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; }
+
+.face { position: relative; display: inline-block; flex: none; line-height: 1.2; margin-right: 8px; font-size: 1.15rem; }
+.face.big { margin-right: 4px; font-size: 1.9rem; }
+.face::after { content: ''; position: absolute; top: -2px; right: -5px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #17142a; background: #ff4d5e; }
+.face.on::after { background: #2fd673; }
+.face.big::after { width: 13px; height: 13px; right: -4px; }

@@ -1,11 +1,11 @@
-/* 100 · Courtyard Ludo: terracotta walls, cream flagstones and four little gardens */
+/* 100 · Courtyard Ludo: a bright classic board on a deep violet page */
 :root {
-  --page: radial-gradient(circle at 50% 10%, #d98a5c, #9c4a31 55%, #4a1f17);
-  --veil: rgba(58, 22, 14, .58);
-  --ink: #fff0d8; --card: #fbf0d8; --card-ink: #3a1a12; --title: #9b2f22;
-  --accent: #9b2f22; --accent-ink: #fff5e2; --btn: #ecd5a8; --star: #c07a08;
-  --font: Georgia, "Times New Roman", serif; --title-font: "Palatino Linotype", Palatino, Georgia, serif;
-  --round: 14px; --btn-round: 10px;
+  --page: radial-gradient(circle at 50% 0%, #332a66, #120f26 60%);
+  --veil: rgba(12, 10, 24, .7);
+  --ink: #f4f2ff; --card: #f6f4ff; --card-ink: #1d1838; --title: #5b3fe0;
+  --accent: #6d4df2; --accent-ink: #fff; --btn: #e4defb; --star: #e0980a;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif; --title-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --round: 16px; --btn-round: 999px;
 }
 
 /* ---------- Layout ---------- */

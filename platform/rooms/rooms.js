@@ -392,7 +392,7 @@
     t.round = randomText(6);
     t.seed = crypto.getRandomValues(new Uint32Array(1))[0];
     t.results = {};
-    t.players = ready.map((m) => ({ id: m.id, name: m.name }));
+    t.players = ready.map((m) => ({ id: m.id, name: m.name, avatar: m.avatar }));
     t.seated = ready.map((m) => m.id);
     for (let i = 1; i <= bots; i++) t.players.push({ id: `bot${i}`, name: bots > 1 ? `🤖 Computer ${i}` : '🤖 Computer', bot: true });
     // In a challenge the computer sets a score to beat, decided before anyone plays.
@@ -568,7 +568,7 @@
     if (msg.t === 'loaded') {
       frameReady = true;
       const seat = t.seated.includes(myId) ? seatIn(t, myId) : -1;
-      toFrame({ t: 'start', host: t.owner === myId, seat, bots: t.bots, challenge: { level: t.level, seed: t.seed }, room: { code, seats: t.players.map((p) => ({ name: p.name, bot: !!p.bot })) } });
+      toFrame({ t: 'start', host: t.owner === myId, seat, bots: t.bots, challenge: { level: t.level, seed: t.seed }, room: { code, seats: t.players.map((p) => ({ name: p.name, bot: !!p.bot, avatar: p.avatar })) } });
     } else if (msg.t === 'result' && msg.result) {
       const r = msg.result;
       act({ t: 'result', tid: t.tid, round: t.round, stars: r.stars, score: r.score, time: r.time });
@@ -757,10 +757,14 @@
       !together.length && !challenges.length && el('p', { textContent: favouritesOnly && !q ? 'No favourites yet. Tap ♡ on a game in the Games tab.' : 'No games match.' }));
   }
 
+  /* A player's picture with a ball at its top right: green when online, red when not. */
+  const isOnline = (id) => room.members.some((m) => m.id === id && m.online && !(offline && m.host));
+  const face = (avatar, on, size) => el('span', { className: `face ${size || ''} ${on ? 'on' : 'off'}`, textContent: avatar, title: on ? 'Online' : 'Offline' });
+
   function drawMembers() {
     const url = `${siteRoot}?room=${room.code}`;
-    const list = room.members.map((m) => el('div', { className: 'item' }, el('span', { className: 'big', textContent: m.avatar }),
-      el('span', { className: 'grow' }, el('b', { textContent: m.name + (m.host ? ' (host)' : '') + (m.id === myId ? ' — you' : '') }), el('small', { textContent: m.online ? '● Online' : 'Offline' })),
+    const list = room.members.map((m) => el('div', { className: 'item' }, face(m.avatar, isOnline(m.id), 'big'),
+      el('span', { className: 'grow' }, el('b', { textContent: m.name + (m.host ? ' (host)' : '') + (m.id === myId ? ' — you' : '') }), el('small', { textContent: isOnline(m.id) ? 'Online' : 'Offline' })),
       isHost && !m.host && button('Remove', () => { send(conns.get(m.id), { t: 'removed' }); remove(m.id, `${m.name} was removed`); })));
     const share = [];
     if (view.invite || room.members.length < 2) {
@@ -817,10 +821,10 @@
         button(`Table chat${newTable ? ` (${newTable})` : ''}`, () => { view.chatTab = 'table'; view.follow = true; update(); }, { className: table ? 'on' : '' }),
         button(`Room chat${newRoom ? ` (${newRoom})` : ''}`, () => { view.chatTab = 'room'; view.follow = true; update(); }, { className: table ? '' : 'on' })]);
     }
-    refill(parts.log, [myId, table ? view.table : '', list, table ? 0 : tableState()], () => list.map((c) => {
+    refill(parts.log, [myId, table ? view.table : '', list, table ? 0 : tableState(), room.members.map((m) => isOnline(m.id))], () => list.map((c) => {
       if (c.table || c.again) return card(c);
       if (c.from === undefined) return el('p', { className: 'note', textContent: c.text });
-      return el('p', { className: c.from === myId ? 'mine' : 'msg' }, el('small', { textContent: `${c.avatar} ${c.name}` }), el('span', { textContent: c.text }));
+      return el('p', { className: c.from === myId ? 'mine' : 'msg' }, el('small', {}, face(c.avatar, isOnline(c.from)), c.name), el('span', { textContent: c.text }));
     }));
     if (parts.chat.hidden) return;
     const last = list.length ? list[list.length - 1].n : 0;
