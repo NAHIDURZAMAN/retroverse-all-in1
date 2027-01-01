@@ -2,7 +2,7 @@
    at once; the saved copy is only used when there is no connection. */
 'use strict';
 const CACHE = 'retroverse-v1';
-const SHELL = ['./', 'index.html', 'platform/app.css', 'platform/catalog.js', 'platform/store.js', 'platform/app.js', 'platform/install.js', 'assets/icons/icon-192.png'];
+const SHELL = ['./', 'index.html', 'platform/app.css', 'platform/catalog.js', 'platform/store.js', 'platform/app.js', 'platform/install.js', 'platform/music.js', 'assets/icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -230,7 +230,7 @@
     const r = route();
     view.innerHTML = pages[r](Store.load());
     results();
-    document.title = r === 'home' ? 'RetroVerse — 150 free browser games' : `${document.querySelector(`[data-route="${r}"] span`).textContent} — RetroVerse`;
+    document.title = r === 'home' ? 'RetroVerse — 175 free browser games' : `${document.querySelector(`[data-route="${r}"] span`).textContent} — RetroVerse`;
     document.querySelectorAll('#nav a').forEach((a) => {
       if (a.dataset.route === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
