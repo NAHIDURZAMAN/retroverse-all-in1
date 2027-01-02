@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   if (!window.RetroRoom || !/[?&]embedded/.test(location.search) || /[?&]challenge/.test(location.search)) return;
-  /* global S:writable, COLORS, EXTRA, sound, game, rollDie, moveToken, bestToken, pawnSpot, begin, $ */
+  /* global S:writable, COLORS, EXTRA, sound, game, rollDie, moveToken, bestToken, pawnSpot, begin, rattle, $ */
 
   // Two players sit in opposite gardens.
   const PLACES = { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] };
@@ -98,6 +98,15 @@
     // "Play again" on the result screen is a rematch for the whole room.
     window.startExtra = () => { newMatch(); net.send({ k: 'again' }); publish(true); };
   }
+  // The rules run on the host, so a guest makes the same noises from what changed.
+  function hear(before) {
+    if (before.phase !== 'rolling' && S.phase === 'rolling') rattle();
+    if (S.anim && S.anim.step && (!before.anim || before.anim.step !== S.anim.step)) sound.tone(300 + S.anim.step * 40, 0.14, 'triangle', 0.3);
+    const yard = (s) => s.tokens.flat().filter((t) => t === -1).length;
+    const home = (s) => s.tokens.flat().filter((t) => t === 56).length;
+    if (yard(S) > yard(before)) sound.tone(300, 0.45, 'sawtooth', 0.28, 90);
+    if (home(S) > home(before)) sound.tone(660, 0.4, 'triangle', 0.32, 1320);
+  }
   function guestRules() {
     window.updateGame = (dt) => { S.timer -= dt; };
     window.startExtra = () => net.send({ a: 'again' });
@@ -145,10 +154,10 @@
     },
     receive(msg) {
       if (msg.k === 'state') {
-        const before = S.phase;
+        const before = S;
         S = msg.s; // the board is the host's
+        if (synced) hear(before);
         synced = true;
-        if (before !== 'rolling' && S.phase === 'rolling') sound.noise(0.18, 0.25, 2200);
       } else if (msg.k === 'again') newMatch();
       else if (msg.k === 'end') { record(msg.winner); original.endLevel(msg.r); }
     },

@@ -59,11 +59,11 @@
     ok(starsFor(1, LEVELS[0], 0, 0) === 3 && starsFor(1, LEVELS[0], 2, 0) === 2 && starsFor(1, LEVELS[0], 0, 1) === 2 && starsFor(1, LEVELS[0], 4, 0) === 1 && starsFor(2, LEVELS[0], 0, 0) === 0 && starsFor(2, LEVELS[4], 0, 0) === 1, 'star rules');
 
     // ---------- Playing and controls ----------
-    const run = () => { for (let i = 0; i < 400 && game.state === 'playing' && !(isHuman() && (S.phase === 'roll' || (S.phase === 'choose' && new Set(S.choices.map(t => S.tokens[S.turn][t])).size > 1))); i++) { S.timer = 0; updateGame(STEP); } };
+    const run = () => { for (let i = 0; i < 400 && game.state === 'playing' && !(isHuman() && (S.phase === 'roll' || (S.phase === 'choose'))); i++) { S.timer = 0; updateGame(STEP); } };
     startLevel(3); ok(!moveToken(0), 'no move before the die is thrown');
     press(' '); ok(S.phase === 'rolling', 'Space rolls the die');
     startLevel(3); rollDie(3); S.timer = 0; updateGame(STEP); S.timer = 0; updateGame(STEP); S.timer = 0; updateGame(STEP);
-    ok(S.phase === 'moving' || S.turn === 2, 'with one choice the pawn moves by itself');
+    ok(S.phase !== 'moving', 'a pawn waits to be tapped, even when it is the only choice');
     startLevel(3); S.tokens[0] = [0, 10, -1]; rollDie(2); S.timer = 0; updateGame(STEP);
     ok(S.phase === 'choose' && S.choices.length === 2, 'two pawns can move');
     press('ArrowRight'); ok(S.cursor === 1, 'arrows pick a pawn');
@@ -74,7 +74,10 @@
     startLevel(3); S.tokens[0] = [0, 10, -1]; rollDie(2); S.timer = 0; updateGame(STEP); press('1'); ok(S.anim && S.anim.token === 0, 'key 1 moves the first pawn');
     startLevel(3); onPointer('down', 300, 300); ok(S.phase === 'rolling', 'tapping the board rolls');
     startLevel(3); S.sixes = 2; rollDie(6); S.timer = 0; updateGame(STEP); ok(S.phase === 'wait' && !S.again, 'a third six in a row loses the turn');
-    startLevel(3); S.tokens[0] = [56, 56, 53]; rollDie(3); run(); ok(game.state === 'ending' && game.result.won, 'bringing the last pawn home wins');
+    startLevel(3); S.tokens[0] = [56, 56, 53]; rollDie(3); S.timer = 0; updateGame(STEP); S.timer = 0; updateGame(STEP); moveToken(2); run(); ok(game.state === 'ending' && game.result.won, 'bringing the last pawn home wins');
+
+    startLevel(3); const own = pawnSpot(0, 0), rival = pawnSpot(2, 0);
+    ok(own.x > 300 && own.y > BOARD_Y + 300 && rival.x < 300 && rival.y < BOARD_Y + 300, 'your own home is at the bottom right');
 
     // ---------- Party game ----------
     showMenu(); clickEl($('extra-btn'));

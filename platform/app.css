@@ -172,7 +172,7 @@ section > h2 { margin-bottom: 12px; }
 #music { margin-left: auto; }
 @media (max-width: 359px) { .top { padding-left: 10px; padding-right: 10px; gap: 6px; } .logo { font-size: 1rem; gap: 6px; } .btn.install { padding: 0 9px; font-size: .72rem; } }
 @media (min-width: 861px) { #music { margin-left: 0; } }
-.music-menu { position: absolute; top: calc(100% + 4px); right: 12px; z-index: 20; display: flex; flex-direction: column; gap: 4px; min-width: 190px; padding: 8px; border: 1px solid var(--line); border-radius: 16px; background: #17142a; box-shadow: 0 14px 34px rgba(0, 0, 0, .55); }
+.music-menu { max-height: calc(100vh - 90px); overflow-y: auto; position: absolute; top: calc(100% + 4px); right: 12px; z-index: 20; display: flex; flex-direction: column; gap: 4px; min-width: 190px; padding: 8px; border: 1px solid var(--line); border-radius: 16px; background: #17142a; box-shadow: 0 14px 34px rgba(0, 0, 0, .55); }
 .music-menu button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--text); font: 600 .95rem system-ui, sans-serif; text-align: left; cursor: pointer; }
 .music-menu button[aria-pressed="true"] { background: var(--grad); color: #fff; }
 

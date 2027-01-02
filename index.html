@@ -26,6 +26,8 @@
     </nav>
     <button type="button" id="music" aria-label="Background sound">🔊</button>
   </header>
+  <!-- First, so that the very first tap starts the music, even while the rest is loading. -->
+  <script src="platform/music.js"></script>
   <main id="view" tabindex="-1"></main>
   <footer class="credit">Made By Nahidur Zaman Tushar</footer>
   <div id="toast" role="status" aria-live="polite"></div>
@@ -36,6 +38,5 @@
   <script src="platform/store.js"></script>
   <script src="platform/app.js"></script>
   <script src="platform/install.js"></script>
-  <script src="platform/music.js"></script>
 </body>
 </html>

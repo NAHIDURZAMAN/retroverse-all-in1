@@ -5,6 +5,8 @@
   const dir = decodeURIComponent(location.pathname).split('/').filter((p) => /^\d+-/.test(p)).pop();
   if (!dir) return;
   if (window.RetroStore) window.RetroStore.recordPlay(dir.replace(/^\d+-/, ''));
+  // Sound is only set up on the first tap, so this is in place in time.
+  document.body.appendChild(Object.assign(document.createElement('script'), { src: '../../platform/loud.js' }));
   const link = document.createElement('a');
   link.href = '../../index.html';
   link.textContent = '← All RetroVerse games';

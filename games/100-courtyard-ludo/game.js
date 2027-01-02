@@ -330,8 +330,8 @@ function bestToken(tokens, player, die, enter) {
    phase: roll → rolling → (choose) → moving → roll …
    --------------------------------------------------------- */
 let S = null;
-const HOP_TIME = 0.11;
-const ROLL_TIME = reduceMotion ? 0.12 : 0.55;
+const HOP_TIME = 0.26;
+const ROLL_TIME = reduceMotion ? 0.3 : 0.8;
 
 function setupLevel(level) {
   const seats = [null, null, null, null];
@@ -357,8 +357,14 @@ function rollDie(value) {
   S.timer = ROLL_TIME;
   S.hint = -1;
   if (isHuman()) S.turns++;
-  sound.noise(0.18, 0.25, 2200);
+  rattle();
   return true;
+}
+
+/** The die tumbling in its cup. */
+function rattle() {
+  sound.noise(0.3, 0.45, 2600);
+  [520, 390, 610, 450, 700].forEach((f, i) => sound.tone(f, 0.06, 'square', 0.14, 0, i * 0.11));
 }
 
 function afterRoll() {
@@ -368,7 +374,7 @@ function afterRoll() {
   if (!S.choices.length) { pauseTurn(`${nameOf(S.turn)} rolled ${S.die}: no move`, S.die === 6); return; }
   S.phase = 'choose';
   S.cursor = S.choices[0];
-  S.timer = 0.4;
+  S.timer = 0.8;
   if (isHuman()) S.message = `You rolled ${S.die}: choose a pawn`;
 }
 
@@ -376,7 +382,7 @@ function pauseTurn(text, again = false) {
   S.message = text;
   S.phase = 'wait';
   S.again = again;
-  S.timer = 0.7;
+  S.timer = 1.2;
 }
 
 /** Moves one pawn, if the die allows it. */
@@ -392,7 +398,7 @@ function moveToken(token) {
 
 function nextTurn(again) {
   S.phase = 'roll';
-  S.timer = 0.5;
+  S.timer = 0.9;
   if (!again) {
     S.sixes = 0;
     do { S.turn = (S.turn + 1) % 4; } while (!S.seats[S.turn] || S.finished.includes(S.turn));
@@ -411,12 +417,12 @@ function endMove() {
     const p = squareCentre(cellOf(player, move.to));
     burst(p.x, p.y, COLORS[c.player].fill, 18);
     floatText('Sent home!', p.x, p.y - 26, '#3a1a12');
-    sound.tone(300, 0.3, 'sawtooth', 0.18, 90);
+    sound.tone(300, 0.45, 'sawtooth', 0.28, 90);
   }
   if (move.home) {
     const p = squareCentre(cellOf(player, HOME));
     burst(p.x, p.y, '#ffd45c', 20);
-    sound.tone(660, 0.25, 'triangle', 0.2, 1320);
+    sound.tone(660, 0.4, 'triangle', 0.32, 1320);
   }
   if (allHome(S.tokens[player])) {
     S.finished.push(player);
@@ -462,13 +468,11 @@ function updateGame(dt) {
     if (S.anim.step < S.anim.move.path.length) {
       S.anim.step++;
       S.timer = HOP_TIME;
-      sound.tone(300 + S.anim.step * 40, 0.06, 'triangle', 0.16);
+      sound.tone(300 + S.anim.step * 40, 0.14, 'triangle', 0.3);
     } else endMove();
   } else if (S.phase === 'choose') {
-    const same = new Set(S.choices.map((i) => S.tokens[S.turn][i])).size === 1;
-    if (!isHuman()) {
-      moveToken(random() < S.level.slip ? pick(S.choices) : bestToken(S.tokens, S.turn, S.die, S.level.enter));
-    } else if (same) moveToken(S.choices[0]);
+    // A person always taps the pawn themselves, even when only one can move.
+    if (!isHuman()) moveToken(random() < S.level.slip ? pick(S.choices) : bestToken(S.tokens, S.turn, S.die, S.level.enter));
   } else if (S.phase === 'roll' && !isHuman()) rollDie();
 }
 
@@ -537,7 +541,14 @@ function hudValues() {
    6. Drawing
    --------------------------------------------------------- */
 const CELL = 40;
-const squareCentre = ([x, y]) => ({ x: x * CELL + CELL / 2, y: y * CELL + CELL / 2 + BOARD_Y });
+// Everyone sees the board turned so that their own colour is at the bottom right.
+const viewTurns = () => (2 - ((window.LUDO_VIEW && window.LUDO_VIEW.me) || 0) + 4) % 4; // watchers see it from red's side
+/** A point on the unturned board, as it appears on this player's screen. */
+function onScreen(x, y) {
+  for (let i = viewTurns(); i > 0; i--) [x, y] = [600 - y, x];
+  return { x, y: y + BOARD_Y };
+}
+const squareCentre = ([x, y]) => onScreen(x * CELL + CELL / 2, y * CELL + CELL / 2);
 const YARDS = [[0, 0], [9, 0], [9, 9], [0, 9]];
 
 /** Where a pawn is drawn: pawns that share a square stand side by side. */
@@ -545,14 +556,14 @@ function pawnSpot(player, token) {
   const place = S.tokens[player][token];
   if (place === -1) {
     const [x, y] = YARDS[player];
-    return { x: (x + 2 + (token % 2) * 2) * CELL, y: (y + 2 + Math.floor(token / 2) * 2) * CELL + BOARD_Y, size: 1.35 };
+    return Object.assign(onScreen((x + 2 + (token % 2) * 2) * CELL, (y + 2 + Math.floor(token / 2) * 2) * CELL), { size: 1.35 });
   }
   const cell = cellOf(player, place);
   const base = squareCentre(cell);
   if (place === HOME) {
     const dir = turnCell([6, 7], player);
     const side = turnCell([6, 6 + token * 0.66], player);
-    return { x: base.x + (side[0] - dir[0]) * CELL * 0.55, y: base.y + (side[1] - dir[1]) * CELL * 0.55, size: 0.62 };
+    return Object.assign(onScreen((cell[0] + 0.5 + (side[0] - dir[0]) * 0.55) * CELL, (cell[1] + 0.5 + (side[1] - dir[1]) * 0.55) * CELL), { size: 0.62 });
   }
   const here = [];
   for (let p = 0; p < 4; p++) {
@@ -593,10 +604,10 @@ function drawPawn(c, player, x, y, size, ring) {
   circle(c, x - 3 * s, y - 11 * s, 2.4 * s); c.fill();
 }
 
-function drawStar(c, x, y, r) {
+function drawStar(c, x, y, r, turned) {
   c.beginPath();
   for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const a = -Math.PI / 2 + (i * Math.PI) / 5 - (turned || 0);
     const d = i % 2 ? r * 0.45 : r;
     c.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
   }
@@ -608,7 +619,9 @@ function drawBoard(c) {
   c.fillStyle = '#120f26';
   c.fillRect(0, 0, W, H);
   c.save();
-  c.translate(0, BOARD_Y);
+  c.translate(300, BOARD_Y + 300);
+  c.rotate((viewTurns() * Math.PI) / 2);
+  c.translate(-300, -300);
   c.fillStyle = '#fff';
   roundRect(c, 0, 0, 600, 600, 14); c.fill();
   const square = (x, y, fill) => {
@@ -619,7 +632,7 @@ function drawBoard(c) {
     const [x, y] = TRACK[i];
     const start = i % 13 === 0;
     square(x, y, start ? COLORS[i / 13].fill : '#fff');
-    if (isSafeIndex(i)) { c.fillStyle = start ? '#fff' : '#b9b0dd'; drawStar(c, x * CELL + 20, y * CELL + 20, 13); }
+    if (isSafeIndex(i)) { c.fillStyle = start ? '#fff' : '#b9b0dd'; drawStar(c, x * CELL + 20, y * CELL + 20, 13, (viewTurns() * Math.PI) / 2); }
   }
   for (let p = 0; p < 4; p++) {
     for (let step = 51; step < HOME; step++) {
@@ -679,7 +692,7 @@ function portrait(id) {
 
 /** One box for each player: picture, name, whose turn it is and their own die. */
 function drawPanel(c, p, time) {
-  const box = PANELS[p];
+  const box = PANELS[(p + viewTurns()) % 4]; // beside their own home, wherever it is shown
   const turn = S.turn === p;
   const right = box.x > 100; // right-hand boxes keep their die towards the middle
   c.fillStyle = turn ? '#2a2352' : '#1b1638';

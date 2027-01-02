@@ -68,9 +68,37 @@
       filter.connect(out);
       [0, 1, 2, 3, 4, 3, 2, 1].forEach((pick, i) => { tone(ctx, filter, 'sawtooth', hz(chord[pick]), at + i * 0.4, 0.7, 0.11); tone(ctx, out, 'sine', hz(chord[pick]), at + i * 0.4 + 0.2, 0.5, 0.05); });
       tone(ctx, out, 'triangle', hz(chord[0]), at, 3.6, 0.16, 0.8);
+    } },
+    rain: { name: '🌧️ Rainy lo-fi', length: 3.6, play(ctx, out, at, bar) {
+      const chords = [['E4', 'G4', 'B4', 'D5'], ['A4', 'C5', 'E5', 'G5'], ['D4', 'F#4', 'A4', 'C5'], ['G4', 'B4', 'D5', 'F#5']];
+      const chord = chords[bar % 4];
+      chord.forEach((n, i) => tone(ctx, out, 'sine', hz(n), at + i * 0.05, 2.6, 0.14, 0.08));
+      for (let i = 0; i < 4; i++) { tone(ctx, out, 'sine', 205, at + i * 0.9, 0.18, 0.35); hit(ctx, out, at + i * 0.9 + 0.45, 0.16, 0.2, 2200); }
+      for (let i = 0; i < 24; i++) hit(ctx, out, at + Math.random() * 3.5, 0.02, 0.1, 6000);
+      tone(ctx, out, 'triangle', hz(chord[(bar + 2) % 4]) * 2, at + 1.8, 1.2, 0.07, 0.05);
+    } },
+    island: { name: '🏝️ Island', length: 2.4, play(ctx, out, at, bar) {
+      const tunes = [['G5', 'E5', 'C5', 'E5', 'G5', 'A5'], ['A5', 'F5', 'C5', 'F5', 'A5', 'C6'], ['B5', 'G5', 'D5', 'G5', 'B5', 'A5'], ['C6', 'G5', 'E5', 'G5', 'E5', 'D5']];
+      const bass = ['C4', 'F4', 'G4', 'C4'][bar % 4];
+      [0, 0.3, 0.6, 1.2, 1.5, 1.8].forEach((when, i) => tone(ctx, out, 'sine', hz(tunes[bar % 4][i]), at + when, 0.35, 0.22));
+      [0, 0.9, 1.2].forEach((when) => tone(ctx, out, 'triangle', hz(bass), at + when, 0.35, 0.25));
+      for (let i = 0; i < 8; i++) hit(ctx, out, at + i * 0.3, 0.05, i % 2 ? 0.14 : 0.06, 6000);
+    } },
+    dream: { name: '✨ Dream', length: 4, play(ctx, out, at, bar) {
+      const chords = [['C5', 'E5', 'G5', 'B5'], ['A4', 'C5', 'E5', 'G5'], ['F4', 'A4', 'C5', 'E5'], ['G4', 'C5', 'D5', 'G5']];
+      const chord = chords[bar % 4];
+      tone(ctx, out, 'triangle', hz(chord[0]), at, 4.8, 0.18, 1.4);
+      [0, 1, 2, 3, 2, 3, 1, 2].forEach((pick, i) => tone(ctx, out, 'sine', hz(chord[pick]) * 2, at + i * 0.5, 1.4, 0.09, 0.02));
+    } },
+    march: { name: '🎮 Retro hero', length: 2, play(ctx, out, at, bar) {
+      const tunes = [['A4', 'A4', 'E5', 'A4', 'G5', 'E5'], ['F4', 'F4', 'C5', 'F4', 'E5', 'C5'], ['G4', 'G4', 'D5', 'G4', 'F5', 'D5'], ['E4', 'G#4', 'B4', 'E5', 'D5', 'B4']];
+      const notes = tunes[bar % 4];
+      [0, 0.25, 0.5, 1, 1.25, 1.5].forEach((when, i) => tone(ctx, out, 'square', hz(notes[i]), at + when, 0.22, 0.08));
+      for (let i = 0; i < 8; i++) tone(ctx, out, 'triangle', hz(notes[0]), at + i * 0.25, 0.16, i % 2 ? 0.12 : 0.24);
+      [0.5, 1.5].forEach((when) => hit(ctx, out, at + when, 0.12, 0.28, 2000));
     } }
   };
-  const FIRST = 'arcade';
+  const FIRST = 'beat';
 
   let choice = FIRST, ctx = null, out = null, timer = 0, next = 0, bar = 0, menu = null;
   try {
@@ -102,7 +130,7 @@
   function play() {
     if (choice === 'off' || document.hidden) return;
     if (!ctx) { ctx = new Ctx(); out = mixer(ctx); next = 0; }
-    ctx.resume();
+    ctx.resume().catch(() => {}); // closed again before it could start
     if (timer) return;
     next = ctx.currentTime + 0.1;
     plan();
@@ -151,7 +179,14 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 
   // Start at once where the browser allows it, and on the first tap or key everywhere else.
-  const wake = () => { if (!ctx || ctx.state !== 'running') play(); };
+  // Some phones are slow to release sound that was set up before a tap, so the
+  // first real tap sets it up afresh.
+  let tapped = false;
+  const wake = () => {
+    if (ctx && ctx.state === 'running') return;
+    if (!tapped && navigator.userActivation && navigator.userActivation.isActive) { tapped = true; stop(); bar = 0; }
+    play();
+  };
   for (const type of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(type, wake, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else play(); });
   window.RetroMusic = { themes: THEMES, mixer, state: () => (ctx ? ctx.state : 'none'), choice: () => choice };

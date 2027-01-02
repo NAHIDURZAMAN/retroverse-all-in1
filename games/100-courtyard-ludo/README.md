@@ -27,7 +27,7 @@ Double-click **`index.html`** in this folder. No installation, server or interne
 - A 6, a capture or a pawn reaching home earns another roll. A third 6 in a row loses the turn.
 - Land on a lone rival to send it back to its yard. **Star tiles** and coloured start tiles are safe, and so are two pawns of one colour together. Pawns are never blocked from passing.
 - You need the exact number to step into the middle.
-- With only one possible move the pawn moves by itself.
+- You always tap the pawn you want to move, even when only one can.
 - Each colour also has its own shape, so colour is never the only clue.
 - The game pauses itself when you switch tabs.
 

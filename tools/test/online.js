@@ -1,3 +1,4 @@
+/* global pawnSpot */
 /* Game rooms between separate browsers, through a local copy of the connection
    service (PeerServer). Run: node tools/test/online.js [--shots DIR] */
 'use strict';
@@ -45,7 +46,7 @@ async function main() {
   const board = async (p) => { const h = await p.waitForSelector('iframe'); return h.contentFrame(); };
   const state = (f) => f.evaluate(() => ({ turn: S.turn, phase: S.phase, tokens: JSON.stringify(S.tokens), seats: S.seats.join(), screen: game.state }));
   const playing = async (p) => { const f = await board(p); await f.waitForFunction(() => window.RetroRoom && game.state === 'playing' && game.extra, null, { timeout: 30000 }); return f; };
-  const tap = async (p, f) => { const b = await (await f.$('#game')).boundingBox(); await p.mouse.click(b.x + b.width * 64 / 600, b.y + b.height * 660 / 720); };
+  const tap = async (p, f, x = 64, y = 660) => { const b = await (await f.$('#game')).boundingBox(); await p.mouse.click(b.x + b.width * x / 600, b.y + b.height * y / 840); };
 
   // ---- Create a room with a password ----
   const host = await player('Asha', { width: 320, height: 640 });
@@ -136,6 +137,10 @@ async function main() {
   await tap(host, hf);
   await gf.waitForFunction(() => S.phase === 'choose');
   await tap(third, tf);
+  check((await state(hf)).phase === 'choose', 'a pawn waits for its own player to tap it');
+  await hf.waitForFunction(() => S.phase === 'choose');
+  const spot = await hf.evaluate(() => pawnSpot(0, 0));
+  await tap(host, hf, spot.x, spot.y);
   await tf.waitForFunction(() => S.tokens[0][0] === 0);
   check((await state(gf)).tokens === (await state(hf)).tokens, 'players and watcher see the same board');
 
@@ -161,6 +166,9 @@ async function main() {
   // ---- Winner, then back to the room ----
   await hf.evaluate(() => { S.tokens = [[56, 56, 56, 55], [], [-1, -1, -1, -1], []]; S.turn = 0; S.phase = 'roll'; S.sixes = 0; S.timer = 0; random = () => 0; });
   await tap(host, hf);
+  await hf.waitForFunction(() => S.phase === 'choose');
+  const last = await hf.evaluate(() => pawnSpot(0, 3));
+  await tap(host, hf, last.x, last.y);
   await gf2.waitForFunction(() => document.body.innerText.includes('Asha wins!'), null, { timeout: 20000 });
   check(true, 'everyone sees the winner');
   await third.waitForSelector('.chattabs button:has-text("Room chat (")', { timeout: 20000 });
